@@ -99,33 +99,45 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         aria-label="Principal"
         className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
       >
-        <ul className="mx-auto flex max-w-xl items-stretch justify-between px-1">
-          {NAV.map(({ href, label, Icon }) => {
-            const active = isActive(href);
-            return (
-              <li key={href} className="min-w-0 flex-1">
-                <Link
-                  to={href}
-                  aria-current={active ? "page" : undefined}
-                  className={cn(
-                    "flex min-h-16 flex-col items-center justify-center gap-0.5 py-1 text-xs transition-colors",
-                    active ? "font-semibold text-primary" : "text-muted-foreground",
-                  )}
-                >
-                  <span
+        <div className="relative mx-auto max-w-xl px-1">
+          <div aria-hidden className="pointer-events-none absolute inset-x-1 top-1">
+            <div
+              className="nav-highlight flex w-1/5 justify-center"
+              style={{
+                transform: `translateX(${NAV.findIndex((item) => isActive(item.href)) * 100}%)`,
+              }}
+            >
+              <span className="h-7 w-12 max-w-full rounded-full bg-accent" />
+            </div>
+          </div>
+          <ul className="relative flex items-stretch justify-between">
+            {NAV.map(({ href, label, Icon }) => {
+              const active = isActive(href);
+              return (
+                <li key={href} className="min-w-0 flex-1">
+                  <Link
+                    to={href}
+                    aria-current={active ? "page" : undefined}
                     className={cn(
-                      "flex h-7 w-12 max-w-full items-center justify-center rounded-full",
-                      active && "bg-accent",
+                      "flex min-h-16 flex-col items-center justify-center gap-0.5 py-1 text-xs transition-colors",
+                      active ? "font-semibold text-primary" : "text-muted-foreground",
                     )}
                   >
-                    <Icon aria-hidden className="size-5" strokeWidth={active ? 2 : 1.5} />
-                  </span>
-                  {label}
-                </Link>
-              </li>
-            );
-          })}
-        </ul>
+                    <span
+                      className={cn(
+                        "flex h-7 w-12 max-w-full items-center justify-center rounded-full",
+                        active && "active-tab",
+                      )}
+                    >
+                      <Icon aria-hidden className="size-5" strokeWidth={active ? 2 : 1.5} />
+                    </span>
+                    {label}
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
       </nav>
     </div>
   );

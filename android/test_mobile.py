@@ -105,3 +105,56 @@ with sync_playwright() as pw:
         click("Cancelar")
         print(w, "ok", flush=True)
         p.close()
+    p = b.new_page(
+        viewport={"width": 390, "height": 810}, is_mobile=True, has_touch=True
+    )
+    p.set_default_timeout(8000)
+    p.route("**/*", handle)
+    p.add_init_script("""window.taps=0;window.Athene={tap(){window.taps++},motionEnabled(){return true}};
+    if(!localStorage.getItem('athene-app-v1')) localStorage.setItem('athene-app-v1', JSON.stringify({version:1,profile:{name:'Ana',completedAt:'2026-01-01'},entries:{},periods:['2026-12-19'],controls:[]}));""")
+    p.clock.set_fixed_time("2026-12-19T15:00:00Z")
+    p.goto("https://appassets.androidplatform.net/")
+
+    def animation(selector):
+        return p.locator(selector).first.evaluate(
+            "el=>getComputedStyle(el).animationName"
+        )
+
+    def tab(label):
+        p.get_by_role("link", name=label, exact=True).last.click()
+
+    assert animation(".month-segment") == "trace-day"
+    assert animation(".today-mark") == "today-glow"
+    p.get_by_role("button", name="Mes siguiente").click()
+    assert (
+        p.locator(".month-wheel").evaluate("el=>el.style.getPropertyValue('--turn')")
+        == "9deg"
+    )
+    assert p.evaluate("window.taps") == 1
+    tab("Diario")
+    p.locator(".symptom-chip").first.click()
+    p.get_by_text("Guardado", exact=True).wait_for()
+    assert animation(".symptom-chip") == "settle"
+    p.evaluate(
+        "()=>{Storage.prototype.setItem=()=>{throw new Error('Quota exceeded')}}"
+    )
+    p.locator(".symptom-chip").first.click()
+    p.get_by_role("alert").wait_for()
+    assert not p.locator(".save-check").count()
+    p.reload()
+    tab("Perfil")
+    p.get_by_role("switch", name="Vibración al tocar").click()
+    p.get_by_role("switch", name="Animaciones").click()
+    before = p.evaluate("window.taps")
+    tab("Inicio")
+    assert p.evaluate("window.taps") == before
+    assert animation(".today-mark") == "none"
+    p.reload()
+    assert animation(".month-segment") == "none"
+    tab("Perfil")
+    p.get_by_role("switch", name="Animaciones").click()
+    p.emulate_media(reduced_motion="reduce")
+    tab("Inicio")
+    assert animation(".month-segment") == "none"
+    assert animation(".botanical") == "none"
+    print("Motion, haptic bridge, preferences and persistence feedback OK")

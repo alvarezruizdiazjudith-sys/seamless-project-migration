@@ -228,3 +228,79 @@
 fieldset[data-layout][data-more] {
   mask-image: linear-gradient(black calc(100% - 1.25rem), transparent);
 }
+
+/* Brief feedback only. Navigation and saving never wait for animation. */
+@keyframes unfurl {
+  from { opacity: .55; transform: translateY(5px) rotate(-2deg) scale(.97); }
+}
+@keyframes step-in {
+  from { opacity: .72; transform: translateX(var(--step-x, 12px)); }
+}
+@keyframes settle {
+  from { transform: scale(.94); }
+  52% { transform: scale(1.035); }
+}
+@keyframes month-in {
+  from { transform: rotate(var(--turn)); }
+}
+@keyframes trace-day {
+  from { stroke-dashoffset: -22px; opacity: .18; }
+}
+@keyframes today-glow {
+  0%,100% { stroke-width: 0; stroke-opacity: 0; }
+  45% { stroke-width: 7px; stroke-opacity: .22; }
+}
+@keyframes confirm-save {
+  from { opacity: .5; transform: translateY(5px); }
+}
+@keyframes draw-check {
+  from { stroke-dashoffset: 25; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  body, header, nav, dialog, main, [data-onboarding-page], .nav-highlight span {
+    transition: background-color 240ms ease, color 220ms ease, border-color 220ms ease;
+  }
+  button, summary, nav a, label:has(input[type="radio"]), label:has(input[type="checkbox"]) {
+    -webkit-tap-highlight-color: transparent;
+    transition: scale 180ms cubic-bezier(.2,.8,.3,1.25), background-color 180ms, color 180ms, border-color 180ms, opacity 140ms;
+  }
+  button:enabled:active, nav a:active, summary:active,
+  label:has(input[type="radio"]):active, label:has(input[type="checkbox"]):active {
+    scale: .966;
+    transition-duration: 65ms;
+  }
+  .symptom-chip[aria-pressed=true], .active-tab svg, [data-layout] input:checked + span {
+    animation: settle 250ms ease-out;
+  }
+  .botanical {
+    transform-origin: 50% 85%;
+    animation: unfurl 480ms cubic-bezier(.22,.75,.35,1);
+    transition: filter 240ms ease;
+  }
+  [data-step=back] { --step-x:-12px; }
+  [data-step] fieldset { animation: step-in 210ms ease-out; }
+  .nav-highlight { transition: transform 280ms cubic-bezier(.24,.78,.26,1); }
+  .month-wheel { animation: month-in 320ms ease-out; }
+  .month-segment { animation: trace-day 185ms ease-out backwards; }
+  .today-mark {
+    stroke: var(--primary);
+    stroke-width: 0;
+    animation: today-glow 1250ms ease-in-out 450ms 2;
+  }
+  .save-check, dialog[open] { animation: confirm-save 175ms ease-out; }
+  .save-check svg path { stroke-dasharray: 25; animation: draw-check 260ms ease-out; }
+}
+html:is([data-no-motion],[data-system-reduce]) *,
+html:is([data-no-motion],[data-system-reduce]) *::before,
+html:is([data-no-motion],[data-system-reduce]) *::after {
+  animation: none !important;
+  transition: none !important;
+  scroll-behavior: auto !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+html:is([data-no-motion],[data-system-reduce]) :is(button,summary,a,label):active {
+ scale: 1;
+}

@@ -19,6 +19,11 @@ export function CycleRing({
   starts: string[];
 }) {
   const [offset, setOffset] = useState(0);
+  const [direction, setDirection] = useState(0);
+  function changeMonth(next: number) {
+    setDirection(Math.sign(next - offset));
+    setOffset(next);
+  }
   const { first, days } = monthRing(today, offset, starts, insight);
   const month = title.format(first);
   const step = (2 * Math.PI) / days.length;
@@ -34,7 +39,7 @@ export function CycleRing({
           type="button"
           aria-label="Mes anterior"
           className={arrow}
-          onClick={() => setOffset((n) => n - 1)}
+          onClick={() => changeMonth(offset - 1)}
         >
           <ChevronLeft className="size-5" />
         </button>
@@ -45,13 +50,19 @@ export function CycleRing({
           type="button"
           aria-label="Mes siguiente"
           className={arrow}
-          onClick={() => setOffset((n) => n + 1)}
+          onClick={() => changeMonth(offset + 1)}
         >
           <ChevronRight className="size-5" />
         </button>
       </div>
       <div className="relative aspect-square">
-        <svg viewBox="0 0 340 340" aria-hidden className="size-full">
+        <svg
+          key={offset}
+          viewBox="0 0 340 340"
+          aria-hidden
+          className="size-full month-wheel"
+          style={{ "--turn": direction * 9 + "deg" } as React.CSSProperties}
+        >
           {days.map((d, i) => {
             const angle = i * step - Math.PI / 2;
             const x = Math.cos(angle),
@@ -64,6 +75,8 @@ export function CycleRing({
                   r={radius}
                   fill="none"
                   stroke={d.phase ? "var(--phase-" + d.phase + ")" : "var(--border)"}
+                  className="month-segment"
+                  style={{ animationDelay: i * 11 + "ms" }}
                   strokeWidth="13"
                   strokeDasharray={`${arc - 2.5} ${2 * Math.PI * radius}`}
                   transform={`rotate(${((angle - step / 2 + 1.25 / radius) * 180) / Math.PI} 170 170)`}
@@ -82,6 +95,7 @@ export function CycleRing({
                   <circle
                     cx={center + 151 * x}
                     cy={center + 151 * y}
+                    className="today-mark"
                     r={14}
                     fill="var(--primary)"
                   />
@@ -121,7 +135,7 @@ export function CycleRing({
               {offset !== 0 && (
                 <button
                   className="min-h-11 text-sm font-medium text-primary underline underline-offset-4"
-                  onClick={() => setOffset(0)}
+                  onClick={() => changeMonth(0)}
                 >
                   Volver a hoy
                 </button>

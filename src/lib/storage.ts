@@ -157,6 +157,7 @@ export function updateState(fn: (s: AppState) => AppState) {
   } catch {
     storageError = unavailable;
   }
+  window.dispatchEvent(new Event(storageError ? "athene-save-error" : "athene-saved"));
   emit();
 }
 

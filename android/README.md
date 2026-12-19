@@ -21,3 +21,11 @@ El resultado es `android/ATHENE.apk`. El archivo de contraseña contiene una sol
 ## Prueba de interfaz
 
 Con Python, Playwright y Chromium instalados, ejecutar `python android/test_mobile.py` desde la raíz. La prueba carga los archivos del APK en Chromium, recorre el cuestionario y las secciones principales, y reduce la altura al editar el perfil para simular el teclado. La instalación, el teclado real y la exportación de Android requieren una prueba en dispositivo.
+
+## Interacciones desde 1.4
+
+En Perfil → Apariencia se pueden desactivar el movimiento y la respuesta táctil de forma independiente. Se guardan como preferencias locales separadas de los registros de salud. El movimiento respeta también `prefers-reduced-motion` y la desactivación de animaciones de Android. La respuesta táctil usa `performHapticFeedback` sin omitir las preferencias del sistema.
+
+En Android 13 y versiones posteriores se desactiva la captura de la actividad para la vista de aplicaciones recientes. Las capturas intencionales siguen disponibles. Esta medida no cifra los registros.
+
+La prueba móvil simula el puente de Android y un error al escribir en el almacenamiento. Para validar en un teléfono, alternar las preferencias de la app y del sistema, volver desde segundo plano y comprobar las transiciones, la vibración y la miniatura de la app en Recientes.

@@ -16,6 +16,8 @@ public class Main extends Activity {
 
   public void onCreate(android.os.Bundle b) {
     super.onCreate(b);
+    // Hide health data in Recents without blocking intentional screenshots.
+    if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
     web = new WebView(this);
     box = new android.widget.FrameLayout(this);
     box.setBackgroundColor(0xfff7f2ea);
@@ -94,7 +96,31 @@ public class Main extends Activity {
     getWindow().setNavigationBarColor(background);
   }
 
+  @Override
+  protected void onResume() {
+    super.onResume();
+    web.evaluateJavascript(
+        "document.documentElement.toggleAttribute('data-system-reduce',"
+            + !android.animation.ValueAnimator.areAnimatorsEnabled()
+            + ")",
+        null);
+  }
+
   public class Export {
+    @JavascriptInterface
+    public boolean motionEnabled() {
+      return android.animation.ValueAnimator.areAnimatorsEnabled();
+    }
+
+    @JavascriptInterface
+    public void tap() {
+      runOnUiThread(
+          () -> {
+            if (web.hasWindowFocus())
+              web.performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY);
+          });
+    }
+
     @JavascriptInterface
     public void theme(boolean dark) {
       runOnUiThread(() -> applyTheme(dark));

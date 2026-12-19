@@ -52,11 +52,14 @@ export function OnboardingFlow({
     };
   }, [stage, index]);
 
+  const [reverse, setReverse] = useState(false);
   const next = () => {
+    setReverse(false);
     if (index >= steps.length - 1) setStage("summary");
     else setIndex(index + 1);
   };
   const back = () => {
+    setReverse(true);
     if (index === 0) {
       if (onClose) onClose();
       else setStage("intro");
@@ -66,6 +69,7 @@ export function OnboardingFlow({
     if (stage === "intro") return;
     const handleBack = (event: Event) => {
       event.preventDefault();
+      setReverse(true);
       if (stage === "summary") setStage("questions");
       else back();
     };
@@ -94,7 +98,10 @@ export function OnboardingFlow({
       <Summary
         headingRef={headingRef}
         answers={answers}
-        onBack={() => setStage("questions")}
+        onBack={() => {
+          setReverse(true);
+          setStage("questions");
+        }}
         onFinish={finish}
         editing={Boolean(initial)}
       />
@@ -146,6 +153,7 @@ export function OnboardingFlow({
 
       <div
         key={question.id}
+        data-step={reverse ? "back" : "forward"}
         role={initial ? undefined : "main"}
         className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] px-5 md:py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-14 md:px-8"
       >
@@ -158,7 +166,7 @@ export function OnboardingFlow({
         </div>
 
         <form
-          className="flex min-h-0 min-w-0 flex-col md:max-h-full md:gap-5"
+          className="-mx-3 flex min-h-0 min-w-0 flex-col px-3 md:max-h-full md:gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             if (editField) finish();

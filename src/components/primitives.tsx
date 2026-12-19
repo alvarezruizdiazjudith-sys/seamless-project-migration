@@ -67,7 +67,7 @@ export function Chip({
       aria-pressed={pressed}
       onClick={onClick}
       className={cn(
-        "min-h-11 rounded-full border px-4 text-sm transition-colors",
+        "symptom-chip min-h-11 rounded-full border px-4 text-sm transition-colors",
         pressed
           ? "border-primary bg-primary text-primary-foreground"
           : "border-border text-foreground hover:border-primary/60",

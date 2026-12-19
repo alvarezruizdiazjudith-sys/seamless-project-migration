@@ -5,6 +5,7 @@ import { clearState, exportState, useAppState } from "@/lib/storage";
 import { QUESTIONS } from "@/lib/onboarding";
 import type { Profile } from "@/lib/types";
 import { OnboardingFlow } from "../onboarding/onboarding-flow";
+import { FeedbackSettings } from "../interaction-feedback";
 import { ThemeToggle } from "../theme-toggle";
 import { buttonStyles, Eyebrow, Note, SectionHeading } from "../primitives";
 
@@ -118,6 +119,7 @@ export function ProfileView() {
         <SectionHeading id="appearance" title="Apariencia" />
         <div>
           <ThemeToggle withLabels />
+          <FeedbackSettings />
         </div>
       </section>
 
