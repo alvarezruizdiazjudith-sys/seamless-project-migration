@@ -96,9 +96,9 @@
     {
       "capability": "legacy single-file prototypes",
       "source": "app/index.html (Personal Beta v0.8.7, with sw.js and vercel.json) and archive/v0.7/index.html",
-      "outcome": "not migrated pending owner decision",
-      "status": "pending",
-      "next_action": "Ask the owner whether the older single-page version is needed"
+      "outcome": "not migrated: owner chose to move only the new app",
+      "status": "accepted",
+      "next_action": null
     },
     {
       "capability": "cutover",
@@ -117,6 +117,6 @@
   ],
   "notes": [
     "Default Next.js favicon replaced with an ATHENE monogram icon.",
-    "Storage backend question open with the owner: device-only (in use) or accounts on Lovable Cloud."
+    "Owner confirmed health data stays on each person's device only (no accounts)."
   ]
 }
