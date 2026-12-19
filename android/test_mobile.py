@@ -193,6 +193,19 @@ with sync_playwright() as pw:
         p.get_by_role("button", name=label, exact=True).click()
 
     p.get_by_role("link", name="Ciclo", exact=True).last.click()
+    # A disabled SVG path with tabIndex=-1 still receives focus on an Android tap.
+    tap_day(28, 151)
+    assert not p.locator('[data-date="2026-12-28"] [role="button"]').count()
+    assert not p.locator(".month-wheel :focus").count()
+    confirm_button("Mes siguiente")
+    confirm_button("Mes anterior")
+    p.get_by_role("button", name="Mes siguiente").focus()
+    p.keyboard.press("Tab")
+    first = p.locator('[data-date="2026-12-01"] path')
+    assert first.evaluate("""el=>el.matches(':focus-visible') &&
+        getComputedStyle(el).outlineStyle==='none' && getComputedStyle(el).stroke!=='none'""")
+    p.keyboard.press("Enter")
+    confirm_button("Cancelar")
     tap_day(20, 151)
     assert not p.locator("dialog[open]").count()
     confirm_button("Mes anterior")
@@ -205,6 +218,8 @@ with sync_playwright() as pw:
     assert periods() == ["2026-11-16"]
     tap_day(16, 151)
     assert not p.locator("dialog[open]").count()
+    assert not p.locator('[data-date="2026-11-16"] [role="button"]').count()
+    assert not p.locator(".month-wheel :focus").count()
     p.get_by_role("link", name="Inicio", exact=True).last.click()
     tap_day(19, 151)
     confirm_button("Registrar inicio")

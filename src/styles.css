@@ -304,3 +304,9 @@ html:is([data-no-motion],[data-system-reduce]) *::after {
 html:is([data-no-motion],[data-system-reduce]) :is(button,summary,a,label):active {
  scale: 1;
 }
+
+/* Focus follows the calendar sector via its SVG stroke, not its bounding box. */
+.month-wheel path[role="button"] {
+  -webkit-tap-highlight-color: transparent;
+  outline: none;
+}

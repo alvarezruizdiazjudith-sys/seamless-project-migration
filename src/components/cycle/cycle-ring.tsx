@@ -103,8 +103,18 @@ export function CycleRing({
               : d.iso > today
                 ? "Fecha futura"
                 : "Registrar inicio del período";
+            const label =
+              description +
+              ", " +
+              fullDate(d.iso) +
+              (d.phase ? ", fase estimada " + PHASES[d.phase].label : "");
             return (
-              <g key={d.iso} data-date={d.iso}>
+              <g
+                key={d.iso}
+                data-date={d.iso}
+                role={available ? undefined : "img"}
+                aria-label={available ? undefined : label}
+              >
                 <g aria-hidden="true" pointerEvents="none">
                   <circle
                     cx={center}
@@ -149,34 +159,24 @@ export function CycleRing({
                     {d.number}
                   </text>
                 </g>
-                <path
-                  d={hitArea(angle, step)}
-                  fill="transparent"
-                  role="button"
-                  aria-haspopup="dialog"
-                  aria-disabled={!available}
-                  aria-label={
-                    description +
-                    ", " +
-                    fullDate(d.iso) +
-                    (d.phase ? ", fase estimada " + PHASES[d.phase].label : "")
-                  }
-                  tabIndex={available ? 0 : -1}
-                  className={
-                    available
-                      ? "cursor-pointer outline-none hover:fill-primary/10 focus-visible:fill-primary/15 focus-visible:stroke-primary"
-                      : "cursor-default"
-                  }
-                  onClick={() => {
-                    if (available) setSelected(d.iso);
-                  }}
-                  onKeyDown={(event) => {
-                    if (available && (event.key === "Enter" || event.key === " ")) {
-                      event.preventDefault();
-                      setSelected(d.iso);
-                    }
-                  }}
-                />
+                {available && (
+                  <path
+                    d={hitArea(angle, step)}
+                    fill="transparent"
+                    role="button"
+                    aria-haspopup="dialog"
+                    aria-label={label}
+                    tabIndex={0}
+                    className="cursor-pointer hover:fill-primary/10 focus-visible:fill-primary/15 focus-visible:stroke-primary focus-visible:stroke-2"
+                    onClick={() => setSelected(d.iso)}
+                    onKeyDown={(event) => {
+                      if (event.key === "Enter" || event.key === " ") {
+                        event.preventDefault();
+                        setSelected(d.iso);
+                      }
+                    }}
+                  />
+                )}
               </g>
             );
           })}
