@@ -1,0 +1,8 @@
+{
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@fontsource/cormorant-garamond": "5.3.1",
+    "@fontsource/inter": "5.3.2"
+  }
+}

@@ -1,5 +1,5 @@
 import { ILLUSTRATIONS, type Illustration } from "@/lib/illustrations";
-import { cn } from "@/lib/cn";
+import { cn } from "@/lib/utils";
 
 export function Botanical({
   name,

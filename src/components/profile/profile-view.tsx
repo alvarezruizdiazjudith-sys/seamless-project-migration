@@ -29,13 +29,15 @@ export function ProfileView() {
       Object.entries(profile).filter(([k]) => k !== "completedAt"),
     ) as Omit<Profile, "completedAt">;
     return (
-      <div className="fixed inset-0 z-40 overflow-y-auto bg-background">
+      <div className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-background">
         <OnboardingFlow initial={answers} onClose={() => setEditing(false)} />
       </div>
     );
   }
 
   const download = () => {
+    const bridge = (window as Window & { Athene?: { save(data: string): void } }).Athene;
+    if (bridge) return bridge.save(exportState());
     const blob = new Blob([exportState()], { type: "application/json" });
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

@@ -114,6 +114,7 @@
   }
 
   body {
+    overflow-wrap: anywhere;
     background-color: var(--color-background);
     color: var(--color-foreground);
   }

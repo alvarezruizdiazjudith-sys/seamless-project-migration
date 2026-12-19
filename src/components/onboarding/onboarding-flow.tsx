@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Lock } from "lucide-react";
 import { QUESTIONS, type Question } from "@/lib/onboarding";
 import { rankModules } from "@/lib/personalization";
@@ -11,13 +11,7 @@ import { buttonStyles, Eyebrow, Note } from "../primitives";
 
 type Stage = "intro" | "questions" | "summary";
 
-export function OnboardingFlow({
-  initial,
-  onClose,
-}: {
-  initial?: Answers;
-  onClose?: () => void;
-}) {
+export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClose?: () => void }) {
   const [stage, setStage] = useState<Stage>(initial ? "questions" : "intro");
   const [answers, setAnswers] = useState<Answers>(initial ?? emptyAnswers);
   const [index, setIndex] = useState(0);
@@ -26,8 +20,10 @@ export function OnboardingFlow({
   const steps = useMemo(() => QUESTIONS.filter((q) => !q.when || q.when(answers)), [answers]);
   const question = (steps[Math.min(index, steps.length - 1)] ?? QUESTIONS[0]) as Question;
 
-  useEffect(() => {
-    headingRef.current?.focus();
+  useLayoutEffect(() => {
+    const heading = headingRef.current;
+    heading?.closest("[data-onboarding-page]")?.scrollIntoView({ block: "start" });
+    heading?.focus({ preventScroll: true });
   }, [stage, index]);
 
   const next = () => {
@@ -70,8 +66,8 @@ export function OnboardingFlow({
   const answered = Array.isArray(value) ? value.length > 0 : Boolean(value);
 
   return (
-    <div className="flex min-h-dvh flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-4 px-5 pt-5 md:px-8">
+    <div data-onboarding-page className="flex h-dvh flex-col bg-background">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-1 px-3 pt-2 md:px-8 md:pt-5">
         <button type="button" onClick={back} className={buttonStyles.ghost}>
           <ArrowLeft aria-hidden className="size-4" />
           {index === 0 && onClose ? "Cancelar" : "Atrás"}
@@ -84,7 +80,7 @@ export function OnboardingFlow({
           Omitir
         </button>
       </header>
-      <div className="mx-auto mt-3 h-px w-full max-w-5xl px-5 md:px-8" aria-hidden>
+      <div className="mx-auto mt-1 h-px shrink-0 md:mt-3 w-full max-w-5xl px-5 md:px-8" aria-hidden>
         <div className="h-px w-full bg-border">
           <div
             className="h-px bg-primary transition-[width] duration-500"
@@ -95,38 +91,49 @@ export function OnboardingFlow({
 
       <div
         key={question.id}
-        className="rise mx-auto grid w-full max-w-5xl flex-1 gap-8 px-5 py-8 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-14 md:px-8"
+        className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] px-4 md:py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-14 md:px-8"
       >
         <div className="hidden md:block">
-          <Botanical name={question.illustration} className="mx-auto max-h-[60vh] w-auto" priority />
+          <Botanical
+            name={question.illustration}
+            className="mx-auto max-h-[60vh] w-auto"
+            priority
+          />
         </div>
 
         <form
-          className="flex flex-col gap-6"
+          className="flex min-h-0 min-w-0 flex-col md:max-h-full md:gap-5"
           onSubmit={(e) => {
             e.preventDefault();
             next();
           }}
         >
-          <fieldset className="flex flex-col gap-5">
-            <div className="flex items-start gap-4">
-              <div className="flex flex-1 flex-col gap-2">
+          <fieldset
+            aria-labelledby="question-title"
+            className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 [&>*]:shrink-0 overflow-y-auto overscroll-contain py-4 md:flex-initial md:gap-5 md:py-0"
+          >
+            <div className="flex items-start gap-3">
+              <div className="flex min-w-0 flex-1 flex-col gap-2">
                 <Eyebrow>{question.section}</Eyebrow>
-                <legend className="contents">
-                  <h1
-                    ref={headingRef}
-                    tabIndex={-1}
-                    className="font-serif text-4xl font-medium leading-tight text-balance outline-none md:text-5xl"
-                  >
-                    {question.title}
-                  </h1>
-                </legend>
-                {question.help && (
-                  <p className="leading-relaxed text-muted-foreground text-pretty">{question.help}</p>
-                )}
+                <h1
+                  id="question-title"
+                  ref={headingRef}
+                  tabIndex={-1}
+                  className="font-serif text-[clamp(1.75rem,8vw,2.25rem)] font-medium leading-[1.1] text-balance outline-none md:text-5xl"
+                >
+                  {question.title}
+                </h1>
               </div>
-              <Botanical name={question.illustration} className="w-20 shrink-0 md:hidden" sizes="80px" />
+              <Botanical
+                name={question.illustration}
+                className="size-16 shrink-0 md:hidden"
+                sizes="64px"
+              />
             </div>
+
+            {question.help && (
+              <p className="leading-relaxed text-muted-foreground text-pretty">{question.help}</p>
+            )}
 
             {question.sensitive && (
               <p className="flex items-center gap-2 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
@@ -145,7 +152,10 @@ export function OnboardingFlow({
           <button
             type="submit"
             disabled={question.kind !== "text" && !answered}
-            className={cn(buttonStyles.primary, "w-full md:w-auto md:self-start")}
+            className={cn(
+              buttonStyles.primary,
+              "my-3 w-full shrink-0 md:my-0 md:w-auto md:self-start",
+            )}
           >
             Continuar
           </button>
@@ -175,7 +185,7 @@ function QuestionInput({
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value.trim() ? e.target.value : null)}
           placeholder="Tu nombre"
-          className="min-h-14 border-b border-border bg-transparent font-serif text-3xl outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+          className="min-h-14 w-full min-w-0 border-b border-border bg-transparent font-serif text-3xl outline-none placeholder:text-muted-foreground/50 focus:border-primary"
         />
       </label>
     );
@@ -221,7 +231,12 @@ function QuestionInput({
                 )}
               >
                 {checked && (
-                  <span className={cn("bg-primary-foreground", multi ? "size-2 rounded-[1px]" : "size-2 rounded-full")} />
+                  <span
+                    className={cn(
+                      "bg-primary-foreground",
+                      multi ? "size-2 rounded-[1px]" : "size-2 rounded-full",
+                    )}
+                  />
                 )}
               </span>
               <span className="flex flex-col">
@@ -244,16 +259,24 @@ function Intro({
   onStart: () => void;
 }) {
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-8 px-5 py-10 md:grid-cols-2 md:gap-14 md:px-8">
-      <div className="rise mx-auto w-full max-w-xs md:order-2 md:max-w-sm">
-        <Botanical name="mujer" priority decorative={false} />
+    <main
+      data-onboarding-page
+      className="mx-auto grid min-h-dvh grid-cols-1 w-full max-w-5xl items-center gap-4 px-5 py-5 md:grid-cols-2 md:gap-14 md:px-8"
+    >
+      <div className="mx-auto w-full max-w-xs md:order-2 md:max-w-sm">
+        <Botanical
+          name="mujer"
+          className="max-h-[28dvh] md:max-h-none"
+          priority
+          decorative={false}
+        />
       </div>
-      <div className="rise flex flex-col gap-6 [animation-delay:120ms]">
+      <div className="flex flex-col gap-6">
         <Wordmark />
         <h1
           ref={headingRef}
           tabIndex={-1}
-          className="font-serif text-5xl font-medium leading-[1.05] text-balance outline-none md:text-6xl"
+          className="font-serif text-4xl font-medium leading-[1.05] text-balance outline-none md:text-6xl"
         >
           Tu salud ginecológica, <em className="text-primary">en un solo lugar.</em>
         </h1>
@@ -262,7 +285,11 @@ function Intro({
           y podés cambiarlas cuando quieras.
         </p>
         <div className="flex flex-col gap-3">
-          <button type="button" onClick={onStart} className={cn(buttonStyles.primary, "self-start")}>
+          <button
+            type="button"
+            onClick={onStart}
+            className={cn(buttonStyles.primary, "self-start")}
+          >
             Comenzar
           </button>
           <Note>
@@ -290,17 +317,20 @@ function Summary({
 }) {
   const top = rankModules({ ...answers, completedAt: "" }).slice(0, 3);
   return (
-    <main className="mx-auto grid min-h-dvh w-full max-w-5xl items-center gap-10 px-5 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:px-8">
-      <div className="rise mx-auto hidden w-full max-w-sm md:block">
+    <main
+      data-onboarding-page
+      className="mx-auto grid min-h-dvh grid-cols-1 w-full max-w-5xl items-center gap-10 px-5 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:px-8"
+    >
+      <div className="mx-auto hidden w-full max-w-sm md:block">
         <Botanical name="camelia" priority />
       </div>
-      <div className="rise flex flex-col gap-8">
+      <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
           <Eyebrow>Listo</Eyebrow>
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-serif text-5xl font-medium leading-tight text-balance outline-none"
+            className="font-serif text-4xl md:text-5xl font-medium leading-tight text-balance outline-none"
           >
             {answers.name ? `Gracias, ${answers.name}.` : "Gracias."} Tu inicio va a priorizar:
           </h1>
