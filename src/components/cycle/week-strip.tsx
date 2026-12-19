@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 const KIND_LABEL = {
   start: "inicio de menstruación registrado",
-  period: "menstruación",
+  period: "sangrado estimado",
   estimated: "posible inicio estimado",
 } as const;
 
@@ -24,9 +24,16 @@ export function WeekStrip({
       <ol className="grid grid-cols-7 gap-1" aria-label="Semana actual">
         {days.map((d) => {
           const kind = periodDayKind(state, insight, d);
-          const logged = Boolean(state.entries[d]?.symptoms.length || state.entries[d]?.mood);
+          const logged = Boolean(
+            state.entries[d]?.symptoms.length || state.entries[d]?.mood || state.entries[d]?.energy,
+          );
           const isToday = d === today;
-          const desc = [formatLongDate(d), isToday && "hoy", kind && KIND_LABEL[kind], logged && "con registro"]
+          const desc = [
+            formatLongDate(d),
+            isToday && "hoy",
+            kind && KIND_LABEL[kind],
+            logged && "con registro",
+          ]
             .filter(Boolean)
             .join(", ");
           return (
@@ -37,7 +44,7 @@ export function WeekStrip({
               <span
                 aria-hidden
                 className={cn(
-                  "flex size-10 items-center justify-center rounded-full text-sm tabular-nums",
+                  "flex aspect-square w-full max-w-10 items-center justify-center rounded-full text-sm tabular-nums",
                   kind === "start" && "bg-primary text-primary-foreground",
                   kind === "period" && "bg-accent text-accent-foreground",
                   kind === "estimated" && "border border-dashed border-primary text-foreground",
@@ -57,10 +64,14 @@ export function WeekStrip({
       </ol>
       <ul className="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted-foreground">
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="size-2.5 rounded-full bg-primary" /> Menstruación
+          <span aria-hidden className="size-2.5 rounded-full bg-primary" /> Inicio registrado
         </li>
         <li className="flex items-center gap-1.5">
-          <span aria-hidden className="size-2.5 rounded-full border border-dashed border-primary" /> Estimado
+          <span aria-hidden className="size-2.5 rounded-full bg-accent" /> Sangrado estimado
+        </li>
+        <li className="flex items-center gap-1.5">
+          <span aria-hidden className="size-2.5 rounded-full border border-dashed border-primary" />{" "}
+          Próximo inicio estimado
         </li>
         <li className="flex items-center gap-1.5">
           <span aria-hidden className="size-1.5 rounded-full bg-sage" /> Con registro

@@ -16,26 +16,86 @@ export type RankedModule = {
   title: string;
   description: string;
   illustration: Illustration;
-  to: "/salud" | "/diario" | "/ciclo";
+  to: "/salud" | "/diario" | "/ciclo" | "/perfil";
   hash?: string;
   reason: string | null;
   score: number;
 };
 
 const MODULES: Omit<RankedModule, "reason" | "score">[] = [
-  { id: "vph", title: "Seguimiento de VPH", description: "Tests, PAP, colposcopías y tu línea temporal de controles.", illustration: "camelia", to: "/salud", hash: "vph" },
-  { id: "endometriosis", title: "Endometriosis", description: "Dolor, impacto cotidiano y un resumen para tu profesional.", illustration: "hibisco", to: "/salud", hash: "endometriosis" },
-  { id: "mapa", title: "Mapa corporal", description: "Señalá dónde sentís dolor y con qué intensidad.", illustration: "silueta", to: "/salud", hash: "mapa" },
-  { id: "prevencion", title: "Prevención", description: "Tus controles pendientes y qué preguntar en la consulta.", illustration: "magnolia", to: "/salud", hash: "prevencion" },
-  { id: "historia", title: "Historia ginecológica", description: "Consultas, estudios, vacunas y procedimientos en una línea.", illustration: "crisantemo", to: "/salud", hash: "historia" },
-  { id: "bienestar", title: "Bienestar emocional", description: "Ánimo, energía y descanso a lo largo de tu ciclo.", illustration: "mujer", to: "/diario" },
-  { id: "estadisticas", title: "Patrones", description: "Tendencias de 30, 90 y 180 días, sin conclusiones automáticas.", illustration: "crisantemo", to: "/ciclo", hash: "patrones" },
-  { id: "profesionales", title: "Profesionales", description: "Ginecología y psicología, con especialistas en VPH y endometriosis.", illustration: "magnolia", to: "/salud", hash: "profesionales" },
+  {
+    id: "vph",
+    title: "VPH",
+    description: "Ver la guía de la OMS sobre VPH",
+    illustration: "camelia",
+    to: "/salud",
+    hash: "oms-vph",
+  },
+  {
+    id: "endometriosis",
+    title: "Endometriosis",
+    description: "Ver la guía de la OMS",
+    illustration: "hibisco",
+    to: "/salud",
+    hash: "oms-endometriosis",
+  },
+  {
+    id: "mapa",
+    title: "Dolor y síntomas",
+    description: "Registrar síntomas en el diario",
+    illustration: "silueta",
+    to: "/diario",
+  },
+  {
+    id: "prevencion",
+    title: "Prevención",
+    description: "Ver mis controles",
+    illustration: "magnolia",
+    to: "/salud",
+    hash: "control-list",
+  },
+  {
+    id: "historia",
+    title: "Mis antecedentes",
+    description: "Revisar mis respuestas",
+    illustration: "crisantemo",
+    to: "/perfil",
+  },
+  {
+    id: "bienestar",
+    title: "Bienestar emocional",
+    description: "Registrar ánimo y energía",
+    illustration: "mujer",
+    to: "/diario",
+  },
+  {
+    id: "estadisticas",
+    title: "Patrones",
+    description: "Ver la duración de mis ciclos",
+    illustration: "crisantemo",
+    to: "/ciclo",
+    hash: "patrones",
+  },
+  {
+    id: "profesionales",
+    title: "Consultas",
+    description: "Agendar una consulta",
+    illustration: "magnolia",
+    to: "/salud",
+    hash: "control-list",
+  },
 ];
 
 export function rankModules(p: Profile): RankedModule[] {
   const score: Record<ModuleId, number> = {
-    vph: 0, endometriosis: 0, mapa: 5, prevencion: 10, historia: 8, bienestar: 6, estadisticas: 4, profesionales: 3,
+    vph: 0,
+    endometriosis: 0,
+    mapa: 5,
+    prevencion: 10,
+    historia: 8,
+    bienestar: 6,
+    estadisticas: 4,
+    profesionales: 3,
   };
   const reason: Partial<Record<ModuleId, string>> = {};
   const has = (g: string) => p.goals.includes(g);
@@ -44,7 +104,10 @@ export function rankModules(p: Profile): RankedModule[] {
     score.vph += 100;
     score.prevencion += 30;
     score.profesionales += 20;
-    reason.vph = p.hpv === "actual" ? "Indicaste un diagnóstico actual de VPH" : "Indicaste antecedentes de VPH";
+    reason.vph =
+      p.hpv === "actual"
+        ? "Indicaste un diagnóstico actual de VPH"
+        : "Indicaste antecedentes de VPH";
   } else if (has("vph")) {
     score.vph += 70;
     reason.vph = "Elegiste acompañar un diagnóstico de VPH";
@@ -54,8 +117,11 @@ export function rankModules(p: Profile): RankedModule[] {
     score.endometriosis += 100;
     score.mapa += 85;
     score.profesionales += 15;
-    reason.endometriosis = p.endometriosis === "diagnosticada" ? "Indicaste endometriosis diagnosticada" : "Indicaste que está en estudio";
-    reason.mapa = "Útil para registrar dónde y cuánto duele";
+    reason.endometriosis =
+      p.endometriosis === "diagnosticada"
+        ? "Indicaste endometriosis diagnosticada"
+        : "Indicaste que está en estudio";
+    reason.mapa = "Para registrar tus síntomas";
   } else if (has("endometriosis")) {
     score.endometriosis += 70;
     score.mapa += 40;
@@ -67,14 +133,23 @@ export function rankModules(p: Profile): RankedModule[] {
     reason.mapa ??= "Mencionaste dolor pélvico frecuente";
   }
 
-  if (has("prevencion") || p.lastScreening === ">3" || p.lastScreening === "nunca" || p.lastScreening === "no-recuerdo") {
+  if (
+    has("prevencion") ||
+    p.lastScreening === ">3" ||
+    p.lastScreening === "nunca" ||
+    p.lastScreening === "no-recuerdo"
+  ) {
     score.prevencion += 50;
-    reason.prevencion = has("prevencion") ? "Elegiste prevención y controles" : "Podés registrar tu próximo control";
+    reason.prevencion = has("prevencion")
+      ? "Elegiste prevención y controles"
+      : "Podés registrar tu próximo control";
   }
 
   if (has("historia") || p.history.some((h) => h !== "ninguno" && h !== "prefiero-no-decir")) {
     score.historia += 40;
-    reason.historia = has("historia") ? "Elegiste ordenar tu historia" : "Para tener tus antecedentes a mano";
+    reason.historia = has("historia")
+      ? "Elegiste ordenar tu historia"
+      : "Para tener tus antecedentes a mano";
   }
 
   if (p.emotional === "si" || has("bienestar")) {
@@ -84,7 +159,7 @@ export function rankModules(p: Profile): RankedModule[] {
 
   if (has("sintomas")) {
     score.estadisticas += 30;
-    reason.estadisticas = "Para ver cómo cambian tus síntomas";
+    reason.estadisticas = "Para seguir la duración de tus ciclos";
   }
 
   const relevant = (id: ModuleId) =>

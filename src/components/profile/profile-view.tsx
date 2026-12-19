@@ -1,5 +1,6 @@
-import { useState } from "react";
-import { Link } from "@tanstack/react-router";
+import { useLayoutEffect, useRef, useState } from "react";
+import { Pencil } from "lucide-react";
+import { ConfirmDelete } from "../health/confirm-delete";
 import { clearState, exportState, useAppState } from "@/lib/storage";
 import { QUESTIONS } from "@/lib/onboarding";
 import type { Profile } from "@/lib/types";
@@ -20,20 +21,20 @@ function answerLabel(profile: Profile, id: (typeof QUESTIONS)[number]["id"]) {
 export function ProfileView() {
   const state = useAppState();
   const [editing, setEditing] = useState(false);
-  const [confirming, setConfirming] = useState(false);
+  const [editField, setEditField] = useState<(typeof QUESTIONS)[number]["id"]>();
+  const editor = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const modal = editor.current;
+    if (!modal || !editing) return;
+    modal.showModal();
+    return () => modal.close();
+  }, [editing]);
   if (!state?.profile) return null;
   const profile = state.profile;
 
-  if (editing) {
-    const answers = Object.fromEntries(
-      Object.entries(profile).filter(([k]) => k !== "completedAt"),
-    ) as Omit<Profile, "completedAt">;
-    return (
-      <div className="fixed inset-0 z-40 overflow-y-auto overscroll-contain bg-background">
-        <OnboardingFlow initial={answers} onClose={() => setEditing(false)} />
-      </div>
-    );
-  }
+  const answers = Object.fromEntries(
+    Object.entries(profile).filter(([k]) => k !== "completedAt"),
+  ) as Omit<Profile, "completedAt">;
 
   const download = () => {
     const bridge = (window as Window & { Athene?: { save(data: string): void } }).Athene;
@@ -48,10 +49,26 @@ export function ProfileView() {
   };
 
   return (
-    <div className="flex max-w-2xl flex-col gap-16">
+    <div className="flex max-w-2xl flex-col gap-10 md:gap-16">
+      <dialog
+        ref={editor}
+        aria-label="Editar respuestas"
+        onCancel={() => setEditing(false)}
+        className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none overflow-y-auto overscroll-contain bg-background p-0 text-foreground"
+      >
+        {editing && (
+          <OnboardingFlow
+            editField={editField}
+            initial={answers}
+            onClose={() => setEditing(false)}
+          />
+        )}
+      </dialog>
       <header className="flex flex-col gap-2">
         <Eyebrow>Perfil</Eyebrow>
-        <h1 className="font-serif text-5xl font-medium leading-tight">{profile.name ?? "Tu perfil"}</h1>
+        <h1 className="font-serif text-5xl font-medium leading-tight">
+          {profile.name ?? "Tu perfil"}
+        </h1>
       </header>
 
       <section aria-labelledby="answers" className="flex flex-col gap-5">
@@ -59,16 +76,39 @@ export function ProfileView() {
           id="answers"
           title="Tus respuestas"
           action={
-            <button type="button" onClick={() => setEditing(true)} className={buttonStyles.secondary}>
+            <button
+              type="button"
+              onClick={() => {
+                setEditField(undefined);
+                setEditing(true);
+              }}
+              className={buttonStyles.secondary}
+            >
               Editar
             </button>
           }
         />
         <dl className="flex flex-col border-t border-border">
-          {QUESTIONS.map((q) => (
-            <div key={q.id} className="grid gap-1 border-b border-border py-3 sm:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] sm:gap-6">
+          {QUESTIONS.filter((q) => !q.when || q.when(profile)).map((q) => (
+            <div
+              key={q.id}
+              className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-border py-3"
+            >
               <dt className="text-sm text-muted-foreground">{q.title}</dt>
-              <dd className="text-sm">{answerLabel(profile, q.id)}</dd>
+              <dd className="col-start-1 text-base">{answerLabel(profile, q.id)}</dd>
+              <dd className="col-start-2 row-start-1 row-span-2">
+                <button
+                  type="button"
+                  className="grid size-11 place-items-center rounded-full text-primary hover:bg-muted"
+                  aria-label={`Editar respuesta a «${q.title}»`}
+                  onClick={() => {
+                    setEditField(q.id);
+                    setEditing(true);
+                  }}
+                >
+                  <Pencil className="size-4" aria-hidden />
+                </button>
+              </dd>
             </div>
           ))}
         </dl>
@@ -76,39 +116,37 @@ export function ProfileView() {
 
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
-        <ThemeToggle withLabels />
-        <Link to="/sistema" className="text-sm text-primary underline underline-offset-4">
-          Ver el sistema de diseño
-        </Link>
+        <div>
+          <ThemeToggle withLabels />
+        </div>
       </section>
 
       <section aria-labelledby="privacy" className="flex flex-col gap-4">
         <SectionHeading id="privacy" title="Privacidad y datos" />
         <p className="leading-relaxed text-muted-foreground text-pretty">
-          En este prototipo tus datos se guardan solo en este navegador. No se envían a ningún
-          servidor ni se comparten. Si borrás los datos del navegador, se pierden.
+          Los datos se guardan en este dispositivo. Si borrás el almacenamiento de la app o del
+          navegador, se pierden. Usá datos de prueba.
         </p>
+        <Note>
+          La descarga incluye tus respuestas y registros en un archivo JSON sin cifrar. Guardalo en
+          un lugar privado.
+        </Note>
         <div className="flex flex-wrap gap-3">
           <button type="button" onClick={download} className={buttonStyles.secondary}>
             Descargar mis datos
           </button>
-          {confirming ? (
-            <div role="alert" className="flex flex-wrap items-center gap-3">
-              <span className="text-sm">¿Borrar todo? No se puede deshacer.</span>
-              <button type="button" onClick={clearState} className={buttonStyles.primary}>
-                Sí, borrar
-              </button>
-              <button type="button" onClick={() => setConfirming(false)} className={buttonStyles.ghost}>
-                Cancelar
-              </button>
-            </div>
-          ) : (
-            <button type="button" onClick={() => setConfirming(true)} className={buttonStyles.ghost}>
-              Borrar todos mis datos
-            </button>
-          )}
+          <ConfirmDelete
+            title="Borrar todos mis datos"
+            trigger="Borrar todos mis datos"
+            onConfirm={clearState}
+          >
+            Se borrarán tu perfil, tus controles y tus registros de ciclo y diario en este
+            dispositivo. No se puede deshacer.
+          </ConfirmDelete>
         </div>
-        <Note>ATHENE no realiza diagnósticos ni reemplaza la consulta con una profesional de la salud.</Note>
+        <Note>
+          ATHENE no realiza diagnósticos ni reemplaza la consulta con una profesional de la salud.
+        </Note>
       </section>
     </div>
   );

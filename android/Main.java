@@ -11,21 +11,17 @@ import java.io.*;
 public class Main extends Activity {
   WebView web;
   String pending;
+  android.widget.FrameLayout box;
   static final String BASE = "https://appassets.androidplatform.net/";
 
   public void onCreate(android.os.Bundle b) {
     super.onCreate(b);
     web = new WebView(this);
-    android.widget.FrameLayout box = new android.widget.FrameLayout(this);
+    box = new android.widget.FrameLayout(this);
     box.setBackgroundColor(0xfff7f2ea);
     box.addView(web);
     setContentView(box);
-    getWindow()
-        .getDecorView()
-        .setSystemUiVisibility(
-            View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-    getWindow().setStatusBarColor(0xfff7f2ea);
-    getWindow().setNavigationBarColor(0xfff7f2ea);
+    applyTheme(false);
     if (android.os.Build.VERSION.SDK_INT >= 35)
       box.setOnApplyWindowInsetsListener(
           (v, i) -> {
@@ -84,7 +80,26 @@ public class Main extends Activity {
     web.loadUrl(BASE);
   }
 
+  private void applyTheme(boolean dark) {
+    int background = dark ? 0xff1a1214 : 0xfff7f2ea;
+    box.setBackgroundColor(background);
+    web.setBackgroundColor(background);
+    getWindow()
+        .getDecorView()
+        .setSystemUiVisibility(
+            dark
+                ? 0
+                : View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
+    getWindow().setStatusBarColor(background);
+    getWindow().setNavigationBarColor(background);
+  }
+
   public class Export {
+    @JavascriptInterface
+    public void theme(boolean dark) {
+      runOnUiThread(() -> applyTheme(dark));
+    }
+
     @JavascriptInterface
     public void save(String data) {
       runOnUiThread(
@@ -114,7 +129,12 @@ public class Main extends Activity {
   }
 
   public void onBackPressed() {
-    if (web.canGoBack()) web.goBack();
-    else finish();
+    web.evaluateJavascript(
+        "window.dispatchEvent(new Event('athene-back',{cancelable:true}))",
+        result -> {
+          if ("false".equals(result) || isFinishing() || isDestroyed()) return;
+          if (web.canGoBack()) web.goBack();
+          else moveTaskToBack(true);
+        });
   }
 }

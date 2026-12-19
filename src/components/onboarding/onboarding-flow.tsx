@@ -1,5 +1,5 @@
 import { useLayoutEffect, useMemo, useRef, useState } from "react";
-import { ArrowLeft, Lock } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { QUESTIONS, type Question } from "@/lib/onboarding";
 import { rankModules } from "@/lib/personalization";
 import { saveProfile } from "@/lib/actions";
@@ -11,19 +11,45 @@ import { buttonStyles, Eyebrow, Note } from "../primitives";
 
 type Stage = "intro" | "questions" | "summary";
 
-export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClose?: () => void }) {
+export function OnboardingFlow({
+  initial,
+  onClose,
+  editField,
+}: {
+  initial?: Answers;
+  onClose?: () => void;
+  editField?: keyof Answers | undefined;
+}) {
   const [stage, setStage] = useState<Stage>(initial ? "questions" : "intro");
   const [answers, setAnswers] = useState<Answers>(initial ?? emptyAnswers);
   const [index, setIndex] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
 
-  const steps = useMemo(() => QUESTIONS.filter((q) => !q.when || q.when(answers)), [answers]);
+  const steps = useMemo(
+    () => QUESTIONS.filter((q) => (editField ? q.id === editField : !q.when || q.when(answers))),
+    [answers, editField],
+  );
   const question = (steps[Math.min(index, steps.length - 1)] ?? QUESTIONS[0]) as Question;
 
   useLayoutEffect(() => {
     const heading = headingRef.current;
     heading?.closest("[data-onboarding-page]")?.scrollIntoView({ block: "start" });
     heading?.focus({ preventScroll: true });
+    const panel = heading?.closest("fieldset");
+    if (!panel) return;
+    const updateFade = () =>
+      panel.toggleAttribute(
+        "data-more",
+        panel.scrollHeight - panel.clientHeight - panel.scrollTop > 4,
+      );
+    const observer = new ResizeObserver(updateFade);
+    observer.observe(panel);
+    for (const el of panel.children) observer.observe(el);
+    panel.addEventListener("scroll", updateFade, { passive: true });
+    return () => {
+      observer.disconnect();
+      panel.removeEventListener("scroll", updateFade);
+    };
   }, [stage, index]);
 
   const next = () => {
@@ -36,13 +62,26 @@ export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClos
       else setStage("intro");
     } else setIndex(index - 1);
   };
+  useLayoutEffect(() => {
+    if (stage === "intro") return;
+    const handleBack = (event: Event) => {
+      event.preventDefault();
+      if (stage === "summary") setStage("questions");
+      else back();
+    };
+    window.addEventListener("athene-back", handleBack, true);
+    return () => window.removeEventListener("athene-back", handleBack, true);
+  });
+
   const skip = () => {
+    if (initial) return next();
     const q = question;
     setAnswers((a) => ({ ...a, [q.id]: q.kind === "multi" ? [] : null }));
     next();
   };
   const finish = () => {
     saveProfile(answers);
+    if (!initial) window.scrollTo(0, 0);
     onClose?.();
   };
 
@@ -65,25 +104,41 @@ export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClos
   const value = answers[question.id];
   const answered = Array.isArray(value) ? value.length > 0 : Boolean(value);
 
+  const isName = question.kind === "text";
   return (
     <div data-onboarding-page className="flex h-dvh flex-col bg-background">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-1 px-3 pt-2 md:px-8 md:pt-5">
-        <button type="button" onClick={back} className={buttonStyles.ghost}>
+      <header className="mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 pt-2 md:px-8 md:pt-5">
+        <button
+          type="button"
+          onClick={back}
+          className={cn(buttonStyles.ghost, "justify-self-start")}
+        >
           <ArrowLeft aria-hidden className="size-4" />
           {index === 0 && onClose ? "Cancelar" : "Atrás"}
         </button>
         <p className="text-xs text-muted-foreground" aria-live="polite">
           <span className="sr-only">Pregunta </span>
-          {index + 1} de {steps.length}
+          {editField ? "Perfil" : `${index + 1} de ${steps.length}`}
         </p>
-        <button type="button" onClick={skip} className={buttonStyles.ghost}>
-          Omitir
+        <button
+          type="button"
+          onClick={
+            editField
+              ? () => setAnswers((a) => ({ ...a, [editField]: emptyAnswers[editField] }))
+              : skip
+          }
+          className={cn(buttonStyles.ghost, "justify-self-end text-primary")}
+        >
+          {editField ? "Limpiar" : "Omitir"}
         </button>
       </header>
-      <div className="mx-auto mt-1 h-px shrink-0 md:mt-3 w-full max-w-5xl px-5 md:px-8" aria-hidden>
-        <div className="h-px w-full bg-border">
+      <div
+        className="mx-auto mt-1 h-0.5 shrink-0 md:mt-3 w-full max-w-5xl px-5 md:px-8"
+        aria-hidden
+      >
+        <div className="h-0.5 w-full bg-border">
           <div
-            className="h-px bg-primary transition-[width] duration-500"
+            className="h-0.5 bg-primary transition-[width] duration-500"
             style={{ width: `${((index + 1) / steps.length) * 100}%` }}
           />
         </div>
@@ -91,7 +146,8 @@ export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClos
 
       <div
         key={question.id}
-        className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] px-4 md:py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-14 md:px-8"
+        role={initial ? undefined : "main"}
+        className="mx-auto grid min-h-0 w-full max-w-5xl flex-1 grid-cols-1 grid-rows-[minmax(0,1fr)] px-5 md:py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:items-center md:gap-14 md:px-8"
       >
         <div className="hidden md:block">
           <Botanical
@@ -105,16 +161,18 @@ export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClos
           className="flex min-h-0 min-w-0 flex-col md:max-h-full md:gap-5"
           onSubmit={(e) => {
             e.preventDefault();
-            next();
+            if (editField) finish();
+            else next();
           }}
         >
           <fieldset
             aria-labelledby="question-title"
+            data-layout={isName ? "name" : "choices"}
             className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 [&>*]:shrink-0 overflow-y-auto overscroll-contain py-4 md:flex-initial md:gap-5 md:py-0"
           >
-            <div className="flex items-start gap-3">
+            <div className="question-intro flex items-center gap-3">
               <div className="flex min-w-0 flex-1 flex-col gap-2">
-                <Eyebrow>{question.section}</Eyebrow>
+                <Eyebrow className="text-primary">{question.section}</Eyebrow>
                 <h1
                   id="question-title"
                   ref={headingRef}
@@ -126,13 +184,16 @@ export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClos
               </div>
               <Botanical
                 name={question.illustration}
-                className="size-16 shrink-0 md:hidden"
-                sizes="64px"
+                className="question-art shrink-0 md:hidden"
+                priority
+                sizes={isName ? "70vw" : "35vw"}
               />
             </div>
 
             {question.help && (
-              <p className="leading-relaxed text-muted-foreground text-pretty">{question.help}</p>
+              <p className="question-help leading-relaxed text-muted-foreground text-pretty">
+                {question.help}
+              </p>
             )}
 
             {question.sensitive && (
@@ -151,13 +212,21 @@ export function OnboardingFlow({ initial, onClose }: { initial?: Answers; onClos
 
           <button
             type="submit"
-            disabled={question.kind !== "text" && !answered}
+            disabled={!editField && question.kind !== "text" && !answered}
             className={cn(
               buttonStyles.primary,
-              "my-3 w-full shrink-0 md:my-0 md:w-auto md:self-start",
+              "my-3 w-full min-h-12 shrink-0 md:my-0 md:w-auto md:self-start",
             )}
           >
-            Continuar
+            {editField ? (
+              <>
+                Guardar <Check aria-hidden className="size-4" />
+              </>
+            ) : (
+              <>
+                Continuar <ArrowRight aria-hidden className="size-4" />
+              </>
+            )}
           </button>
         </form>
       </div>
@@ -181,11 +250,12 @@ function QuestionInput({
         <input
           type="text"
           autoComplete="given-name"
+          enterKeyHint="next"
           maxLength={40}
           value={typeof value === "string" ? value : ""}
           onChange={(e) => onChange(e.target.value.trim() ? e.target.value : null)}
           placeholder="Tu nombre"
-          className="min-h-14 w-full min-w-0 border-b border-border bg-transparent font-serif text-3xl outline-none placeholder:text-muted-foreground/50 focus:border-primary"
+          className="min-h-14 w-full min-w-0 border-b border-primary/45 bg-transparent max-md:text-center font-serif text-3xl outline-none placeholder:text-muted-foreground focus:border-primary"
         />
       </label>
     );
@@ -210,8 +280,10 @@ function QuestionInput({
           <li key={o.value} className="border-b border-border">
             <label
               className={cn(
-                "flex min-h-14 cursor-pointer items-center gap-4 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:outline-ring",
-                checked ? "text-foreground" : "text-foreground/85 hover:text-foreground",
+                "flex min-h-14 cursor-pointer items-center gap-3 px-2 py-3 transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring",
+                checked
+                  ? "bg-accent/50 text-primary font-medium"
+                  : "text-foreground hover:bg-muted/50",
               )}
             >
               <input
@@ -230,14 +302,12 @@ function QuestionInput({
                   checked ? "border-primary bg-primary" : "border-muted-foreground/60",
                 )}
               >
-                {checked && (
-                  <span
-                    className={cn(
-                      "bg-primary-foreground",
-                      multi ? "size-2 rounded-[1px]" : "size-2 rounded-full",
-                    )}
-                  />
-                )}
+                {checked &&
+                  (multi ? (
+                    <Check className="size-4 text-primary-foreground" strokeWidth={3} />
+                  ) : (
+                    <span className="size-2 rounded-full bg-primary-foreground" />
+                  ))}
               </span>
               <span className="flex flex-col">
                 <span className="text-base">{o.label}</span>
@@ -288,13 +358,14 @@ function Intro({
           <button
             type="button"
             onClick={onStart}
-            className={cn(buttonStyles.primary, "self-start")}
+            className={cn(buttonStyles.primary, "w-full min-h-12 md:w-auto md:self-start")}
           >
             Comenzar
           </button>
           <Note>
-            Prototipo: tus respuestas se guardan solo en este dispositivo. ATHENE no realiza
-            diagnósticos ni reemplaza la consulta con una profesional de la salud.
+            Versión de prueba. Tus respuestas se guardan en este dispositivo sin cifrado propio.
+            Evitá usar datos médicos reales. ATHENE no realiza diagnósticos ni reemplaza la consulta
+            con una profesional de la salud.
           </Note>
         </div>
       </div>
@@ -319,10 +390,10 @@ function Summary({
   return (
     <main
       data-onboarding-page
-      className="mx-auto grid min-h-dvh grid-cols-1 w-full max-w-5xl items-center gap-10 px-5 py-10 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:px-8"
+      className="mx-auto grid min-h-dvh grid-cols-1 w-full max-w-5xl items-center gap-4 px-5 py-5 md:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] md:gap-14 md:px-8"
     >
-      <div className="mx-auto hidden w-full max-w-sm md:block">
-        <Botanical name="camelia" priority />
+      <div className="mx-auto w-full max-w-sm">
+        <Botanical name="camelia" className="max-md:h-36" priority />
       </div>
       <div className="flex flex-col gap-8">
         <div className="flex flex-col gap-3">
@@ -332,7 +403,8 @@ function Summary({
             tabIndex={-1}
             className="font-serif text-4xl md:text-5xl font-medium leading-tight text-balance outline-none"
           >
-            {answers.name ? `Gracias, ${answers.name}.` : "Gracias."} Tu inicio va a priorizar:
+            {answers.name ? `Gracias, ${answers.name}.` : "Gracias."} Estos son tus temas
+            destacados.
           </h1>
         </div>
         <ol className="flex flex-col border-t border-border">

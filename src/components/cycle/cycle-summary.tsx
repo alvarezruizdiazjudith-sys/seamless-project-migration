@@ -28,6 +28,7 @@ export function CycleSummary({ insight, today }: { insight: CycleInsight; today:
     return <FirstPeriodForm today={today} />;
   }
 
+  const elapsed = insight.nextWindow[1] < today;
   const phase = insight.phase ? PHASES[insight.phase] : null;
   return (
     <div className="flex flex-col gap-4">
@@ -44,7 +45,9 @@ export function CycleSummary({ insight, today }: { insight: CycleInsight; today:
       </div>
       <dl className="grid grid-cols-2 gap-4 border-t border-border pt-4 text-sm">
         <div className="flex flex-col gap-1">
-          <dt className="text-muted-foreground">Próximo inicio estimado</dt>
+          <dt className="text-muted-foreground">
+            {elapsed ? "Estimación anterior" : "Próximo inicio estimado"}
+          </dt>
           <dd className="font-medium">Entre {formatRange(...insight.nextWindow)}</dd>
         </div>
         <div className="flex flex-col gap-1">
@@ -94,7 +97,7 @@ function FirstPeriodForm({ today }: { today: string }) {
           }}
           aria-invalid={Boolean(error)}
           aria-describedby={error ? "first-period-error" : undefined}
-          className="min-h-11 rounded-md border border-border bg-surface px-3 text-foreground"
+          className="min-h-11 w-full min-w-0 text-base rounded-md border border-border bg-surface px-3 text-foreground"
         />
       </label>
       {error && (
@@ -102,7 +105,7 @@ function FirstPeriodForm({ today }: { today: string }) {
           {error}
         </p>
       )}
-      <button type="submit" className={`${buttonStyles.primary} self-start`}>
+      <button type="submit" className={`${buttonStyles.primary} sm:self-start`}>
         Guardar fecha
       </button>
       <Note>Con una fecha alcanza para una primera estimación, aunque será aproximada.</Note>

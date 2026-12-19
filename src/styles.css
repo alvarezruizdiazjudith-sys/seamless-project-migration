@@ -161,3 +161,70 @@
     scroll-behavior: auto !important;
   }
 }
+
+/* Keep the engraving independent of the text column and the input reachable
+   when the Android keyboard reduces the visual viewport. */
+@media (width < 48rem) {
+  .question-art {
+    width: min(34vw, 11rem);
+    height: min(40vw, 13rem);
+  }
+  [data-layout="name"] {
+    text-align: center;
+    gap: clamp(0.75rem, 2.2dvh, 1.5rem);
+  }
+  [data-layout="name"] .question-intro {
+    flex-direction: column-reverse;
+    margin-top: auto;
+    gap: clamp(0.75rem, 2.8dvh, 2rem);
+  }
+  [data-layout="name"] .question-art {
+    width: 100%;
+    height: min(38dvh, 78vw, 23rem);
+  }
+  [data-layout="name"] h1 {
+    font-size: clamp(2rem, 9vw, 2.75rem);
+  }
+  [data-layout="name"] .question-help {
+    max-width: 32ch;
+    align-self: center;
+    text-wrap: balance;
+  }
+  [data-layout="name"] label {
+    width: min(100%, 20rem);
+    align-self: center;
+    margin-bottom: auto;
+  }
+  @media (height < 640px) {
+    [data-layout="name"] .question-art { height: 27dvh; }
+  }
+  @media (height < 500px) {
+    [data-layout="name"] .question-art { display: none; }
+    [data-layout="name"] h1 { font-size: 1.6rem; }
+    [data-layout="name"] .question-help { font-size: .875rem; }
+    [data-layout="name"] { gap: .5rem; padding-block: .5rem; }
+    [data-layout="name"] .question-intro p { display: none; }
+  }
+}
+
+/* Wrap the artwork above the heading whenever a complete word cannot fit. */
+@media (width < 48rem) {
+  [data-layout="choices"] .question-intro {
+    flex-wrap: wrap-reverse;
+  }
+  [data-layout="choices"] .question-intro > div {
+    min-width: min-content;
+    max-width: 100%;
+    overflow-wrap: normal;
+  }
+  [data-layout="choices"] .question-art {
+    margin-inline: auto;
+  }
+  [data-layout="choices"] h1 {
+    font-size: clamp(1.625rem, 7.7vw, 2.25rem);
+  }
+}
+
+fieldset[data-layout][data-more] {
+  mask-image: linear-gradient(black calc(100% - 1.25rem), transparent);
+}

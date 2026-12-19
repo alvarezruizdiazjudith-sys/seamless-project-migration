@@ -17,9 +17,22 @@ export function Wellbeing({ state, today }: { state: AppState; today: string }) 
         const scale = SCALES[field];
         const current = entry?.[field] ?? null;
         return (
-          <fieldset key={field} className="flex flex-col gap-2">
-            <legend className="mb-2 text-sm text-muted-foreground">{scale.legend}</legend>
-            <div className="grid grid-cols-5 overflow-hidden rounded-md border border-border">
+          <fieldset key={field} className="@container flex min-w-0 flex-col gap-2">
+            <legend className="sr-only">{scale.legend}</legend>
+            <div className="flex min-h-11 items-center justify-between text-sm">
+              <span aria-hidden>{scale.legend}</span>
+              {current !== null && (
+                <button
+                  type="button"
+                  aria-label={"Quitar selección de " + scale.legend.toLowerCase()}
+                  className="min-h-11 px-2 text-primary underline underline-offset-4"
+                  onClick={() => setWellbeing(today, field, null)}
+                >
+                  Quitar
+                </button>
+              )}
+            </div>
+            <div className="flex flex-wrap gap-2 @min-[24rem]:grid @min-[24rem]:grid-cols-5">
               {scale.labels.map((label, i) => {
                 const value = i + 1;
                 const checked = current === value;
@@ -27,8 +40,7 @@ export function Wellbeing({ state, today }: { state: AppState; today: string }) 
                   <label
                     key={label}
                     className={cn(
-                      "flex min-h-12 cursor-pointer items-center justify-center border-border px-1 text-center text-xs transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring sm:text-sm",
-                      i > 0 && "border-l",
+                      "flex min-h-11 flex-auto cursor-pointer items-center justify-center rounded-md border border-border px-2 text-center text-sm @min-[24rem]:px-1 transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring sm:text-sm",
                       checked ? "bg-primary text-primary-foreground" : "hover:bg-muted",
                     )}
                   >

@@ -1,27 +1,79 @@
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAppState } from "@/lib/storage";
-import { formatLongDate, todayISO } from "@/lib/dates";
+import { addDays, formatLongDate, isISODate, todayISO } from "@/lib/dates";
 import { QuickLog } from "./quick-log";
 import { Wellbeing } from "./wellbeing";
 import { Botanical } from "../botanical";
-import { Eyebrow, Note } from "../primitives";
+import { Eyebrow } from "../primitives";
 
 export function DiaryView() {
   const state = useAppState();
+  const [selected, setSelected] = useState<string | null>(null);
   if (!state?.profile) return null;
   const today = todayISO();
+  const date = selected && selected < today ? selected : today;
+  const previous = addDays(date, -1);
+  const arrow =
+    "grid size-11 shrink-0 place-items-center rounded-full border border-border text-primary disabled:opacity-35";
   return (
-    <div className="grid gap-14 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-      <div className="flex flex-col gap-14">
-        <header className="flex flex-col gap-2">
-          <Eyebrow>Diario</Eyebrow>
-          <h1 className="font-serif text-5xl font-medium leading-tight first-letter:uppercase">{formatLongDate(today)}</h1>
+    <div className="grid grid-cols-1 gap-14 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
+      <div className="flex min-w-0 flex-col gap-9 md:gap-12">
+        <header className="flex flex-col gap-4">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex min-w-0 flex-col gap-2">
+              <Eyebrow>Diario</Eyebrow>
+              <h1
+                aria-live="polite"
+                className="font-serif text-4xl font-medium leading-[1.05] first-letter:uppercase md:text-5xl"
+              >
+                {formatLongDate(date)}
+              </h1>
+            </div>
+            <Botanical name="hibisco" className="w-[32%] max-w-36 shrink-0 md:hidden" />
+          </div>
+          <div role="group" aria-label="Elegir día" className="flex items-center gap-1 sm:gap-2">
+            <button
+              type="button"
+              aria-label="Día anterior"
+              className={arrow}
+              disabled={!isISODate(previous)}
+              onClick={() => setSelected(previous)}
+            >
+              <ChevronLeft aria-hidden className="size-5" />
+            </button>
+            <input
+              type="date"
+              aria-label="Fecha del diario"
+              max={today}
+              value={date}
+              onChange={(event) => {
+                const day = event.target.value;
+                if (isISODate(day) && day <= today) setSelected(day);
+              }}
+              className="min-h-11 w-0 min-w-0 flex-1 rounded-md border border-border bg-surface px-1 text-base text-foreground"
+            />
+            <button
+              type="button"
+              aria-label="Día siguiente"
+              className={arrow}
+              disabled={date === today}
+              onClick={() => setSelected(addDays(date, 1))}
+            >
+              <ChevronRight aria-hidden className="size-5" />
+            </button>
+            <button
+              type="button"
+              className="min-h-11 min-w-11 text-sm font-medium text-primary disabled:text-muted-foreground"
+              disabled={date === today}
+              onClick={() => setSelected(null)}
+            >
+              Hoy
+            </button>
+          </div>
         </header>
-        <QuickLog state={state} profile={state.profile} today={today} />
-        <Wellbeing state={state} today={today} />
-        <Note>
-          Próxima etapa: flujo, dolor por intensidad, sueño, estrés, notas libres y edición de días
-          anteriores.
-        </Note>
+        <QuickLog state={state} profile={state.profile} today={today} date={date} />
+        <Wellbeing state={state} today={date} />
       </div>
       <div className="hidden md:block">
         <Botanical name="hibisco" className="sticky top-24" />

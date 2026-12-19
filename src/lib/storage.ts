@@ -65,7 +65,11 @@ function normalize(raw: unknown): AppState {
     for (const [date, e] of Object.entries(r["entries"] as Record<string, unknown>)) {
       if (!isISODate(date) || !e || typeof e !== "object") continue;
       const x = e as Record<string, unknown>;
-      entries[date] = { symptoms: strArray(x["symptoms"]), mood: level(x["mood"]), energy: level(x["energy"]) };
+      entries[date] = {
+        symptoms: strArray(x["symptoms"]),
+        mood: level(x["mood"]),
+        energy: level(x["energy"]),
+      };
     }
   }
   const controls: Control[] = Array.isArray(r["controls"])
@@ -74,22 +78,47 @@ function normalize(raw: unknown): AppState {
         const x = c as Record<string, unknown>;
         if (typeof x["id"] !== "string" || !isISODate(x["date"])) return [];
         const type = CONTROL_TYPES.find((t) => t === x["type"]) ?? "Otro";
-        return [{ id: x["id"], type, date: x["date"], note: typeof x["note"] === "string" ? x["note"].slice(0, 200) : "" }];
+        return [
+          {
+            id: x["id"],
+            type,
+            date: x["date"],
+            note: typeof x["note"] === "string" ? x["note"].slice(0, 200) : "",
+          },
+        ];
       })
     : [];
   return { version: 1, profile: normalizeProfile(r["profile"]), periods, entries, controls };
 }
 
 let cache: AppState | null = null;
-let writeFailed = false;
+let storageError: string | null = null;
+let pending = false;
+let source: string | null | undefined;
 const listeners = new Set<() => void>();
+
+const unavailable =
+  "No pudimos guardar tus últimos cambios. Descargá tus datos desde Perfil antes de cerrar la app.";
+const unreadable =
+  "No pudimos leer tus datos anteriores. Para protegerlos, los cambios nuevos solo quedan en esta sesión.";
 
 function read(): AppState {
   if (cache) return cache;
   try {
     const raw = window.localStorage.getItem(KEY);
-    cache = raw ? normalize(JSON.parse(raw)) : emptyState;
+    if (raw === null) {
+      cache = emptyState;
+    } else {
+      const parsed = JSON.parse(raw);
+      if (parsed?.version !== 1) throw new Error("Unsupported data version");
+      cache = normalize(parsed);
+    }
+    source = raw;
+    storageError = null;
   } catch {
+    // Never replace an unreadable or newer record with a fresh profile.
+    source = undefined;
+    storageError = unreadable;
     cache = emptyState;
   }
   return cache;
@@ -100,12 +129,33 @@ function emit() {
 }
 
 export function updateState(fn: (s: AppState) => AppState) {
-  cache = fn(read());
+  let state = read();
   try {
-    window.localStorage.setItem(KEY, JSON.stringify(cache));
-    writeFailed = false;
+    // Another tab can write before its storage event reaches this one.
+    if (!pending && window.localStorage.getItem(KEY) !== source) {
+      cache = null;
+      state = read();
+    }
   } catch {
-    writeFailed = true;
+    // Preserve the last readable snapshot in memory if storage becomes unavailable.
+  }
+  cache = fn(state);
+  pending = true;
+  try {
+    if (source === undefined) {
+      storageError = unreadable;
+    } else if (window.localStorage.getItem(KEY) !== source) {
+      storageError =
+        "Tus datos cambiaron en otra ventana. Descargá los cambios desde Perfil antes de recargar.";
+    } else {
+      const next = JSON.stringify(cache);
+      window.localStorage.setItem(KEY, next);
+      source = next;
+      pending = false;
+      storageError = null;
+    }
+  } catch {
+    storageError = unavailable;
   }
   emit();
 }
@@ -113,10 +163,13 @@ export function updateState(fn: (s: AppState) => AppState) {
 export function clearState() {
   try {
     window.localStorage.removeItem(KEY);
+    storageError = null;
+    pending = false;
+    source = null;
+    cache = emptyState;
   } catch {
-    writeFailed = true;
+    storageError = "No pudimos borrar tus datos. Siguen en este dispositivo. Volvé a intentarlo.";
   }
-  cache = emptyState;
   emit();
 }
 
@@ -124,21 +177,32 @@ export function exportState(): string {
   return JSON.stringify(read(), null, 2);
 }
 
-export const storageWriteFailed = () => writeFailed;
+export const storageWriteFailed = () => storageError !== null;
+
+function onStorage(event: StorageEvent) {
+  // A localStorage.clear() event has a null key.
+  if (event.key !== KEY && event.key !== null) return;
+  if (pending) return;
+  cache = null;
+  read();
+  emit();
+}
 
 function subscribe(listener: () => void) {
   listeners.add(listener);
-  const onStorage = (e: StorageEvent) => {
-    if (e.key === KEY) {
-      cache = null;
-      listener();
-    }
-  };
-  window.addEventListener("storage", onStorage);
+  if (listeners.size === 1) window.addEventListener("storage", onStorage);
   return () => {
     listeners.delete(listener);
-    window.removeEventListener("storage", onStorage);
+    if (!listeners.size) window.removeEventListener("storage", onStorage);
   };
+}
+
+export function useStorageError() {
+  return useSyncExternalStore(
+    subscribe,
+    () => storageError,
+    () => null,
+  );
 }
 
 /** `undefined` while rendering on the server / before hydration. */

@@ -8,7 +8,11 @@ export function ReadingList({ readings }: { readings: Reading[] }) {
       <SectionHeading id="reading" eyebrow="Lectura" title="Fuentes para profundizar" />
       <ul className="grid gap-x-8 md:grid-cols-3">
         {readings.map((r) => (
-          <li key={r.id} className="border-t border-border">
+          <li
+            key={r.id}
+            id={r.id}
+            className="scroll-mt-24 border-t border-border target:border-primary"
+          >
             <a
               href={r.url}
               target="_blank"
@@ -20,7 +24,9 @@ export function ReadingList({ readings }: { readings: Reading[] }) {
                 {r.title}
                 <ArrowUpRight aria-hidden className="mt-1 size-4 shrink-0 text-muted-foreground" />
               </span>
-              <span className="text-sm leading-relaxed text-muted-foreground text-pretty">{r.summary}</span>
+              <span className="text-sm leading-relaxed text-muted-foreground text-pretty">
+                {r.summary}
+              </span>
               <span className="mt-auto pt-2 text-xs text-muted-foreground">
                 {r.source}
                 <span className="sr-only"> (se abre en una pestaña nueva)</span>
@@ -30,8 +36,8 @@ export function ReadingList({ readings }: { readings: Reading[] }) {
         ))}
       </ul>
       <Note>
-        Enlaces a organismos de salud pública. Información general: no reemplaza la consulta
-        profesional.
+        Estas lecturas se abren en el navegador y requieren conexión. La información general no
+        reemplaza la consulta profesional.
       </Note>
     </section>
   );

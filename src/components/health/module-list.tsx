@@ -1,30 +1,42 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { RankedModule } from "@/lib/personalization";
 import { Botanical } from "../botanical";
 import { SectionHeading } from "../primitives";
 
 function ModuleRow({ m }: { m: RankedModule }) {
   return (
-    <li id={m.id} className="border-b border-border">
-      <Link to={m.to} {...(m.hash ? { hash: m.hash } : {})} className="group flex items-center gap-5 py-5">
-        <span className="w-14 shrink-0 md:w-20">
-          <Botanical name={m.illustration} sizes="80px" />
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col gap-1">
-          <span className="font-serif text-2xl leading-tight group-hover:text-primary">{m.title}</span>
-          <span className="text-sm leading-relaxed text-muted-foreground text-pretty">
-            {m.reason ? <span className="text-foreground">{m.reason}. </span> : null}
-            {m.description}
+    <li id={m.id} className="scroll-mt-24 border-b border-border">
+      <Link
+        to={m.to}
+        {...(m.hash ? { hash: m.hash } : {})}
+        className="group flex items-center gap-4 py-4 md:gap-6"
+      >
+        <Botanical
+          name={m.illustration}
+          className="size-[clamp(5rem,24vw,7.5rem)] shrink-0"
+          sizes="120px"
+        />
+        <span className="flex min-w-0 flex-1 flex-col gap-1.5">
+          <span className="font-serif text-2xl font-medium leading-tight group-hover:text-primary">
+            {m.title}
+          </span>
+          <span className="text-sm leading-relaxed text-primary">
+            {m.description} <ArrowRight aria-hidden className="inline size-4" />
           </span>
         </span>
-        <ArrowUpRight aria-hidden className="size-5 shrink-0 text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
       </Link>
     </li>
   );
 }
 
-export function ModuleList({ modules, featured = 3 }: { modules: RankedModule[]; featured?: number }) {
+export function ModuleList({
+  modules,
+  featured = 3,
+}: {
+  modules: RankedModule[];
+  featured?: number;
+}) {
   const top = modules.slice(0, featured);
   const rest = modules.slice(featured);
   return (
