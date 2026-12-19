@@ -47,7 +47,7 @@ function Home({ state, profile }: { state: AppState; profile: Profile }) {
   const controls = <Controls state={state} profile={profile} today={today} />;
   const wellbeing = tracksWellbeing(profile) ? <Wellbeing state={state} today={today} /> : null;
   const first = controlsFirst(profile);
-  const hasCycle = insight.status === "ok";
+  const showCalendar = insight.status !== "not-tracking";
 
   return (
     <div className="flex flex-col gap-6 md:gap-16">
@@ -80,15 +80,17 @@ function Home({ state, profile }: { state: AppState; profile: Profile }) {
 
       {first && controls}
 
-      <div className={hasCycle ? "grid items-center gap-5 md:grid-cols-2 md:gap-12" : "max-w-xl"}>
-        {hasCycle && (
+      <div
+        className={showCalendar ? "grid items-center gap-5 md:grid-cols-2 md:gap-12" : "max-w-xl"}
+      >
+        {showCalendar && (
           <div className="mx-auto w-full max-w-[22rem] md:order-last">
             <CycleRing insight={insight} today={today} starts={state.periods} />
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-6">
           <CycleSummary insight={insight} today={today} />
-          {(hasCycle ||
+          {(insight.status === "ok" ||
             (insight.status === "no-data" && Object.keys(state.entries).length > 0)) && (
             <WeekStrip state={state} insight={insight} today={today} />
           )}

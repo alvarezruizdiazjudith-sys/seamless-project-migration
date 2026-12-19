@@ -34,7 +34,7 @@ export function CycleView() {
         className="grid grid-cols-1 items-center gap-4 md:grid-cols-2 md:gap-14"
         aria-label="Estado del ciclo"
       >
-        {insight.status === "ok" ? (
+        {insight.status !== "not-tracking" ? (
           <CycleRing insight={insight} today={today} starts={state.periods} />
         ) : (
           <Botanical name="magnolia" className="mx-auto max-h-[23dvh] md:max-h-80" />

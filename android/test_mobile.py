@@ -158,3 +158,57 @@ with sync_playwright() as pw:
     assert animation(".month-segment") == "none"
     assert animation(".botanical") == "none"
     print("Motion, haptic bridge, preferences and persistence feedback OK")
+
+    # Tap the rendered number and colored track, including a previous month.
+    import math
+
+    p = b.new_page(
+        viewport={"width": 390, "height": 820}, is_mobile=True, has_touch=True
+    )
+    p.set_default_timeout(7000)
+    p.clock.set_fixed_time("2026-12-19T15:00:00Z")
+    p.route("**/*", handle)
+    p.goto("https://appassets.androidplatform.net/")
+    p.evaluate(
+        """localStorage.setItem('athene-app-v1',JSON.stringify({version:1,profile:{completedAt:'2026-12-01'},periods:[],entries:{},controls:[]}))"""
+    )
+    p.reload()
+
+    def periods():
+        return p.evaluate("JSON.parse(localStorage.getItem('athene-app-v1')).periods")
+
+    def tap_day(number, radius):
+        wheel = p.locator(".month-wheel")
+        wheel.scroll_into_view_if_needed()
+        wheel.evaluate("async el=>Promise.all(el.getAnimations().map(a=>a.finished))")
+        box = wheel.bounding_box()
+        angle = 2 * math.pi * (number - 1) / wheel.locator("g[data-date]").count()
+        scale = box["width"] / 340
+        p.touchscreen.tap(
+            box["x"] + (170 + radius * math.sin(angle)) * scale,
+            box["y"] + (170 - radius * math.cos(angle)) * scale,
+        )
+
+    def confirm_button(label):
+        p.get_by_role("button", name=label, exact=True).click()
+
+    p.get_by_role("link", name="Ciclo", exact=True).last.click()
+    tap_day(20, 151)
+    assert not p.locator("dialog[open]").count()
+    confirm_button("Mes anterior")
+    tap_day(16, 151)
+    p.get_by_text("¿Empezó tu período el lunes, 16 de noviembre de 2026?").wait_for()
+    confirm_button("Cancelar")
+    assert periods() == []
+    tap_day(16, 122)
+    confirm_button("Registrar inicio")
+    assert periods() == ["2026-11-16"]
+    tap_day(16, 151)
+    assert not p.locator("dialog[open]").count()
+    p.get_by_role("link", name="Inicio", exact=True).last.click()
+    tap_day(19, 151)
+    confirm_button("Registrar inicio")
+    p.reload()
+    p.locator(".month-wheel").wait_for()
+    assert periods() == ["2026-11-16", "2026-12-19"]
+    print("Calendar taps OK")
