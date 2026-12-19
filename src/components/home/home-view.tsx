@@ -50,7 +50,7 @@ function Home({ state, profile }: { state: AppState; profile: Profile }) {
   const hasCycle = insight.status === "ok";
 
   return (
-    <div className="flex flex-col gap-12 md:gap-16">
+    <div className="flex flex-col gap-6 md:gap-16">
       <section
         aria-labelledby="hello"
         className="grid grid-cols-[minmax(0,1fr)_37%] items-center gap-x-2 gap-y-3 border-b border-border pb-6 md:grid-cols-[minmax(0,1fr)_14rem]"
@@ -82,8 +82,8 @@ function Home({ state, profile }: { state: AppState; profile: Profile }) {
 
       <div className={hasCycle ? "grid items-center gap-5 md:grid-cols-2 md:gap-12" : "max-w-xl"}>
         {hasCycle && (
-          <div className="mx-auto w-full max-w-56 md:order-last md:max-w-72">
-            <CycleRing insight={insight} />
+          <div className="mx-auto w-full max-w-[22rem] md:order-last">
+            <CycleRing insight={insight} today={today} starts={state.periods} />
           </div>
         )}
         <div className="flex min-w-0 flex-col gap-6">

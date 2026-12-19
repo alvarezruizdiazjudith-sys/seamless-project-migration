@@ -35,7 +35,7 @@ export function CycleView() {
         aria-label="Estado del ciclo"
       >
         {insight.status === "ok" ? (
-          <CycleRing insight={insight} />
+          <CycleRing insight={insight} today={today} starts={state.periods} />
         ) : (
           <Botanical name="magnolia" className="mx-auto max-h-[23dvh] md:max-h-80" />
         )}

@@ -1,3 +1,4 @@
+import { PsychologistDirectory } from "../health/psychologists";
 import { setWellbeing } from "@/lib/actions";
 import type { AppState } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -60,6 +61,7 @@ export function Wellbeing({ state, today }: { state: AppState; today: string }) 
           </fieldset>
         );
       })}
+      <PsychologistDirectory />
     </section>
   );
 }

@@ -1,90 +1,168 @@
-import { PHASES, phaseSegments, type CycleInsight, type Phase } from "@/lib/cycle";
+import { useState } from "react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
+import { PHASES, type CycleInsight } from "@/lib/cycle";
+import { monthRing } from "@/lib/month-ring";
+import { formatDayMonth } from "@/lib/dates";
 
-const SIZE = 240;
-const C = SIZE / 2;
-const R = 100;
-const CIRC = 2 * Math.PI * R;
+const title = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
+const center = 170;
+const radius = 122;
+const arrow = "grid size-11 place-items-center rounded-full text-primary hover:bg-accent";
 
-const PHASE_COLOR: Record<Phase, string> = {
-  menstrual: "var(--phase-menstrual)",
-  folicular: "var(--phase-folicular)",
-  ovulatoria: "var(--phase-ovulatoria)",
-  lutea: "var(--phase-lutea)",
-};
-
-export function CycleRing({ insight }: { insight: CycleInsight }) {
-  const ok = insight.status === "ok" ? insight : null;
-  const length = insight.status === "not-tracking" ? 28 : insight.length;
-  const segments = ok?.segments ?? phaseSegments(length, 5);
-  const low = ok?.confidence === "baja";
-
-  const markerDay = ok ? Math.min(ok.day, length) : null;
-  const angle = markerDay ? ((markerDay - 0.5) / length) * 2 * Math.PI - Math.PI / 2 : 0;
-
-  const label = ok
-    ? ok.overdue
-      ? `Día ${ok.day} del ciclo, más allá de la duración estimada de ${length} días`
-      : `Día ${ok.day} de un ciclo estimado de ${length} días, fase ${ok.phase ? PHASES[ok.phase].label : ""}`
-    : "Sin datos del ciclo todavía";
-
+export function CycleRing({
+  insight,
+  today,
+  starts,
+}: {
+  insight: CycleInsight;
+  today: string;
+  starts: string[];
+}) {
+  const [offset, setOffset] = useState(0);
+  const { first, days } = monthRing(today, offset, starts, insight);
+  const month = title.format(first);
+  const step = (2 * Math.PI) / days.length;
+  const arc = radius * step;
+  const recorded = days.filter((day) => day.start);
+  const phases = Object.entries(PHASES).filter(([phase]) =>
+    days.some((day) => day.phase === phase),
+  );
   return (
-    <figure className="relative mx-auto aspect-square w-full max-w-72">
-      <svg viewBox={`0 0 ${SIZE} ${SIZE}`} role="img" aria-label={label} className="size-full">
-        <circle cx={C} cy={C} r={R} fill="none" stroke="var(--muted)" strokeWidth={14} />
-        {ok &&
-          segments.map((s) => {
-            const start = (s.from - 1) / length;
-            const frac = (s.to - s.from + 1) / length;
+    <figure aria-label="Calendario del ciclo" className="mx-auto w-full max-w-[22rem]">
+      <div className="flex items-center justify-between">
+        <button
+          type="button"
+          aria-label="Mes anterior"
+          className={arrow}
+          onClick={() => setOffset((n) => n - 1)}
+        >
+          <ChevronLeft className="size-5" />
+        </button>
+        <p aria-live="polite" className="font-serif text-2xl font-medium first-letter:uppercase">
+          {month}
+        </p>
+        <button
+          type="button"
+          aria-label="Mes siguiente"
+          className={arrow}
+          onClick={() => setOffset((n) => n + 1)}
+        >
+          <ChevronRight className="size-5" />
+        </button>
+      </div>
+      <div className="relative aspect-square">
+        <svg viewBox="0 0 340 340" aria-hidden className="size-full">
+          {days.map((d, i) => {
+            const angle = i * step - Math.PI / 2;
+            const x = Math.cos(angle),
+              y = Math.sin(angle);
             return (
-              <circle
-                key={s.phase}
-                cx={C}
-                cy={C}
-                r={R}
-                fill="none"
-                stroke={PHASE_COLOR[s.phase]}
-                strokeWidth={14}
-                strokeDasharray={`${Math.max(frac * CIRC - 3, 0)} ${CIRC}`}
-                strokeDashoffset={-start * CIRC}
-                transform={`rotate(-90 ${C} ${C})`}
-                opacity={low ? 0.7 : 1}
-              />
+              <g key={d.iso} data-date={d.iso}>
+                <circle
+                  cx={center}
+                  cy={center}
+                  r={radius}
+                  fill="none"
+                  stroke={d.phase ? "var(--phase-" + d.phase + ")" : "var(--border)"}
+                  strokeWidth="13"
+                  strokeDasharray={`${arc - 2.5} ${2 * Math.PI * radius}`}
+                  transform={`rotate(${((angle - step / 2 + 1.25 / radius) * 180) / Math.PI} 170 170)`}
+                />
+                {d.start && (
+                  <circle
+                    cx={center + radius * x}
+                    cy={center + radius * y}
+                    r={5}
+                    fill="var(--foreground)"
+                    stroke="var(--background)"
+                    strokeWidth={2}
+                  />
+                )}
+                {d.today && (
+                  <circle
+                    cx={center + 151 * x}
+                    cy={center + 151 * y}
+                    r={14}
+                    fill="var(--primary)"
+                  />
+                )}
+                <text
+                  x={center + 151 * x}
+                  y={center + 151 * y}
+                  textAnchor="middle"
+                  dy=".35em"
+                  fontSize="14.5"
+                  fontWeight={d.today ? 600 : 500}
+                  fill={d.today ? "var(--primary-foreground)" : "var(--foreground)"}
+                >
+                  {d.number}
+                </text>
+              </g>
             );
           })}
-        {low && (
-          <circle
-            cx={C}
-            cy={C}
-            r={R + 14}
-            fill="none"
-            stroke="var(--muted-foreground)"
-            strokeWidth={1}
-            strokeDasharray="1 5"
-            strokeLinecap="round"
-            opacity={0.7}
-          />
+        </svg>
+        <div className="absolute inset-[21%] flex flex-col items-center justify-center text-center">
+          {offset === 0 && insight.status === "ok" ? (
+            <>
+              <span className="text-sm font-medium text-primary">Hoy, {formatDayMonth(today)}</span>
+              <span className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
+                Día del ciclo
+              </span>
+              <strong className="text-5xl font-normal leading-none tabular-nums">
+                {insight.day}
+              </strong>
+              <span className="mt-1 text-sm text-muted-foreground">
+                {insight.overdue ? "Estimación superada" : `de ~${insight.length} días`}
+              </span>
+            </>
+          ) : (
+            <>
+              <span className="font-serif text-3xl">{days.length} días</span>
+              {offset !== 0 && (
+                <button
+                  className="min-h-11 text-sm font-medium text-primary underline underline-offset-4"
+                  onClick={() => setOffset(0)}
+                >
+                  Volver a hoy
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+      <figcaption className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
+        {recorded.length > 0 && (
+          <span className="w-full text-center">
+            ● {recorded.length === 1 ? "Inicio registrado" : "Inicios registrados"} ·{" "}
+            {recorded.map((d) => formatDayMonth(d.iso)).join(", ")}
+          </span>
         )}
-        {ok && (
-          <circle
-            cx={C + R * Math.cos(angle)}
-            cy={C + R * Math.sin(angle)}
-            r={10}
-            fill="var(--foreground)"
-            stroke="var(--background)"
-            strokeWidth={4}
-          />
-        )}
-      </svg>
-      <figcaption aria-hidden className="absolute inset-0 flex flex-col items-center justify-center gap-0.5">
-        {ok ? (
+        {phases.length > 0 && (
           <>
-            <span className="text-xs uppercase tracking-[0.2em] text-muted-foreground">Día</span>
-            <span className="font-serif text-7xl font-medium leading-none tabular-nums">{ok.day}</span>
-            <span className="text-sm text-muted-foreground">de ~{length}</span>
+            <span className="sr-only">Fases estimadas</span>
+            {phases.map(([id, p]) => (
+              <span key={id} className="inline-flex items-center gap-1">
+                <span
+                  aria-hidden
+                  className="size-2.5 rounded-full"
+                  style={{ backgroundColor: "var(--phase-" + id + ")" }}
+                />
+                {p.label}
+              </span>
+            ))}
+            <span className="w-full text-center">
+              Fases estimadas · Sin color cuando faltan datos
+            </span>
           </>
-        ) : (
-          <span className="font-serif text-2xl text-muted-foreground">Sin datos</span>
         )}
+        {phases.length === 0 && <span>Sin estimaciones para este mes</span>}
+        <span className="sr-only">
+          {days
+            .map(
+              (day) => day.number + " " + (day.phase ? PHASES[day.phase].label : "sin estimación"),
+            )
+            .join(", ")}
+        </span>
       </figcaption>
     </figure>
   );

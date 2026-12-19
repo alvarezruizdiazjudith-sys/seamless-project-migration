@@ -33,7 +33,7 @@ export function CycleSummary({ insight, today }: { insight: CycleInsight; today:
   return (
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-2">
-        <Eyebrow>Fase estimada</Eyebrow>
+        <Eyebrow>Fase estimada de hoy</Eyebrow>
         <p className="font-serif text-4xl font-medium leading-tight">
           {phase ? phase.label : "Ciclo más largo de lo estimado"}
         </p>

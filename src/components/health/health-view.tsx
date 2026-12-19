@@ -1,3 +1,4 @@
+import { PsychologistDirectory } from "./psychologists";
 import { useAppState } from "@/lib/storage";
 import { todayISO } from "@/lib/dates";
 import { rankModules } from "@/lib/personalization";
@@ -18,6 +19,7 @@ export function HealthView() {
         <Eyebrow>Salud</Eyebrow>
         <h1 className="font-serif text-5xl font-medium leading-tight">Tu salud, por capítulos</h1>
       </header>
+      <PsychologistDirectory />
       <Controls state={state} profile={state.profile} today={today} />
       <ModuleList modules={modules} featured={modules.length} />
       <ReadingList readings={READINGS} />
