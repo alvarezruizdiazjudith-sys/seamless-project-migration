@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+
+- Migrated from a v0 Next.js app; the checklist of what was carried over is `.lovable/migrate-external-project/ledger.json`.
+- App state is read and written only through `src/lib/storage.ts` and `src/lib/actions.ts`, so the storage backend can be swapped in one place.
+- App primitives (buttons, chips, headings) live in `src/components/primitives.tsx`; `src/components/ui/` is the shadcn library. Why: the source design uses its own primitives.
+- Illustrations are CDN asset pointers under `src/assets/illustrations`, never binaries in the repo.

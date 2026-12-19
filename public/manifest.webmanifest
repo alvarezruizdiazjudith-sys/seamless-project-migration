@@ -1,0 +1,10 @@
+{
+  "name": "ATHENE",
+  "short_name": "Athene",
+  "description": "Tu salud ginecológica en un solo lugar.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f7f2ea",
+  "theme_color": "#6f1d36",
+  "lang": "es-AR"
+}

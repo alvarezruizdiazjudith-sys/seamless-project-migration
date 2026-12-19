@@ -1,0 +1,122 @@
+{
+  "source": "v0 (Next.js 16 App Router, folder web/ of workspace-preview-error.zip)",
+  "target": "TanStack Start",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "web/app, web/components, web/lib (routes /, /ciclo, /diario, /salud, /perfil, /sistema)",
+      "outcome": "All six routes ported to TanStack Start; typecheck clean",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "schema",
+      "source": "none: no database, ORM or SQL in the source",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "records",
+      "source": "none on a server: each visitor's data lives in their own browser (localStorage key athene-app-v1)",
+      "outcome": "Same browser storage key and format; create, reload and delete checked in the browser",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "auth identities",
+      "source": "none: no sign-in in the source",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "authorization",
+      "source": "none",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "uploaded file bytes",
+      "source": "none; 6 bundled illustrations in web/public/illustrations",
+      "outcome": "Six illustrations hosted as CDN assets (WebP); all load in light and dark themes",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "external providers",
+      "source": "Google Fonts (Inter, Cormorant Garamond) via next/font; no payments, email, AI or analytics",
+      "outcome": "Inter and Cormorant Garamond load from Google Fonts",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "public endpoints",
+      "source": "none: no route handlers or server actions (lib/actions.ts is browser-only)",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "callbacks and webhooks",
+      "source": "none",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "schedules",
+      "source": "none",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "secrets",
+      "source": "none: no environment variables referenced",
+      "outcome": "not_applicable",
+      "status": "verified_absent",
+      "next_action": null
+    },
+    {
+      "capability": "response headers",
+      "source": "next.config.ts headers(): nosniff, Referrer-Policy, HSTS, X-Frame-Options SAMEORIGIN, X-Robots-Tag noindex, Permissions-Policy",
+      "outcome": "noindex preserved as a robots meta tag; other headers not ported",
+      "status": "pending",
+      "next_action": "X-Frame-Options would block the Lovable preview; decide with the owner whether the remaining headers are wanted"
+    },
+    {
+      "capability": "install manifest",
+      "source": "web/app/manifest.ts",
+      "outcome": "public/manifest.webmanifest linked from the root head",
+      "status": "verified",
+      "next_action": null
+    },
+    {
+      "capability": "legacy single-file prototypes",
+      "source": "app/index.html (Personal Beta v0.8.7, with sw.js and vercel.json) and archive/v0.7/index.html",
+      "outcome": "not migrated pending owner decision",
+      "status": "pending",
+      "next_action": "Ask the owner whether the older single-page version is needed"
+    },
+    {
+      "capability": "cutover",
+      "source": "Vercel deployment",
+      "outcome": "publish from Lovable when ready",
+      "status": "pending",
+      "next_action": "Owner publishes and points any domain"
+    },
+    {
+      "capability": "verification",
+      "source": "-",
+      "outcome": "Typecheck, 3 unit tests, and a browser run through onboarding, period start, control create/reload/delete, symptom log, theme switch and every route",
+      "status": "verified",
+      "next_action": null
+    }
+  ],
+  "notes": [
+    "Default Next.js favicon replaced with an ATHENE monogram icon.",
+    "Storage backend question open with the owner: device-only (in use) or accounts on Lovable Cloud."
+  ]
+}
