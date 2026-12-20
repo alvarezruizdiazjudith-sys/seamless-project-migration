@@ -196,11 +196,35 @@ with sync_playwright() as pw:
     assert not p.get_by_text("Tu ciclo", exact=True).count()
     nav("Salud")
     p.get_by_role("button", name="Directorio de psicólogos").click()
+    cards = p.locator(".directory-card")
+    assert cards.count() == 25
+    btn("Presencial")
+    p.get_by_label("Provincia o zona").select_option(label="Santa Fe")
+    assert cards.count() > 0 and all("Santa Fe" in c for c in cards.all_inner_texts())
     btn("Online")
-    assert p.locator("dialog[open] li").count() == 11
-    p.get_by_text("☆ Guardar en favoritos").first.click()
-    p.get_by_label("Solo favoritos").check()
-    assert p.locator("dialog[open] li").count() == 1
+    btn("Ver resultados")
+    assert cards.count() == 11
+    cards.first.get_by_role("button").click()
+    assert cards.first.get_by_role("button").get_attribute("aria-pressed") == "true"
+    btn("Favoritos")
+    assert cards.count() == 1
+    saved = cards.first.locator("a").get_attribute("href")
+    assert saved.startswith("https://www.mundopsicologos.com.ar/procard/")
+    btn("Cerrar directorio")
+    p.reload()
+    p.get_by_role("button", name="Directorio de psicólogos").click()
+    btn("Favoritos")
+    assert (
+        cards.count() == 1 and cards.first.locator("a").get_attribute("href") == saved
+    )
+    cards.first.get_by_role("button").click()
+    assert cards.count() == 0
+    btn("Limpiar filtros")
+    btn("Buscar en el directorio")
+    p.get_by_label("Nombre o localidad").fill("ailen")
+    assert cards.count() == 1 and "Werning" in cards.inner_text()
+    p.locator(".directory-info summary").click()
+    assert p.get_by_role("link", name="Consultar el buscador oficial").is_visible()
     btn("Cerrar directorio")
     p.close()
     print("Recovery, midnight, failed write, retry, undo, profile, directory OK")
@@ -459,7 +483,16 @@ with sync_playwright() as pw:
         for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
             nav(t)
             check(t)
+            if t == "Hoy":
+                assert p.locator(".care-paths[data-compact] a").count() == 2
             if t == "Salud":
+                assert not p.locator(".care-paths[data-compact]").count()
+                p.get_by_role("button", name="Directorio de psicólogos").click()
+                check("Directorio")
+                assert p.locator(".directory-card").evaluate_all(
+                    """items => items.every(el => el.scrollWidth <= el.clientWidth+1 && el.querySelector('button').offsetHeight >= 48 && el.querySelector('a').offsetHeight >= 48)"""
+                )
+                btn("Cerrar directorio")
                 for module in ["VPH (HPV)", "Endometriosis"]:
                     nav(module)
                     check(module)

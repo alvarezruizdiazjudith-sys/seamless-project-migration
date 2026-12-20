@@ -52,7 +52,7 @@ export function HomeView() {
         <p className="hint">Portada discreta · Podés cambiarla desde Perfil.</p>
       ) : (
         <>
-          <CarePaths profile={profile} />
+          <CarePaths profile={profile} compact />
           {next?.date === today && agenda}
           {!paused ? (
             <Link className="row-link" to="/ciclo">

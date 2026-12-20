@@ -1,8 +1,19 @@
 import { useAppState } from "@/lib/storage";
 import { preferences } from "@/lib/actions";
 import { useEffect, useRef, useState } from "react";
-import { ArrowUpRight, ChevronRight, UsersRound, X } from "lucide-react";
+import {
+  ArrowUpRight,
+  Bookmark,
+  ChevronDown,
+  ChevronRight,
+  Info,
+  Search,
+  SlidersHorizontal,
+  UsersRound,
+  X,
+} from "lucide-react";
 import { directoryBase, findPsychologists, psychologists } from "@/lib/psychologists";
+import { Botanical } from "../botanical";
 import { Eyebrow, Note } from "../primitives";
 
 const regions = [...new Set(psychologists.map((p) => p.region))].sort((a, b) =>
@@ -15,12 +26,19 @@ export function PsychologistDirectory() {
   const favorites = useAppState()?.settings?.favorites ?? [];
   const [only, filter] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
+  const [filtersOpen, setFiltersOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const toggleFilters = useRef<HTMLButtonElement>(null);
+  const search = useRef<HTMLInputElement>(null);
   const [online, setOnline] = useState(false);
   const [region, setRegion] = useState("");
   const [query, setQuery] = useState("");
   const matches = findPsychologists(query, region, online).filter(
     (p) => !only || favorites.includes(p.slug),
   );
+  useEffect(() => {
+    if (searchOpen) search.current?.focus();
+  }, [searchOpen]);
   useEffect(() => {
     const back = (event: Event) => {
       if (!modal.current?.open || event.defaultPrevented) return;
@@ -35,7 +53,10 @@ export function PsychologistDirectory() {
       <button
         type="button"
         aria-haspopup="dialog"
-        onClick={() => modal.current?.showModal()}
+        onClick={() => {
+          modal.current?.showModal();
+          modal.current?.scrollTo(0, 0);
+        }}
         className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface p-4 text-left hover:border-primary"
       >
         <UsersRound className="size-6 shrink-0 text-primary" aria-hidden />
@@ -55,152 +76,206 @@ export function PsychologistDirectory() {
           setQuery("");
           setRegion("");
           filter(false);
+          setFiltersOpen(false);
+          setSearchOpen(false);
         }}
         aria-label="Directorio de psicólogos"
-        className="m-auto h-dvh max-h-none w-full max-w-xl overflow-y-auto overscroll-contain bg-background text-foreground backdrop:bg-black/50 sm:h-[90dvh] sm:rounded-xl"
+        className="directory m-auto h-dvh max-h-none w-full max-w-xl overflow-y-auto overscroll-contain bg-background text-foreground backdrop:bg-black/50 sm:h-[90dvh] sm:rounded-xl"
       >
-        <div className="sticky top-0 z-10 flex items-center justify-between border-b border-border bg-background px-5 py-2">
-          <Eyebrow>Bienestar emocional</Eyebrow>
+        <div className="directory-top">
+          <Eyebrow className="mr-auto">Bienestar emocional</Eyebrow>
+          <button
+            type="button"
+            aria-label="Buscar en el directorio"
+            aria-expanded={searchOpen}
+            className="directory-icon"
+            onClick={() => {
+              modal.current?.scrollTo(0, 0);
+              if (searchOpen && query) search.current?.focus();
+              else setSearchOpen(!searchOpen);
+            }}
+          >
+            <Search aria-hidden />
+          </button>
           <button
             aria-label="Cerrar directorio"
             type="button"
             onClick={() => modal.current?.close()}
-            className="grid size-11 place-items-center rounded-full hover:bg-accent"
+            className="directory-icon"
           >
-            <X aria-hidden className="size-5" />
+            <X aria-hidden />
           </button>
         </div>
-        <div className="flex flex-col gap-4 px-5 py-6">
-          <h2 className="font-serif text-4xl font-medium leading-tight">Psicólogos en Argentina</h2>
-          <div
-            className="grid grid-cols-2 rounded-xl bg-muted p-1"
-            role="group"
-            aria-label="Modalidad"
-          >
-            {[false, true].map((remote) => (
-              <button
-                className="min-h-11 rounded-lg font-medium aria-pressed:bg-primary aria-pressed:text-primary-foreground"
-                type="button"
-                key={String(remote)}
-                aria-pressed={online === remote}
-                onClick={() => {
-                  setOnline(remote);
-                  setQuery("");
-                }}
-              >
-                {remote ? "Online" : "Presencial"}
-              </button>
-            ))}
+        <div className="directory-content">
+          <div className="directory-heading">
+            <h2 className="font-serif font-semibold text-primary">
+              Psicólogos<span className="sr-only"> en Argentina</span>
+            </h2>
+            <Botanical name="hibisco" />
           </div>
-          {!online && (
-            <label className="flex flex-col gap-2 text-sm">
-              Provincia o zona
-              <select
+          {searchOpen && (
+            <label className="mb-3 flex flex-col gap-1 text-sm">
+              Nombre o localidad
+              <input
+                ref={search}
+                type="search"
+                autoComplete="off"
+                enterKeyHint="search"
+                placeholder="Buscá en el directorio"
                 className={field}
-                value={region}
-                onChange={(event) => {
-                  setRegion(event.target.value);
-                  setQuery("");
+                value={query}
+                onChange={(event) => setQuery(event.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter") e.currentTarget.blur();
                 }}
-              >
-                <option value="">Todo el país</option>
-                {regions.map((r) => (
-                  <option key={r}>{r}</option>
-                ))}
-              </select>
+              />
             </label>
           )}
-          <label className="flex flex-col gap-2 text-sm">
-            Nombre o localidad
-            <input
-              type="search"
-              autoComplete="off"
-              placeholder="Buscá en el directorio"
-              className={field}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-            />
-          </label>
-          <label className="setting">
-            Solo favoritos
-            <input type="checkbox" checked={only} onChange={(e) => filter(e.target.checked)} />
-          </label>
-          <details className="fold">
-            <summary>Antes de pedir turno</summary>
-            <p>
-              Verificá la habilitación con el colegio o autoridad de la jurisdicción. Preguntá por
-              especialidad, orientación, horarios, modalidad, honorarios y cobertura.
-            </p>
-            <a
-              className="underline"
-              href="https://www.argentina.gob.ar/salud/buscador-nacional-de-profesionales-de-la-salud"
-              target="_blank"
-              rel="noreferrer"
+          <div className="directory-actions">
+            <button
+              type="button"
+              ref={toggleFilters}
+              aria-expanded={filtersOpen}
+              onClick={() => setFiltersOpen(!filtersOpen)}
             >
-              Consultar el buscador oficial ↗
-            </a>
-          </details>
-          <Note>
-            Fichas externas de MundoPsicologos. Modalidad y matrícula sin verificar. Confirmá
-            matrícula, modalidad, cobertura y disponibilidad antes de pedir turno. Las fichas se
-            abren en el navegador con conexión.
-          </Note>
-          <p role="status" className="text-sm font-medium text-primary">
-            {matches.length === 1 ? "1 perfil" : matches.length + " perfiles"} ·{" "}
-            {online ? "Online" : "Presencial"}
-          </p>
-          {matches.length ? (
-            <ul className="divide-y divide-border border-y border-border">
-              {matches.map((person) => (
-                <li key={person.slug}>
-                  <a
-                    className="flex items-center gap-3 py-4"
-                    href={directoryBase + "/procard/" + person.slug}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <span className="flex min-w-0 flex-1 flex-col gap-1">
-                      <span className="font-serif text-2xl font-medium leading-tight">
-                        {person.name}
-                      </span>
-                      <span className="text-sm text-muted-foreground">
-                        {person.city} · {person.region}
-                      </span>
-                      <span className="text-sm text-primary">
-                        {person.online ? "Presencial y online" : "Presencial"}
-                      </span>
-                    </span>
-                    <span className="flex items-center gap-1 text-sm font-medium text-primary">
-                      Ver ficha <ArrowUpRight className="size-4" aria-hidden />
-                    </span>
-                  </a>
+              <SlidersHorizontal aria-hidden />
+              {filtersOpen ? "Filtros" : online ? "Online" : "Presencial"}
+              <ChevronDown aria-hidden />
+            </button>
+            <button type="button" aria-pressed={only} onClick={() => filter(!only)}>
+              <Bookmark aria-hidden fill={only ? "currentColor" : "none"} /> Favoritos
+            </button>
+          </div>
+          {filtersOpen && (
+            <div className="directory-filters">
+              <div className="seg" role="group" aria-label="Modalidad">
+                {[false, true].map((remote) => (
                   <button
-                    className="text-primary"
-                    aria-pressed={favorites.includes(person.slug)}
-                    onClick={() =>
-                      preferences({
-                        favorites: favorites.includes(person.slug)
-                          ? favorites.filter((x) => x !== person.slug)
-                          : [...favorites, person.slug],
-                      })
-                    }
+                    type="button"
+                    key={String(remote)}
+                    aria-pressed={online === remote}
+                    onClick={() => setOnline(remote)}
                   >
-                    {favorites.includes(person.slug)
-                      ? "★ Quitar de favoritos"
-                      : "☆ Guardar en favoritos"}
+                    {remote ? "Online" : "Presencial"}
                   </button>
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <div>
-              <p>Sin coincidencias en esta selección.</p>
+                ))}
+              </div>
+              {!online && (
+                <label className="flex flex-col gap-1 text-sm">
+                  Provincia o zona
+                  <select
+                    className={field}
+                    value={region}
+                    onChange={(event) => setRegion(event.target.value)}
+                  >
+                    <option value="">Todo el país</option>
+                    {regions.map((r) => (
+                      <option key={r}>{r}</option>
+                    ))}
+                  </select>
+                </label>
+              )}
               <button
                 type="button"
-                className="min-h-11 text-primary underline"
+                className="font-medium text-primary"
+                onClick={() => {
+                  setFiltersOpen(false);
+                  toggleFilters.current?.focus();
+                }}
+              >
+                Ver resultados
+              </button>
+            </div>
+          )}
+          <details className="directory-info">
+            <summary>
+              <Info aria-hidden />
+              <span className="flex-1">Matrícula y modalidad sin verificar</span>
+              <ChevronDown aria-hidden />
+            </summary>
+            <div className="pb-3">
+              <p>
+                Las fichas de MundoPsicologos se abren en el navegador y requieren conexión. Antes
+                de pedir turno, verificá la matrícula con el colegio o la autoridad de la
+                jurisdicción. Confirmá especialidad, orientación, modalidad, disponibilidad,
+                honorarios y cobertura.
+              </p>
+              <a
+                className="inline-flex min-h-12 items-center gap-1 text-primary underline"
+                href="https://www.argentina.gob.ar/salud/buscador-nacional-de-profesionales-de-la-salud"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                Consultar el buscador oficial <ArrowUpRight aria-hidden />
+              </a>
+            </div>
+          </details>
+          <p role="status" className="directory-count">
+            {matches.length === 1 ? "1 perfil" : matches.length + " perfiles"}
+            {!online && region && " · " + region}
+          </p>
+          {matches.length ? (
+            <ul className="grid gap-3">
+              {matches.map((person) => {
+                const saved = favorites.includes(person.slug);
+                return (
+                  <li key={person.slug} className="directory-card">
+                    <div className="flex items-start gap-1">
+                      <div className="min-w-0 flex-1">
+                        <h3 className="font-serif font-semibold">{person.name}</h3>
+                        <p className="mt-1 text-sm text-muted-foreground">
+                          {person.city} · {person.region}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        aria-label={"Favorito · " + person.name}
+                        aria-pressed={saved}
+                        className="directory-icon"
+                        onClick={() =>
+                          preferences({
+                            favorites: saved
+                              ? favorites.filter((x) => x !== person.slug)
+                              : [...favorites, person.slug],
+                          })
+                        }
+                      >
+                        <Bookmark aria-hidden fill={saved ? "currentColor" : "none"} />
+                      </button>
+                    </div>
+                    <div className="directory-card-actions">
+                      <span>{person.online ? "Presencial y online" : "Presencial"}</span>
+                      <a
+                        href={directoryBase + "/procard/" + person.slug}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={
+                          "Ver ficha de " +
+                          person.name +
+                          " en MundoPsicologos, se abre en el navegador"
+                        }
+                      >
+                        Ver ficha <ArrowUpRight aria-hidden />
+                      </a>
+                    </div>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : (
+            <div className="py-4">
+              <p>
+                {only && !favorites.length
+                  ? "Todavía no guardaste favoritos. Tocá el marcador de una ficha para guardarla."
+                  : "Sin coincidencias en esta selección."}
+              </p>
+              <button
+                type="button"
+                className="min-h-12 text-primary underline"
                 onClick={() => {
                   filter(false);
                   setRegion("");
+                  setOnline(false);
                   setQuery("");
                 }}
               >
@@ -209,7 +284,7 @@ export function PsychologistDirectory() {
             </div>
           )}
           <a
-            className="flex min-h-12 items-center justify-center gap-2 rounded-md border border-primary px-3 text-center font-medium text-primary"
+            className="my-4 flex min-h-12 items-center justify-center gap-2 rounded-md border border-primary px-3 text-center font-medium text-primary"
             href={directoryBase + (online ? "/centros/online" : "/centros")}
             target="_blank"
             rel="noopener noreferrer"

@@ -1,5 +1,5 @@
 import { Link } from "@tanstack/react-router";
-import { ArrowLeft, ArrowRight } from "lucide-react";
+import { ArrowLeft, ArrowRight, ChevronRight } from "lucide-react";
 import type { AppState, Profile } from "@/lib/types";
 import { orderTopics, type Topic } from "@/lib/follow-up";
 import { READINGS } from "@/lib/library";
@@ -25,9 +25,14 @@ const paths = {
   },
 } as const;
 
-export function CarePaths({ profile }: { profile: Profile }) {
+export function CarePaths({ profile, compact = false }: { profile: Profile; compact?: boolean }) {
+  const Indicator = compact ? ChevronRight : ArrowRight;
   return (
-    <nav className="care-paths" aria-label="Seguimientos de salud">
+    <nav
+      className="care-paths"
+      data-compact={compact || undefined}
+      aria-label="Seguimientos de salud"
+    >
       {orderTopics(profile).map((id) => {
         const info = paths[id];
         return (
@@ -37,7 +42,7 @@ export function CarePaths({ profile }: { profile: Profile }) {
               <strong>{info.title}</strong>
               <span>{info.line}</span>
             </span>
-            <ArrowRight size={20} aria-hidden />
+            <Indicator size={20} aria-hidden />
           </Link>
         );
       })}

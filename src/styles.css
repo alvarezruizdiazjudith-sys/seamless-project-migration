@@ -1196,3 +1196,243 @@ html.dark[data-look="herbario"] .garden-hero .botanical,
     font-size: 0.88rem;
   }
 }
+
+/* Inicio: dos destinos, una sola tarjeta. */
+.care-paths[data-compact] {
+  gap: 0;
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  background: var(--surface);
+}
+.care-paths[data-compact] a {
+  background: transparent;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 10px 14px;
+  gap: 12px;
+}
+.care-paths[data-compact] a:first-child {
+  border-radius: 19px 19px 0 0;
+}
+.care-paths[data-compact] a:last-child {
+  border-radius: 0 0 19px 19px;
+}
+.care-paths[data-compact] a + a {
+  border-top: 1px solid var(--border);
+}
+.care-paths[data-compact] a:active {
+  background: var(--petal);
+}
+.care-paths[data-compact] strong {
+  font: 600 1.16rem/1.28 var(--font-sans);
+  letter-spacing: -0.02em;
+}
+.care-paths[data-compact] .botanical {
+  width: clamp(52px, 18%, 72px);
+  height: 62px;
+}
+.care-paths[data-compact] a > span > span {
+  color: var(--muted-foreground);
+}
+@container (max-width: 23rem) {
+  .care-paths[data-compact] a {
+    padding-inline: 9px;
+    gap: 7px;
+  }
+  .care-paths[data-compact] strong {
+    font-size: 1.08rem;
+  }
+}
+
+/* Directorio de psicología */
+.directory {
+  container-type: inline-size;
+  scroll-padding-top: 64px;
+  --directory-line: color-mix(in srgb, var(--primary) 23%, var(--surface));
+  --directory-pad: clamp(14px, 4.5vw, 24px);
+}
+.directory-top,
+.directory-heading,
+.directory-info summary,
+.directory-card-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.directory-top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  padding: 4px 6px 0 var(--directory-pad);
+  background: var(--background);
+}
+.directory svg {
+  flex: none;
+  width: 19px;
+  height: 19px;
+  stroke-width: 1.7;
+}
+.directory-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  color: var(--primary);
+  border-radius: 50%;
+}
+.directory-icon svg {
+  width: 22px;
+  height: 22px;
+}
+.directory-content {
+  padding: 0 var(--directory-pad) calc(24px + env(safe-area-inset-bottom));
+}
+.directory-heading {
+  margin: 0 0 10px;
+}
+.directory-heading h2 {
+  font-size: clamp(2.15rem, 11.6cqi, 3.2rem);
+  line-height: 1.1;
+  letter-spacing: -0.035em;
+}
+.directory-heading .botanical {
+  width: 32%;
+  height: clamp(86px, 26cqi, 128px);
+}
+.directory-actions {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 10px;
+}
+.directory-actions button,
+.directory-card-actions a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border-radius: 10px;
+  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--surface));
+  color: var(--primary);
+  font-size: 0.94rem;
+  font-weight: 500;
+  min-height: 48px;
+}
+.directory-icon:active,
+.directory-card-actions a:active,
+.directory-actions button:active,
+.directory-actions [aria-pressed="true"],
+.directory-top [aria-expanded="true"] {
+  background: var(--accent);
+}
+.directory-actions [aria-expanded="true"] svg:last-child,
+.directory-info[open] summary svg:last-child {
+  transform: rotate(180deg);
+}
+.directory-filters {
+  margin-top: 12px;
+  text-align: center;
+}
+.directory-filters .seg {
+  margin: 0 0 12px;
+}
+.directory-filters label {
+  text-align: left;
+}
+.directory-info {
+  margin-top: 4px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.88rem;
+  color: var(--muted-foreground);
+}
+.directory-info summary {
+  list-style: none;
+  gap: 9px;
+  min-height: 48px;
+  padding-block: 6px;
+}
+.directory-info summary::-webkit-details-marker {
+  display: none;
+}
+.directory-count {
+  margin: 13px 0;
+  font-weight: 600;
+  color: var(--primary);
+}
+.directory-card {
+  padding: 14px 16px 10px;
+  background: var(--surface);
+  border: 1px solid var(--directory-line);
+  border-radius: 17px;
+}
+.directory-card h3 {
+  font-size: 1.55rem;
+  letter-spacing: -0.015em;
+  line-height: 1.12;
+}
+.directory-card .directory-icon {
+  margin: -10px -11px 0 0;
+}
+.directory-card-actions {
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.directory-card-actions > span {
+  color: #34492f;
+  font-size: 0.82rem;
+  font-weight: 500;
+  background: var(--sage-soft);
+  padding: 4px 9px;
+  border-radius: 7px;
+}
+.dark .directory-card-actions > span {
+  color: var(--sage);
+}
+.directory-card-actions a {
+  border-color: var(--primary);
+  gap: 4px;
+  margin-left: auto;
+  font-size: 0.9rem;
+  padding: 0 12px;
+}
+@container (max-width: 22rem) {
+  .directory-card {
+    padding-inline: 12px;
+  }
+  .directory-actions button {
+    gap: 4px;
+    font-size: 0.875rem;
+  }
+  .directory-card-actions a {
+    padding-inline: 8px;
+  }
+  .directory-card-actions > span {
+    padding-inline: 6px;
+  }
+}
+@container (max-width: 19rem) {
+  .directory-heading .botanical {
+    display: none;
+  }
+  .directory-heading h2 {
+    font-size: 1.52rem;
+  }
+  .directory-actions,
+  .directory-filters .seg {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .directory-filters .seg {
+    flex-direction: column;
+  }
+  .directory-filters .seg button {
+    width: 100%;
+    flex: none;
+  }
+  .directory-top {
+    position: static;
+  }
+  .directory-card h3 {
+    font-size: 1.08rem;
+  }
+}
