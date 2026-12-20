@@ -255,12 +255,32 @@ with sync_playwright() as pw:
         p.locator(".care-paths a").first.get_attribute("data-topic") == "endometriosis"
     )
     snap("hoy21")
-    nav("VPH (HPV)")
-    p.get_by_role("button", name="Agregar estudio o control").wait_for()
+    nav("HPV")
+    p.get_by_role("button", name="Agregar estudio").wait_for()
     assert p.locator(".care-timeline").inner_text().find("PAP") >= 0
     assert "ajena" not in p.locator("main").inner_text()
+    assert p.locator("#hello").inner_text() == "HPV"
+    assert not p.locator(".dock").count()
+    btn("Vacunas")
+    assert "ajena" not in p.locator("main").inner_text()
+    btn("Agregar vacuna")
+    assert p.locator("dialog[open] select").first.input_value() == "Vacunación"
+    p.locator("dialog[open] input[type=date]").fill("2026-12-14")
+    btn("Guardar control")
+    assert any(
+        c.get("topic") == "vph" and c["type"] == "Vacunación" for c in state()["controls"]
+    )
+    btn("Consultas")
+    btn("Agregar consulta")
+    assert p.locator("dialog[open] select").first.input_value() == "Consulta ginecológica"
+    p.evaluate("window.dispatchEvent(new Event('athene-back',{cancelable:true}))")
+    p.locator("dialog[open]").wait_for(state="hidden")
+    btn("Estudios")
+    assert "Vacunación" not in p.locator(".care-timeline").inner_text()
+    put(json.dumps(fixture))
+    p.get_by_role("button", name="Agregar estudio").wait_for()
     snap("vph21")
-    btn("Agregar estudio o control")
+    btn("Agregar estudio")
     p.locator("main form input[type=date]").fill("2026-12-15")
     p.get_by_role("combobox", name="Estado").select_option(label="Realizado")
     p.get_by_label("Resultado del informe").fill("informe de prueba")
@@ -269,13 +289,13 @@ with sync_playwright() as pw:
     assert len(state()["controls"]) == 3
     p.reload()
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
-    p.get_by_text("Preparar mi consulta", exact=True).click()
+    p.get_by_text("Preparar mis preguntas", exact=True).click()
     btn("Controles")
     btn("Mostrar resumen")
     report = p.locator("dialog[open]").inner_text()
     assert (
         "PAP" in report
-        and "Test de VPH" in report
+        and "Test de HPV" in report
         and "mi nota" not in report
         and "informe de prueba" not in report
         and "Vacunación" not in report
@@ -285,7 +305,7 @@ with sync_playwright() as pw:
     btn("Mostrar resumen")
     assert "informe de prueba" in p.locator("dialog[open]").inner_text()
     btn("Cerrar resumen")
-    nav("Salud")
+    nav("Volver a Salud")
     nav("Endometriosis")
     p.get_by_label("Fecha del registro").wait_for()
     snap("endo21")
@@ -313,7 +333,7 @@ with sync_playwright() as pw:
     btn("Guardar día")
     assert p.locator(".pain-summary strong").first.inner_text() == "1 de 2"
     snap("endo-data21")
-    p.get_by_text("Preparar mi consulta", exact=True).click()
+    p.get_by_text("Preparar mis preguntas", exact=True).click()
     btn("Dolor e impacto")
     btn("Síntomas")
     btn("Mostrar resumen")
@@ -333,7 +353,7 @@ with sync_playwright() as pw:
     nav("Hoy")
     assert p.locator(".care-paths").count() == 0
     nav("Salud")
-    nav("VPH (HPV)")
+    nav("HPV")
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
     p.close()
     print(
@@ -616,7 +636,7 @@ with sync_playwright() as pw:
                     """items => items.every(el => el.scrollWidth <= el.clientWidth+1 && el.querySelector('button').offsetHeight >= 48 && el.querySelector('a').offsetHeight >= 48)"""
                 )
                 btn("Cerrar directorio")
-                for module in ["VPH (HPV)", "Endometriosis"]:
+                for module in ["HPV", "Endometriosis"]:
                     nav(module)
                     check(module)
                     if w == 320 or (w == 390 and h == 844):
@@ -636,7 +656,7 @@ with sync_playwright() as pw:
                 check("200% " + t)
                 snap("large-" + t)
                 if t == "Salud":
-                    for module in ["VPH (HPV)", "Endometriosis"]:
+                    for module in ["HPV", "Endometriosis"]:
                         nav(module)
                         check("200% " + module)
                         nav("Volver a Salud")
@@ -671,7 +691,7 @@ with sync_playwright() as pw:
         p.locator(".care-paths").wait_for()
         assert before == state()
         assert not p.locator("html[data-look]").count()
-        nav("VPH (HPV)")
+        nav("HPV")
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option(
             label="Resultado pendiente"
@@ -684,6 +704,7 @@ with sync_playwright() as pw:
         btn("Guardar control")
         assert state()["controls"][0]["id"] == before["controls"][0]["id"]
         assert len(state()["controls"]) == 1
+        nav("Volver a Salud")
         nav("Hoy")
         nav("Endometriosis")
         btn("Registrar dolor y síntomas")
@@ -694,6 +715,7 @@ with sync_playwright() as pw:
         assert after["entries"]["2026-12-19"]["note"] == "dato anterior"
         assert after["entries"]["2026-12-19"]["symptoms"] == ["Cólicos"]
         assert after["entries"]["2026-12-19"]["relief"] == "descanso"
+        nav("Volver a Salud")
         nav("Perfil")
         p.get_by_text("Crear copia cifrada", exact=True).click()
         p.locator("input[type=password]:visible").first.fill("pruebas-locales-2026")

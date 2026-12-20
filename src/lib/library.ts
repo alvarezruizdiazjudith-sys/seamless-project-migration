@@ -17,9 +17,9 @@ export type Reading = {
 export const READINGS: Reading[] = [
   {
     id: "oms-vph",
-    category: "VPH",
+    category: "HPV",
     title: "Papilomavirus humanos y cáncer",
-    summary: "Qué es el VPH, cómo se transmite, la vacunación y la detección precoz.",
+    summary: "Qué es el HPV, cómo se transmite, la vacunación y la detección precoz.",
     source: "Organización Mundial de la Salud",
     url: "https://www.who.int/es/news-room/fact-sheets/detail/human-papilloma-virus-and-cancer",
     tags: ["vph", "prevencion"],

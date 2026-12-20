@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { type CycleInsight } from "@/lib/cycle";
 import { monthRing } from "@/lib/month-ring";
 import { DayDialog } from "./day-editor";
@@ -60,7 +60,8 @@ export function CycleRing({
           aria-live="polite"
           className="mr-auto min-w-0 text-left font-serif text-[1.75rem] leading-tight font-semibold first-letter:uppercase"
         >
-          {month} ⌄
+          <span className="first-letter:uppercase">{month}</span>
+          <ChevronDown aria-hidden size={17} />
         </button>
         <button
           type="button"

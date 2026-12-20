@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppState } from "@/lib/types";
 import { addDays, formatDayMonth, isISODate } from "@/lib/dates";
-import { belongsTo, pelvicSymptoms, type Topic } from "@/lib/follow-up";
+import { typeLabel, belongsTo, pelvicSymptoms, type Topic } from "@/lib/follow-up";
 import { Chip } from "../primitives";
 
 const fields = [
@@ -93,12 +93,13 @@ export function Consultation({
         } else {
           if (has(5))
             values.push(
-              c.type +
+              typeLabel(c.type) +
                 " · " +
                 (c.status ?? (c.date < today ? "Sin estado registrado" : "Agendado")),
             );
-          if (has(8) && c.result) values.push(c.type + " · Resultado · " + c.result);
-          if (has(8) && c.nextStep) values.push(c.type + " · Próximo paso · " + c.nextStep);
+          if (has(8) && c.result) values.push(typeLabel(c.type) + " · Resultado · " + c.result);
+          if (has(8) && c.nextStep)
+            values.push(typeLabel(c.type) + " · Próximo paso · " + c.nextStep);
         }
       }
       if (values.length)

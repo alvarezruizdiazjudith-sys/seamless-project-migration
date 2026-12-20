@@ -1681,3 +1681,383 @@ html:has(dialog[open]) {
     animation: settle 0.22s ease-out;
   }
 }
+
+/* ATHENE 2.3 — grouped surfaces and compact navigation */
+:root:not(.dark) {
+  --background: #f6f4f4;
+  --surface: white;
+  --foreground: #221e21;
+  --muted-foreground: #655e63;
+  --border: #dedadd;
+  --primary: #882749;
+  --primary-foreground: white;
+  --muted: #ebe8ea;
+  --accent: #f9eaf0;
+  --wash: #f0d5da;
+  --selected: white;
+}
+:root.dark {
+  --background: #141316;
+  --surface: #242327;
+  --foreground: #faf6f6;
+  --muted-foreground: #beb8be;
+  --primary: #f2adbf;
+  --primary-foreground: #30131d;
+  --accent: #442d36;
+  --border: #403e41;
+  --muted: #302d31;
+  --wash: #502832;
+  --selected: #575356;
+}
+.garden {
+  letter-spacing: -0.018em;
+}
+.garden .mast > div {
+  justify-content: flex-end;
+}
+.mast #save-slot:not(:empty) {
+  margin-right: auto;
+}
+.garden
+  :is(h1, h2, h3, main .font-serif, .care-paths strong, .directory-link strong, .row-link strong),
+.welcome h1 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.garden .garden-hero h1,
+.garden .stack > h1,
+.welcome h1 {
+  font-size: clamp(1.65rem, 8vw, 2.3rem);
+  overflow-wrap: anywhere;
+}
+.garden .garden-hero:has(+ .cta) h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 10vw, 2.8rem);
+}
+.garden h2:not(.sr-only),
+.garden h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0;
+}
+.garden .care-paths strong,
+.garden .directory-link strong {
+  font-size: 1.075rem;
+}
+.garden .care-paths,
+.care-timeline,
+.garden .inset-list,
+.garden .directory-link,
+.directory-card {
+  background: var(--surface);
+  border-radius: 24px;
+  border: 0;
+}
+.care-paths,
+.care-timeline {
+  padding: 4px 14px;
+}
+.garden .care-paths a {
+  border-radius: 0;
+  min-height: 80px;
+}
+.garden .care-paths a + a:before {
+  background: var(--border);
+}
+.garden .care-paths + .inset-list {
+  margin-top: 14px;
+}
+.garden :is(.cta, .secondary, button[type="submit"]) {
+  border-radius: 40px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.garden .cta,
+.dark .garden button[type="submit"].bg-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.garden[data-detail] {
+  background: radial-gradient(
+    ellipse min(85vw, 32rem) 300px at calc(50% + min(44vw, 18rem)) 60px,
+    var(--wash),
+    transparent
+  );
+  min-height: 100dvh;
+}
+.garden[data-detail] > main {
+  padding: 16px clamp(16px, 5%, 32px) calc(24px + env(safe-area-inset-bottom));
+  max-width: 38rem;
+}
+.care-detail.stack {
+  gap: 0;
+}
+.care-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.care-bar > a,
+.care-bar > button {
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  box-shadow:
+    0 2px 9px #23041509,
+    inset 0 0 0 1px #ffffff30;
+  backdrop-filter: blur(14px);
+}
+.care-bar a {
+  padding: 0 16px 0 9px;
+  gap: 4px;
+  font-weight: 500;
+}
+.care-bar svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+.care-bar .save-check {
+  font-size: 0.8rem;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--sage);
+  box-shadow: none;
+  flex-wrap: wrap;
+}
+#care-info {
+  padding: 1rem 0;
+}
+.care-head {
+  min-height: clamp(134px, 42vw, 190px);
+  padding-left: 5px;
+  gap: 0;
+}
+.care-head .botanical {
+  width: 44%;
+  height: clamp(145px, 48vw, 210px);
+  margin: -18px 0 -6px;
+  transform: rotate(4deg);
+}
+.garden .care-head h1 {
+  font-size: clamp(1.8rem, 9.2vw, 2.4rem);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  margin-bottom: 5px;
+}
+.garden .care-head[data-topic="endometriosis"] h1 {
+  font-size: clamp(1.2rem, 5.5vw, 2rem);
+}
+.care-head[data-topic="endometriosis"] img {
+  width: 37%;
+}
+.care-detail > *:not(.care-bar, .care-head, .guide, .guide-title, .control-note, #care-info) {
+  margin-bottom: 1rem;
+}
+.care-detail #control-list {
+  gap: 16px;
+}
+.care-segments {
+  display: flex;
+  padding: 3px;
+  border-radius: 26px;
+  background: var(--muted);
+}
+.care-segments button {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  border-radius: 24px;
+  color: var(--foreground);
+}
+.care-segments button[aria-pressed="true"] {
+  background: var(--selected);
+  font-weight: 600;
+  box-shadow: 0 1px 5px #0002;
+}
+.care-empty {
+  background: var(--surface);
+  border-radius: 24px;
+  text-align: center;
+  padding: 23px 10px;
+}
+.care-empty > span {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--accent);
+}
+.care-empty svg {
+  width: 26px;
+  height: 26px;
+}
+.garden .care-empty h2 {
+  margin: 12px 0 6px;
+  font-size: 1.25rem;
+}
+.care-empty p {
+  font-size: 0.94rem;
+  line-height: 1.4;
+  max-width: 275px;
+  text-wrap: balance;
+  margin: auto;
+}
+.care-empty .cta,
+.care-add .cta {
+  margin: 18px auto 0;
+  width: fit-content;
+  min-height: 46px;
+  padding: 0.65rem 1.25rem;
+  gap: 6px;
+}
+.care-add .cta {
+  margin-top: 0;
+}
+.garden .guide-title {
+  margin: 12px 6px 11px;
+}
+.guide .fold > summary {
+  justify-content: flex-start;
+  min-height: 57px;
+  font-weight: 400;
+  gap: 12px;
+}
+.guide summary svg {
+  color: var(--primary);
+  flex: none;
+  width: 21px;
+}
+.guide .fold > summary:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid var(--muted-foreground);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin: 0 5px 0 auto;
+  flex: none;
+}
+.guide .fold[open] > summary:after {
+  transform: rotate(135deg);
+}
+.control-note {
+  margin: 14px 7px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.sheet.control-sheet {
+  padding: 1rem 0;
+  background: var(--surface);
+}
+.control-sheet form {
+  background: transparent;
+}
+.control-sheet h2 {
+  text-align: center;
+}
+.control-sheet::before {
+  content: "";
+  display: block;
+  margin: 0 auto 16px;
+  width: 36px;
+  height: 5px;
+  background: var(--border);
+  border-radius: 5px;
+}
+@media (max-width: 600px) {
+  dialog.sheet {
+    margin: auto auto 0;
+    max-height: 94dvh;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 26px 26px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@container (max-width:19rem) {
+  .care-segments {
+    flex-wrap: wrap;
+    border-radius: 17px;
+  }
+  .care-segments button {
+    flex-basis: 100%;
+  }
+  .care-head {
+    flex-direction: column-reverse;
+    align-items: start;
+    padding-block: 1rem;
+  }
+  .care-head .botanical {
+    margin: 0 auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden[data-detail] .care-detail {
+    animation: open-care 0.22s cubic-bezier(0.22, 0.78, 0.24, 1);
+  }
+  dialog.sheet[open] {
+    animation: open-sheet 0.23s cubic-bezier(0.22, 0.78, 0.24, 1);
+  }
+  .care-segments button {
+    transition:
+      background-color 0.16s,
+      box-shadow 0.16s;
+  }
+}
+@keyframes open-care {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes open-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.garden .month-nav button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(1.05rem, 5.3vw, 1.32rem);
+  overflow-wrap: anywhere;
+}
+.month-nav button:first-child svg {
+  flex: none;
+  color: var(--primary);
+}
+.month-nav [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.stack > .care-paths {
+  margin-bottom: 0;
+}
+.stack > .care-paths + #control-list {
+  gap: 12px;
+}
+.garden .stack > .care-paths + #control-list:not(:has(dialog[open])) {
+  padding: 6px 16px 16px;
+  border-radius: 24px;
+  background: var(--surface);
+}

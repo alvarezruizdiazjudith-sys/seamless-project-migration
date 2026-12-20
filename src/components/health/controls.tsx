@@ -1,6 +1,6 @@
-import { belongsTo, type Topic } from "@/lib/follow-up";
-import { useState, useEffect } from "react";
-import { Plus, Trash2, Bell, CalendarPlus } from "lucide-react";
+import { typeLabel, belongsTo, type Topic } from "@/lib/follow-up";
+import { useState, useEffect, useRef } from "react";
+import { FolderClosed, Syringe, Stethoscope, Plus, Trash2, Bell, CalendarPlus } from "lucide-react";
 import { device } from "@/lib/device";
 import {
   alertLabels,
@@ -17,6 +17,78 @@ import { addControl, removeControl, editControl } from "@/lib/actions";
 import { diffDays, formatDayMonth, isISODate } from "@/lib/dates";
 import { CONTROL_TYPES, type AppState, type Control, type ControlType } from "@/lib/types";
 import { buttonStyles, Note, SectionHeading } from "../primitives";
+
+const groups = {
+  Estudios: {
+    type: "Test de VPH",
+    action: "Agregar estudio",
+    icon: FolderClosed,
+    empty: "Todavía no hay estudios",
+    help: "Acá podés registrar pruebas de HPV, PAP y colposcopías.",
+  },
+  Vacunas: {
+    type: "Vacunación",
+    action: "Agregar vacuna",
+    icon: Syringe,
+    empty: "Todavía no hay vacunas",
+    help: "Anotá las dosis que recibiste y los turnos que tengas.",
+  },
+  Consultas: {
+    type: "Consulta ginecológica",
+    action: "Agregar consulta",
+    icon: Stethoscope,
+    empty: "Todavía no hay consultas",
+    help: "Guardá turnos, preguntas y otros datos para tu consulta.",
+  },
+} as const;
+type Group = keyof typeof groups;
+function groupFor(type: ControlType): Group {
+  if (type === "Vacunación") return "Vacunas";
+  return ["Test de VPH", "PAP", "Colposcopía", "Ecografía", "Mamografía", "Laboratorio"].includes(
+    type,
+  )
+    ? "Estudios"
+    : "Consultas";
+}
+
+function ControlSheet({
+  children,
+  cancel,
+  title,
+}: {
+  children: React.ReactNode;
+  cancel: () => void;
+  title: string;
+}) {
+  const modal = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const dialog = modal.current!;
+    const previous = document.activeElement;
+    dialog.showModal();
+    const back = (e: Event) => {
+      if (!e.defaultPrevented && dialog.open) {
+        e.preventDefault();
+        dialog.close();
+      }
+    };
+    window.addEventListener("athene-back", back);
+    return () => {
+      window.removeEventListener("athene-back", back);
+      if (previous instanceof HTMLElement) previous.focus({ preventScroll: true });
+    };
+  }, []);
+  return (
+    <dialog
+      className="sheet control-sheet"
+      ref={modal}
+      aria-labelledby="form-title"
+      onClose={cancel}
+    >
+      <h2 id="form-title">{title}</h2>
+      {children}
+    </dialog>
+  );
+}
 
 function relative(date: string, today: string) {
   const d = diffDays(date, today);
@@ -46,7 +118,12 @@ export function Controls({
   const [editing, setEditing] = useState<Control>();
   const [limit, more] = useState(12);
   const [adding, setAdding] = useState(false);
-  const items = topic ? state.controls.filter((c) => belongsTo(c, topic)) : state.controls;
+  const hpv = topic === "vph";
+  const [group, setGroup] = useState<Group>("Estudios");
+  const current = groups[group];
+  const items = topic
+    ? state.controls.filter((c) => belongsTo(c, topic) && (!hpv || groupFor(c.type) === group))
+    : state.controls;
   const [onlyPending, filterPending] = useState(false);
   const pending = items.filter((c) => c.status === "Resultado pendiente");
   const filtered = onlyPending && pending.length ? pending : items;
@@ -60,104 +137,145 @@ export function Controls({
       className="flex min-w-0 scroll-mt-24 flex-col gap-5"
     >
       {draft && <CalendarDraft appointment={draft} close={() => setDraft(undefined)} />}
-      {topic && !adding && !editing && (
-        <button className={topic === "vph" ? "cta" : "secondary"} onClick={() => setAdding(true)}>
+      {hpv && (
+        <>
+          <div className="care-segments" role="group" aria-label="Mis controles">
+            {(Object.keys(groups) as Group[]).map((g) => (
+              <button
+                key={g}
+                aria-pressed={group === g}
+                onClick={() => {
+                  setGroup(g);
+                  filterPending(false);
+                  more(12);
+                }}
+              >
+                {g}
+              </button>
+            ))}
+          </div>
+          <div className={items.length ? "care-add" : "care-empty"}>
+            {!items.length && (
+              <>
+                <span>
+                  <current.icon aria-hidden />
+                </span>
+                <h2>{current.empty}</h2>
+                <p className="hint">{current.help}</p>
+              </>
+            )}
+            <button className="cta" onClick={() => setAdding(true)}>
+              <Plus aria-hidden />
+              {current.action}
+            </button>
+          </div>
+        </>
+      )}
+      {topic && !hpv && (
+        <button className="secondary" onClick={() => setAdding(true)}>
           <Plus aria-hidden />
-          {topic === "vph" ? "Agregar estudio o control" : "Agregar consulta o tratamiento"}
+          Agregar consulta o tratamiento
         </button>
       )}
-      <SectionHeading
-        id="controls"
-        title={
-          topic === "vph"
-            ? "Estudios y controles"
-            : topic
-              ? "Consultas y tratamientos"
-              : "Mi agenda"
-        }
-        action={
-          !topic &&
-          !adding &&
-          !editing && (
-            <button type="button" onClick={() => setAdding(true)} className={buttonStyles.ghost}>
-              <Plus aria-hidden className="size-4" />
-              Agregar
-            </button>
-          )
-        }
-      />
-
-      {(adding || editing) && (
-        <ControlForm
-          key={editing?.id ?? "new"}
-          original={editing}
-          topic={topic}
-          today={today}
-          settings={state.settings}
-          onDone={(appointment) => {
-            if (appointment) setDraft(appointment);
-            filterPending(false);
-            setEditing(undefined);
-            setAdding(false);
-          }}
+      {hpv ? (
+        <h2 className="sr-only" id="controls">
+          {group}
+        </h2>
+      ) : (
+        <SectionHeading
+          id="controls"
+          title={topic ? "Consultas y tratamientos" : "Mi agenda"}
+          action={
+            !topic && (
+              <button type="button" onClick={() => setAdding(true)} className={buttonStyles.ghost}>
+                <Plus aria-hidden className="size-4" />
+                Agregar
+              </button>
+            )
+          }
         />
       )}
 
-      {!adding && !editing && (
-        <>
-          {topic && pending.length > 0 && (
-            <button
-              className="text-left text-primary underline"
-              aria-pressed={onlyPending}
-              onClick={() => filterPending(!onlyPending)}
-            >
-              {onlyPending
-                ? "Ver todos los controles"
-                : "Ver solo resultados pendientes (" + pending.length + ")"}
-            </button>
-          )}
-          {upcoming.length > 0 ? (
+      {(adding || editing) && (
+        <ControlSheet
+          title={editing ? "Editar control" : hpv ? current.action : "Agregar control"}
+          cancel={() => {
+            setAdding(false);
+            setEditing(undefined);
+          }}
+        >
+          <ControlForm
+            defaultType={hpv ? current.type : "Consulta ginecológica"}
+            key={editing?.id ?? "new"}
+            original={editing}
+            topic={topic}
+            today={today}
+            settings={state.settings}
+            onDone={(appointment, saved) => {
+              if (hpv && saved) setGroup(groupFor(saved));
+              if (appointment) setDraft(appointment);
+              filterPending(false);
+              setEditing(undefined);
+              setAdding(false);
+            }}
+          />
+        </ControlSheet>
+      )}
+
+      <>
+        {topic && pending.length > 0 && (
+          <button
+            className="text-left text-primary underline"
+            aria-pressed={onlyPending}
+            onClick={() => filterPending(!onlyPending)}
+          >
+            {onlyPending
+              ? "Ver todos los controles"
+              : "Ver solo resultados pendientes (" + pending.length + ")"}
+          </button>
+        )}
+        {upcoming.length > 0 ? (
+          <ControlList
+            settings={state.settings}
+            calendar={setDraft}
+            showDetails={!!topic}
+            edit={setEditing}
+            controls={upcoming}
+            today={today}
+          />
+        ) : (
+          !past.length &&
+          !hpv && (
+            <p className="leading-relaxed text-muted-foreground text-pretty">
+              {topic
+                ? "Podés anotar un turno, una pregunta, un estudio o cómo te fue con un tratamiento."
+                : "Agregá una consulta, un estudio o un registro de salud."}
+            </p>
+          )
+        )}
+        {past.length > 0 && (
+          <details open={topic ? true : undefined}>
+            <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
+              Historial médico ({past.length})
+            </summary>
             <ControlList
               settings={state.settings}
               calendar={setDraft}
               showDetails={!!topic}
               edit={setEditing}
-              controls={upcoming}
+              controls={past.slice(0, limit)}
               today={today}
             />
-          ) : (
-            !past.length && (
-              <p className="leading-relaxed text-muted-foreground text-pretty">
-                {topic === "vph"
-                  ? "Acá vas a ver tus test de VPH, PAP y colposcopías. Podés sumar vacunas, consultas y preguntas. Registrar un estudio no implica un diagnóstico."
-                  : topic
-                    ? "Podés anotar un turno, una pregunta, un estudio o cómo te fue con un tratamiento."
-                    : "Agregá una consulta, un estudio o un registro de salud."}
-              </p>
-            )
-          )}
-          {past.length > 0 && (
-            <details open={topic ? true : undefined}>
-              <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
-                Historial médico ({past.length})
-              </summary>
-              <ControlList
-                settings={state.settings}
-                calendar={setDraft}
-                showDetails={!!topic}
-                edit={setEditing}
-                controls={past.slice(0, limit)}
-                today={today}
-              />
-              {past.length > limit && <button onClick={() => more(limit + 12)}>Ver más</button>}
-            </details>
-          )}
-        </>
+            {past.length > limit && <button onClick={() => more(limit + 12)}>Ver más</button>}
+          </details>
+        )}
+      </>
+      {!topic && (
+        <Note>
+          Las fechas las define tu profesional. Los avisos de ATHENE son opcionales y Android puede
+          demorarlos.
+        </Note>
       )}
-      <Note>
-        Las fechas las define tu profesional. Los avisos de ATHENE son opcionales y Android puede
-        demorarlos.
-      </Note>
     </section>
   );
 }
@@ -186,7 +304,7 @@ function ControlList({
         return (
           <li key={c.id} className="flex items-start gap-3 py-4">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="font-medium">{c.type}</span>
+              <span className="font-medium">{typeLabel(c.type)}</span>
               <span className="hint">
                 {!c.status && c.date < today ? "Sin estado registrado" : (c.status ?? "Agendado")}
               </span>
@@ -232,14 +350,13 @@ function ControlList({
                 className="text-left text-primary underline"
                 onClick={() => {
                   edit(c);
-                  document.getElementById("control-list")?.scrollIntoView();
                 }}
               >
                 Editar
               </button>
             </div>
             <ConfirmDelete
-              title={`Borrar ${c.type} del ${date}`}
+              title={`Borrar ${typeLabel(c.type)} del ${date}`}
               onConfirm={() => removeControl(c.id)}
               trigger={<Trash2 aria-hidden className="size-5" />}
             >
@@ -254,26 +371,26 @@ function ControlList({
 }
 
 function ControlForm({
+  defaultType,
   settings,
   original,
   topic,
   today,
   onDone,
 }: {
+  defaultType: ControlType;
   original: Control | undefined;
   topic: Topic | undefined;
   today: string;
   settings: AppState["settings"];
-  onDone: (appointment?: Appointment) => void;
+  onDone: (appointment?: Appointment, saved?: ControlType) => void;
 }) {
   const bridge = device();
   const [time, setTime] = useState(original?.time ?? "");
   const [reminder, setReminder] = useState<VisitAlert | undefined>(original?.reminder);
   const [exportEvent, setExportEvent] = useState(false);
   const [selectedStatus, setStatus] = useState(original?.status);
-  const [type, setType] = useState<ControlType>(
-    original?.type ?? (topic === "vph" ? "Test de VPH" : "Consulta ginecológica"),
-  );
+  const [type, setType] = useState<ControlType>(original?.type ?? defaultType);
   const [area, setArea] = useState<Control["topic"]>(original?.topic ?? topic);
   const [result, setResult] = useState(original?.result ?? "");
   const [nextStep, setNextStep] = useState(original?.nextStep ?? "");
@@ -351,7 +468,7 @@ function ControlForm({
           !bridge.permitted()
         )
           bridge.reminders("", true);
-        onDone(future && exportEvent ? { date, ...(time && { time }) } : undefined);
+        onDone(future && exportEvent ? { date, ...(time && { time }) } : undefined, type);
       }}
     >
       <div className="grid grid-cols-1 gap-4">
@@ -368,7 +485,9 @@ function ControlForm({
             className={field}
           >
             {CONTROL_TYPES.map((t) => (
-              <option key={t}>{t}</option>
+              <option key={t} value={t}>
+                {typeLabel(t)}
+              </option>
             ))}
           </select>
         </label>
@@ -485,7 +604,7 @@ function ControlForm({
             onChange={(e) => setArea((e.target.value || undefined) as Control["topic"])}
           >
             <option value="">Según el tipo de estudio</option>
-            <option value="vph">VPH (HPV)</option>
+            <option value="vph">HPV</option>
             <option value="endometriosis">Endometriosis</option>
             <option value="general">Solo agenda general</option>
           </select>

@@ -50,3 +50,7 @@ export function painHistory(entries: AppState["entries"], today: string, days: n
     assessed: rows.filter(([, e]) => e.impact && impacts.includes(e.impact)).length,
   };
 }
+
+export function typeLabel(type: Control["type"]) {
+  return type === "Test de VPH" ? "Test de HPV" : type;
+}
