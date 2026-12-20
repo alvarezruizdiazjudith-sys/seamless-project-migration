@@ -1209,10 +1209,98 @@ html:has(dialog[open]) {
   width: 32%;
   height: clamp(86px, 26cqi, 128px);
 }
-.directory-actions {
+.directory-search {
+  position: sticky;
+  top: 52px;
+  z-index: 1;
+  padding: 5px 0 8px;
+  background: var(--background);
+}
+.directory-search > div {
+  display: flex;
+  align-items: center;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: 15px;
+  padding-left: 13px;
+}
+.directory-search > div:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+.directory .directory-search input[type="search"] {
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0 8px;
+  margin: 0;
+  min-height: 48px;
+  outline: 0;
+  box-shadow: none;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.directory-search input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.directory-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.directory-search button {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 10px;
+  place-items: center;
+  width: 48px;
+  flex: none;
+}
+.directory-search button svg {
+  background: var(--muted-foreground);
+  color: var(--surface);
+  border-radius: 100%;
+  padding: 3px;
+  stroke-width: 2.6;
+}
+.directory-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin-top: 4px;
+}
+.directory-mode {
+  margin-top: 4px;
+}
+.directory-actions label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 48px;
+  color: var(--primary);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.directory-actions label:focus-within {
+  outline: 2px solid var(--primary);
+  border-radius: 10px;
+}
+.directory .directory-actions select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.directory-actions button {
+  margin-left: auto;
+  padding-inline: 8px;
 }
 .directory-actions button,
 .directory-card-actions a {
@@ -1230,26 +1318,14 @@ html:has(dialog[open]) {
 .directory-icon:active,
 .directory-card-actions a:active,
 .directory-actions button:active,
-.directory-actions [aria-pressed="true"],
-.directory-top [aria-expanded="true"] {
+.directory-actions [aria-pressed="true"] {
   background: var(--accent);
 }
-.directory-actions [aria-expanded="true"] svg:last-child,
 .directory-info[open] summary svg:last-child {
   transform: rotate(180deg);
 }
-.directory-filters {
-  margin-top: 12px;
-  text-align: center;
-}
-.directory-filters .seg {
-  margin: 0 0 12px;
-}
-.directory-filters label {
-  text-align: left;
-}
 .directory-info {
-  margin-top: 4px;
+  margin-top: 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.88rem;
   color: var(--muted-foreground);
@@ -1316,17 +1392,10 @@ html:has(dialog[open]) {
   .garden .directory-heading h2 {
     font-size: 1.52rem;
   }
-  .directory-actions,
-  .directory-filters .seg {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .directory-filters .seg {
+  .directory-mode {
     flex-direction: column;
   }
-  .directory-filters .seg button {
-    width: 100%;
-    flex: none;
-  }
+  .directory-search,
   .directory-top {
     position: static;
   }
@@ -1560,17 +1629,6 @@ html:has(dialog[open]) {
 }
 .directory-heading h2 {
   color: var(--foreground);
-}
-.directory-content input[type="search"] {
-  border: 0;
-  background: var(--muted);
-  border-radius: 12px;
-}
-.directory-actions button:first-child {
-  justify-content: start;
-}
-.directory-actions button:last-child {
-  justify-content: end;
 }
 .directory-count {
   font-weight: 500;

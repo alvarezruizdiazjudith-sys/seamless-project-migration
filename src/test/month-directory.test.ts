@@ -32,3 +32,12 @@ it("uses matching regions in person and searches online without accents or an ol
   expect(findPsychologists("", "", true).every((p) => p.online)).toBe(true);
   expect(new Set(psychologists.map((p) => p.slug)).size).toBe(psychologists.length);
 });
+it("matches location and name in either order without accents or punctuation", () => {
+  expect(findPsychologists("  ROSARIO,  piscione ", "", false)).toMatchObject([
+    { city: "Rosario" },
+  ]);
+  expect(findPsychologists("ailen   formosa", "", false)).toMatchObject([{ city: "Formosa" }]);
+  expect(findPsychologists("ailen formosa", "", true)).toHaveLength(0);
+  expect(findPsychologists("  ", "", false)).toHaveLength(psychologists.length);
+  expect(findPsychologists("...", "", false)).toHaveLength(0);
+});

@@ -203,7 +203,7 @@ with sync_playwright() as pw:
     p.get_by_label("Provincia o zona").select_option(label="Santa Fe")
     assert cards.count() > 0 and all("Santa Fe" in c for c in cards.all_inner_texts())
     btn("Online")
-    btn("Ver resultados")
+    assert not p.get_by_label("Provincia o zona").count()
     assert cards.count() == 11
     cards.first.get_by_role("button").click()
     assert cards.first.get_by_role("button").get_attribute("aria-pressed") == "true"
@@ -221,8 +221,12 @@ with sync_playwright() as pw:
     cards.first.get_by_role("button").click()
     assert cards.count() == 0
     btn("Limpiar filtros")
-    btn("Buscar en el directorio")
-    p.get_by_label("Nombre o localidad").fill("ailen")
+    search = p.get_by_role("searchbox")
+    search.fill("formosa, AILEN")
+    assert cards.count() == 1 and "Werning" in cards.inner_text()
+    btn("Borrar búsqueda")
+    assert cards.count() == 25 and search.input_value() == ""
+    search.fill("ailen")
     assert cards.count() == 1 and "Werning" in cards.inner_text()
     p.locator(".directory-info summary").click()
     assert p.get_by_role("link", name="Consultar el buscador oficial").is_visible()

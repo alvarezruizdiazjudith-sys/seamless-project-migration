@@ -8,7 +8,7 @@ import {
   ChevronRight,
   Info,
   Search,
-  SlidersHorizontal,
+  MapPin,
   UsersRound,
   X,
 } from "lucide-react";
@@ -19,16 +19,12 @@ import { Eyebrow, Note } from "../primitives";
 const regions = [...new Set(psychologists.map((p) => p.region))].sort((a, b) =>
   a.localeCompare(b, "es"),
 );
-const field =
-  "min-h-12 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-base text-foreground";
 
 export function PsychologistDirectory() {
   const favorites = useAppState()?.settings?.favorites ?? [];
   const [only, filter] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
-  const [filtersOpen, setFiltersOpen] = useState(false);
-
-  const toggleFilters = useRef<HTMLButtonElement>(null);
+  const heading = useRef<HTMLDivElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [online, setOnline] = useState(false);
   const [region, setRegion] = useState("");
@@ -70,24 +66,13 @@ export function PsychologistDirectory() {
           setQuery("");
           setRegion("");
           filter(false);
-          setFiltersOpen(false);
+          setOnline(false);
         }}
         aria-label="Directorio de psicólogos"
         className="directory m-auto h-dvh max-h-none w-full max-w-xl overflow-y-auto overscroll-contain bg-background text-foreground backdrop:bg-black/50 sm:h-[90dvh] sm:rounded-xl"
       >
         <div className="directory-top">
           <Eyebrow className="mr-auto">Bienestar emocional</Eyebrow>
-          <button
-            type="button"
-            aria-label="Buscar en el directorio"
-            className="directory-icon"
-            onClick={() => {
-              modal.current?.scrollTo(0, 0);
-              search.current?.focus();
-            }}
-          >
-            <Search aria-hidden />
-          </button>
           <button
             aria-label="Cerrar directorio"
             type="button"
@@ -98,85 +83,86 @@ export function PsychologistDirectory() {
           </button>
         </div>
         <div className="directory-content">
-          <div className="directory-heading">
+          <div className="directory-heading" ref={heading}>
             <h2 className="font-serif font-semibold text-primary">
               Psicólogos<span className="sr-only"> en Argentina</span>
             </h2>
             <Botanical name="hibisco" />
           </div>
 
-          <label className="mb-3 flex flex-col gap-1 text-sm">
-            <span className="sr-only">Nombre o localidad</span>
-            <input
-              ref={search}
-              type="search"
-              autoComplete="off"
-              enterKeyHint="search"
-              placeholder="Buscar por nombre o localidad"
-              className={field}
-              value={query}
-              onChange={(event) => setQuery(event.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === "Enter") e.currentTarget.blur();
-              }}
-            />
-          </label>
+          <div className="directory-search" role="search">
+            <div>
+              <Search aria-hidden />
+              <input
+                ref={search}
+                type="search"
+                aria-label="Nombre, localidad o provincia"
+                autoComplete="off"
+                autoCapitalize="none"
+                spellCheck={false}
+                enterKeyHint="search"
+                placeholder="Nombre, ciudad o provincia"
+                value={query}
+                onChange={(e) => {
+                  setQuery(e.target.value);
+                  if (modal.current && modal.current.scrollTop > 0)
+                    modal.current.scrollTop = Math.min(
+                      modal.current.scrollTop,
+                      (heading.current?.offsetHeight ?? 0) + 10,
+                    );
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === "Enter" && !e.nativeEvent.isComposing) e.currentTarget.blur();
+                }}
+              />
+              {query && (
+                <button
+                  type="button"
+                  aria-label="Borrar búsqueda"
+                  onClick={() => {
+                    setQuery("");
+                    search.current?.focus();
+                  }}
+                >
+                  <X aria-hidden />
+                </button>
+              )}
+            </div>
+          </div>
+          <div className="care-segments directory-mode" role="group" aria-label="Modalidad">
+            {[false, true].map((remote) => (
+              <button
+                key={String(remote)}
+                type="button"
+                aria-pressed={remote === online}
+                onClick={() => setOnline(remote)}
+              >
+                {remote ? "Online" : "Presencial"}
+              </button>
+            ))}
+          </div>
           <div className="directory-actions">
-            <button
-              type="button"
-              ref={toggleFilters}
-              aria-expanded={filtersOpen}
-              onClick={() => setFiltersOpen(!filtersOpen)}
-            >
-              <SlidersHorizontal aria-hidden />
-              {filtersOpen ? "Filtros" : online ? "Online" : "Presencial"}
-              <ChevronDown aria-hidden />
-            </button>
+            {!online && (
+              <label>
+                <MapPin aria-hidden />
+                <span>{region || "Todo el país"}</span>
+                <ChevronDown aria-hidden />
+                <select
+                  aria-label="Provincia o zona"
+                  value={region}
+                  onChange={(e) => setRegion(e.target.value)}
+                >
+                  <option value="">Todo el país</option>
+                  {regions.map((r) => (
+                    <option key={r}>{r}</option>
+                  ))}
+                </select>
+              </label>
+            )}
             <button type="button" aria-pressed={only} onClick={() => filter(!only)}>
               <Bookmark aria-hidden fill={only ? "currentColor" : "none"} /> Favoritos
             </button>
           </div>
-          {filtersOpen && (
-            <div className="directory-filters">
-              <div className="seg" role="group" aria-label="Modalidad">
-                {[false, true].map((remote) => (
-                  <button
-                    type="button"
-                    key={String(remote)}
-                    aria-pressed={online === remote}
-                    onClick={() => setOnline(remote)}
-                  >
-                    {remote ? "Online" : "Presencial"}
-                  </button>
-                ))}
-              </div>
-              {!online && (
-                <label className="flex flex-col gap-1 text-sm">
-                  Provincia o zona
-                  <select
-                    className={field}
-                    value={region}
-                    onChange={(event) => setRegion(event.target.value)}
-                  >
-                    <option value="">Todo el país</option>
-                    {regions.map((r) => (
-                      <option key={r}>{r}</option>
-                    ))}
-                  </select>
-                </label>
-              )}
-              <button
-                type="button"
-                className="font-medium text-primary"
-                onClick={() => {
-                  setFiltersOpen(false);
-                  toggleFilters.current?.focus();
-                }}
-              >
-                Ver resultados
-              </button>
-            </div>
-          )}
           <details className="directory-info">
             <summary>
               <Info aria-hidden />
