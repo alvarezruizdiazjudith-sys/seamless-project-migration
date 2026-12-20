@@ -106,14 +106,14 @@ public class Main extends Activity {
     if (android.os.Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(false);
     web = new WebView(this);
     box = new android.widget.FrameLayout(this);
-    box.setBackgroundColor(0xfff7f2ea);
     box.addView(web);
     unlock = new android.widget.Button(this);
     unlock.setText("Desbloquear ATHENE");
     unlock.setOnClickListener(v -> authenticate(false));
     box.addView(unlock, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
     setContentView(box);
-    applyTheme(false);
+    // Match the last WebView palette before the first frame, including while locked.
+    applyTheme(getPreferences(MODE_PRIVATE).getBoolean("nightPalette", false));
     if (android.os.Build.VERSION.SDK_INT >= 35)
       box.setOnApplyWindowInsetsListener(
           (v, i) -> {
@@ -194,7 +194,7 @@ public class Main extends Activity {
   }
 
   private void applyTheme(boolean dark) {
-    int background = dark ? 0xff1a1214 : 0xfff7f2ea;
+    int background = dark ? 0xff1c171a : 0xfff7f2ea;
     box.setBackgroundColor(background);
     web.setBackgroundColor(background);
     getWindow()
@@ -293,7 +293,11 @@ public class Main extends Activity {
 
     @JavascriptInterface
     public void theme(boolean dark) {
-      runOnUiThread(() -> applyTheme(dark));
+      runOnUiThread(
+          () -> {
+            applyTheme(dark);
+            getPreferences(MODE_PRIVATE).edit().putBoolean("nightPalette", dark).apply();
+          });
     }
 
     @JavascriptInterface

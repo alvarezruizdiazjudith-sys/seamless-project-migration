@@ -90,7 +90,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "application-name", content: "ATHENE" },
       { name: "robots", content: "noindex, nofollow" },
       { name: "theme-color", media: "(prefers-color-scheme: light)", content: "#f7f2ea" },
-      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#1a1214" },
+      { name: "theme-color", media: "(prefers-color-scheme: dark)", content: "#1c171a" },
       { property: "og:title", content: "ATHENE — Tu salud ginecológica en un solo lugar" },
       { property: "og:description", content: DESCRIPTION },
       { property: "og:type", content: "website" },

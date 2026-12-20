@@ -6,6 +6,7 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "./dark-botanicals.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
@@ -80,32 +81,36 @@
 /* Noir: dark */
 .dark {
   color-scheme: dark;
-  --background: oklch(0.1933 0.0138 1.81);
-  --surface: oklch(0.2282 0.0131 1.45);
-  --foreground: oklch(0.9322 0.0138 46.23);
-  --muted: oklch(0.266 0.0176 0.21);
-  --muted-foreground: oklch(0.7401 0.0237 7.39);
-  --primary: oklch(0.7756 0.0728 4.57);
-  --primary-foreground: oklch(0.214 0.0465 0.71);
-  --accent: oklch(0.3073 0.0744 2.91);
-  --accent-foreground: oklch(0.9078 0.0293 7.14);
-  --sage: oklch(0.7519 0.0416 135.98);
-  --sage-soft: oklch(0.303 0.0201 136.28);
-  --border: oklch(0.3101 0.0212 4.05);
-  --ring: oklch(0.7756 0.0728 4.57);
+  --background: #1c171a;
+  --surface: #292125;
+  --foreground: #f5eadf;
+  --muted: #3b2e33;
+  --muted-foreground: #cbbbc0;
+  --primary: #e9aeb6;
+  --primary-foreground: #391322;
+  --accent: #4b303f;
+  --accent-foreground: #fae7e5;
+  --sage: #b4cdbd;
+  --sage-soft: #303b37;
+  --border: #49393e;
+  --ring: #f2c5b0;
+  --action: #a24a64;
+  --action-edge: #bd6d84;
+  --selected: #422b36;
+  --selected-text: #f5c3cb;
   --phase-menstrual: oklch(0.5499 0.1426 9.55);
   --phase-folicular: oklch(0.6364 0.0457 137.61);
   --phase-ovulatoria: oklch(0.7756 0.0728 4.57);
   --phase-lutea: oklch(0.5291 0.0707 2.28);
-  --destructive: oklch(0.7102 0.1249 21.28);
-  --destructive-foreground: oklch(0.214 0.0465 0.71);
+  --destructive: #ff9c98;
+  --destructive-foreground: #390f19;
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--card);
   --popover-foreground: var(--card-foreground);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --input: var(--border);
+  --input: #99828b;
 }
 
 @layer base {
@@ -125,14 +130,8 @@
   }
 }
 
-/* Engravings ship on white paper. Multiply drops the paper in Bloom;
-   in Noir the plate is inverted and screened so the lines glow softly. */
 .botanical {
   mix-blend-mode: multiply;
-}
-.dark .botanical {
-  filter: invert(1) hue-rotate(180deg) saturate(0.75) brightness(0.92);
-  mix-blend-mode: screen;
 }
 
 @keyframes rise {
@@ -924,4 +923,137 @@ html:has(dialog[open]) {
   .sheet footer {
     position: static;
   }
+}
+
+/* Dark-only overrides for the existing three visual styles. */
+html.dark[data-look="herbario"] {
+  --primary: #bfd5bf;
+  --primary-foreground: #15271e;
+  --accent: #334639;
+  --accent-foreground: #e5f0e3;
+  --action: #37644f;
+  --action-edge: #75a487;
+  --selected: #334639;
+  --selected-text: #d5ebd5;
+}
+html.dark[data-look="cuaderno"] {
+  --primary: #f1b79f;
+  --accent: #513630;
+  --action: #994b43;
+  --action-edge: #ce8276;
+  --selected: #49332e;
+  --selected-text: #ffd7bf;
+}
+
+/* The original WebPs are transparent ink. Paper is confined to the flower
+   outlines, so the highlights read as petals rather than inverted shadows. */
+.dark img.botanical {
+  mix-blend-mode: normal;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  filter: saturate(0.88) brightness(0.92);
+}
+html.dark[data-look="herbario"] .garden-hero .botanical,
+.dark [data-topic="endometriosis"] img.botanical {
+  filter: sepia(0.58) hue-rotate(106deg) saturate(0.56) brightness(0.9);
+}
+.dark img.botanical:is([src$="/mujer-sentada.webp"], [src$="/silueta.webp"]) {
+  filter: brightness(0) invert(0.84) sepia(0.3);
+}
+.dark .cta,
+.dark button.bg-primary:not([aria-pressed]):not([role="radio"]):not([aria-haspopup]) {
+  background-color: var(--action);
+  color: #fff5ed;
+  box-shadow: inset 0 0 0 1px var(--action-edge);
+}
+.dark .dock {
+  background-color: #251e21;
+}
+.dark :is(.dock a, .mast a:last-child)[aria-current] {
+  background-color: var(--selected);
+  color: var(--selected-text);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--selected-text) 17%, transparent);
+}
+.dark [data-topic="vph"] {
+  background: linear-gradient(108deg, #392731, #2b2125 76%);
+  box-shadow: inset 0 0 0 1px #503840;
+}
+.dark [data-topic="endometriosis"] {
+  background: linear-gradient(108deg, #303931, #242928 76%);
+  box-shadow: inset 0 0 0 1px #3d4941;
+}
+.dark [data-topic="endometriosis"] :is(svg, .kicker) {
+  color: var(--sage);
+}
+.dark [data-topic="vph"] :is(svg, .kicker) {
+  color: #e9aeb6;
+}
+.dark .care-paths a > span > span {
+  color: var(--muted-foreground);
+}
+.dark .sheet::backdrop {
+  background: #0d080cbb;
+}
+.dark .save-check {
+  background: #392d33;
+  box-shadow:
+    inset 0 0 0 1px #836571,
+    0 6px 20px #10091055;
+  color: var(--foreground);
+}
+.dark .save-check svg {
+  color: var(--sage);
+}
+
+/* Keep field edges distinct from section dividers. */
+.dark :is(input:not([type="checkbox"], [type="radio"]), select, textarea),
+.dark label.border-border:has(input[type="radio"]),
+.dark button.border-border:not([aria-pressed="true"]),
+.dark .symptom-chip[aria-pressed="false"] {
+  border-color: var(--input);
+}
+.dark :is(input, textarea)::placeholder {
+  color: #baa9ae;
+  opacity: 1;
+}
+.dark :is(input, textarea, select):focus-visible {
+  outline-color: var(--ring);
+}
+.dark .seg {
+  background-color: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+.dark .seg button[aria-pressed="true"] {
+  color: var(--primary-foreground);
+  background-color: var(--primary);
+}
+.dark .month-segment[stroke="var(--border)"] {
+  stroke: #79666f;
+}
+.dark .month-segment[stroke="var(--primary)"] {
+  stroke: #e9a0b0;
+}
+/* The calendar keeps the same meaning across palette choices. Preserve
+   the existing ring for today even when it is also a recorded start. */
+.dark figure button[aria-haspopup="dialog"].bg-primary {
+  background-color: #a24a64;
+  color: #fff5ed;
+}
+.dark figure button[aria-haspopup="dialog"].bg-accent {
+  background-color: #60344a;
+  color: #fce9e9;
+  outline: 1px solid #b48597;
+  outline-offset: -1px;
+}
+.dark figure button[aria-haspopup="dialog"]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
+}
+.dark figure button[aria-haspopup="dialog"].ring-primary {
+  --tw-ring-color: #ffdbba;
+}
+.dark .month-wheel [data-date] circle[r="5"] {
+  fill: var(--background);
+  stroke: var(--foreground);
 }

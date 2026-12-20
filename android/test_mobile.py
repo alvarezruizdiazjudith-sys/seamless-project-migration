@@ -56,7 +56,7 @@ with sync_playwright() as pw:
         )
         p.clock.set_fixed_time("2026-12-19T15:00:00Z")
         p.add_init_script(
-            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(){},reminders(){},permitted(){return true},backup(s){window.saved=s},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
+            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(dark){(window.themeLog ??= []).push(dark)},reminders(){},permitted(){return true},backup(s){window.saved=s},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
         )
         p.goto(url)
         return p
@@ -314,6 +314,39 @@ with sync_playwright() as pw:
     print(
         "VPH + endometriosis: old data, filtering, reload, private summaries, discreet cover OK"
     )
+
+    # A stored dark preference must be applied before the WebView bootstrap.
+    p = new()
+    put(json.dumps(old))
+    p.locator("#hello").wait_for()
+    before_theme = state()
+    btn("Tema oscuro")
+    p.locator("html.dark .care-paths").wait_for()
+    p.reload()
+    p.locator("html.dark .care-paths").wait_for()
+    assert p.evaluate("window.themeLog[0]") is True
+    assert (
+        p.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
+    )
+    assert p.locator("main img.botanical").evaluate_all(
+        """imgs => imgs.length === 3 && imgs.every(img => {
+          const css = getComputedStyle(img);
+          return css.backgroundImage.includes('image/svg+xml') && !css.filter.includes('invert');
+        })"""
+    )
+    btn("Tema claro")
+    p.reload()
+    p.locator("html.light .care-paths").wait_for()
+    assert p.evaluate("window.themeLog[0]") is False
+    assert (
+        p.locator("main img.botanical").first.evaluate(
+            "el => getComputedStyle(el).backgroundImage"
+        )
+        == "none"
+    )
+    assert state() == before_theme
+    p.close()
+    print("Dark first frame, light reset and records OK (simulated bridge)")
 
     for w, h in [
         (320, 568),
