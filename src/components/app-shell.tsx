@@ -81,7 +81,6 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const active = NAV.findIndex((i) => i.href === path);
   useEffect(() => {
     if (!state?.profile) return;
-    document.documentElement.dataset["look"] = state.settings?.look ?? "jardin";
     device()?.reminders?.(
       reminderConfig({ controls: state.controls, settings: state.settings ?? {} }),
       false,
@@ -94,7 +93,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.title = name + " · ATHENE";
       document.querySelector<HTMLElement>("#contenido")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
-    } else delete document.documentElement.dataset["look"];
+    }
   }, [path, hash, loaded]);
   if (!state) return <div role="status">Cargando ATHENE…</div>;
   if (recoveryRequired()) return <Recovery />;

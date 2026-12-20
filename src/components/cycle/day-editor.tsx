@@ -50,21 +50,41 @@ export function DayEditor({
   const options = [
     ...new Set([
       ...(state.profile ? quickSymptoms(state.profile) : []),
-      ...(state.settings?.stage === "Posparto" || state.settings?.stage === "Lactancia"
-        ? ["Molestias al amamantar", "Dolor de espalda"]
-        : state.settings?.stage === "Embarazo"
-          ? ["Náuseas", "Acidez"]
-          : ["Perimenopausia", "Menopausia"].includes(state.settings?.stage ?? "")
-            ? ["Sofocos", "Sudoración nocturna", "Sequedad vaginal"]
-            : []),
       ...DEFAULT_SYMPTOMS,
       "Sofocos",
       "Insomnio",
       "Ansiedad",
       "Sin síntomas",
-      ...entry.symptoms,
+      ...original.symptoms,
     ]),
   ];
+  const moreSymptoms = [
+    "Acidez",
+    "Dolor de espalda",
+    "Molestias al amamantar",
+    "Náuseas",
+    "Sequedad vaginal",
+    "Sudoración nocturna",
+  ].filter((s) => !options.includes(s));
+  const extraCount = moreSymptoms.filter((s) => entry.symptoms.includes(s)).length;
+  const symptomChip = (s: string) => (
+    <Chip
+      key={s}
+      pressed={entry.symptoms.includes(s)}
+      onClick={() =>
+        setEntry({
+          ...entry,
+          symptoms: entry.symptoms.includes(s)
+            ? entry.symptoms.filter((x) => x !== s)
+            : s === "Sin síntomas"
+              ? [s]
+              : [...entry.symptoms.filter((x) => x !== "Sin síntomas"), s],
+        })
+      }
+    >
+      {s}
+    </Chip>
+  );
   const input = "min-h-12 min-w-0 w-full rounded-md border border-border bg-background px-2";
   return (
     <form
@@ -160,12 +180,6 @@ export function DayEditor({
                   )}
                 </>
               )}
-              {state.settings?.stage === "Menopausia" && entry.flow && (
-                <p role="status">
-                  Si aparece sangrado después de la menopausia, consultá con un profesional de
-                  salud.
-                </p>
-              )}
               <fieldset>
                 <legend className="mb-2 font-medium">Sangrado de este día</legend>
                 <div className="flex flex-wrap gap-2">
@@ -184,6 +198,12 @@ export function DayEditor({
                     </Chip>
                   ))}
                 </div>
+                {entry.flow && (
+                  <p role="status" className="hint mt-3">
+                    Si aparece sangrado después de la menopausia, consultá con un profesional de
+                    salud.
+                  </p>
+                )}
               </fieldset>
             </>
           )}
@@ -223,26 +243,15 @@ export function DayEditor({
             <>
               <fieldset>
                 <legend className="mb-2 font-medium">Síntomas</legend>
-                <div className="flex flex-wrap gap-2">
-                  {options.map((s) => (
-                    <Chip
-                      key={s}
-                      pressed={entry.symptoms.includes(s)}
-                      onClick={() =>
-                        setEntry({
-                          ...entry,
-                          symptoms: entry.symptoms.includes(s)
-                            ? entry.symptoms.filter((x) => x !== s)
-                            : s === "Sin síntomas"
-                              ? [s]
-                              : [...entry.symptoms.filter((x) => x !== "Sin síntomas"), s],
-                        })
-                      }
-                    >
-                      {s}
-                    </Chip>
-                  ))}
-                </div>
+                <div className="flex flex-wrap gap-2">{options.map(symptomChip)}</div>
+                {moreSymptoms.length > 0 && (
+                  <details className="mt-2">
+                    <summary className="min-h-12 py-3 text-sm font-medium text-primary">
+                      Más síntomas{extraCount > 0 && " (" + extraCount + ")"}
+                    </summary>
+                    <div className="flex flex-wrap gap-2">{moreSymptoms.map(symptomChip)}</div>
+                  </details>
+                )}
               </fieldset>
               <details className="fold">
                 <summary>Dolor, impacto, sueño y estrés</summary>

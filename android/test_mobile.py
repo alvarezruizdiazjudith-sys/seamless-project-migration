@@ -486,6 +486,55 @@ with sync_playwright() as pw:
         )
         p.close()
 
+    # Legacy profile preferences must neither style the app nor infer a current health condition.
+    p = new(390, 844)
+    legacy = {
+        **old,
+        "profile": {"completedAt": "2026-01-01"},
+        "settings": {"look": "herbario", "stage": "Embarazo", "paused": True},
+    }
+    put(json.dumps(legacy))
+    p.locator("#hello").wait_for()
+    before = state()
+    nav("Perfil")
+    assert not p.locator("html[data-look]").count()
+    assert not p.get_by_text("Mi experiencia", exact=True).count()
+    assert not p.get_by_label("Etapa personal", exact=False).count()
+    assert not p.get_by_role("combobox", name="Estilo").count()
+    cycle_switch = p.get_by_role("switch", name="Seguimiento del ciclo")
+    assert cycle_switch.get_attribute("aria-checked") == "false"
+    cycle_switch.evaluate("el=>el.scrollIntoView({block:'center'})")
+    snap("Perfil-claro")
+    btn("Noir, tema oscuro")
+    snap("Perfil-oscuro")
+    assert before == state()
+    cycle_switch.click()
+    p.reload()
+    cycle_switch.wait_for()
+    assert cycle_switch.get_attribute("aria-checked") == "true"
+    assert state()["settings"] == {**legacy["settings"], "paused": False}
+    nav("Hoy")
+    btn("Registrar mi día")
+    assert not p.get_by_role("button", name="Náuseas").count()
+    p.get_by_text("Más síntomas", exact=True).click()
+    btn("Náuseas")
+    btn("Sequedad vaginal")
+    btn("Sin síntomas")
+    btn("Dolor de espalda")
+    btn("Guardar día")
+    assert state()["entries"]["2026-12-19"]["symptoms"] == ["Dolor de espalda"]
+    p.reload()
+    btn("Editar mi día")
+    assert (
+        p.get_by_role("button", name="Dolor de espalda", exact=True).get_attribute(
+            "aria-pressed"
+        )
+        == "true"
+    )
+    btn("Cancelar")
+    p.close()
+    print("Retired profile settings, theme, cycle switch and symptoms OK")
+
     # A stored dark preference must be applied before the WebView bootstrap.
     p = new()
     put(json.dumps(old))
@@ -601,11 +650,20 @@ with sync_playwright() as pw:
             p.locator("main form select").first.select_option(label="Colposcopía")
             p.locator("main form input[type=date]").fill("2026-12-14")
             btn("Guardar control")
+            prior = state()
+            prior["settings"] = {
+                **prior.get("settings", {}),
+                "look": "cuaderno",
+                "stage": "Posparto",
+            }
+            put(json.dumps(prior))
+            p.locator("#control-list").wait_for()
             before = state()
         z = new_apk
         p.goto(url)
         p.locator(".care-paths").wait_for()
         assert before == state()
+        assert not p.locator("html[data-look]").count()
         nav("VPH (HPV)")
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option(
@@ -651,6 +709,11 @@ with sync_playwright() as pw:
         btn("Confirmar restauración")
         p.locator(".care-paths").wait_for()
         restored = state()
+        assert (
+            restored["settings"]["look"] == "cuaderno"
+            and restored["settings"]["stage"] == "Posparto"
+        )
+        assert not p.locator("html[data-look]").count()
         for k in ("controls", "periods", "entries", "profile"):
             assert restored[k] == after[k], k
         print(

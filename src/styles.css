@@ -394,7 +394,7 @@ html:is([data-no-motion], [data-system-reduce]) :is(button, summary, a, label):a
   outline: none;
 }
 
-/* ATHENE — Jardín de días */
+/* ATHENE */
 html {
   scroll-padding-block: 5rem 7rem;
 }
@@ -406,36 +406,6 @@ html {
   --border: #ddcfc4;
   --muted-foreground: #69575c;
   --sage: #365947;
-}
-html[data-look="herbario"]:not(.dark) {
-  --background: #f3f4e9;
-  --primary: #2a564a;
-  --accent: #dce6d6;
-  --foreground: #213830;
-  --border: #c4d0b7;
-}
-html[data-look="herbario"] .garden-hero .botanical {
-  filter: sepia(0.8) hue-rotate(62deg);
-}
-html[data-look="herbario"] .garden-hero h1 {
-  font: 500 1.8rem/1.2 var(--font-sans);
-}
-html[data-look="cuaderno"]:not(.dark) {
-  --background: #fff3ef;
-  --primary: #772142;
-  --accent: #eed6cb;
-}
-html[data-look="cuaderno"] .garden-hero {
-  grid-template-columns: 1fr;
-  text-align: center;
-}
-html[data-look="cuaderno"] .garden-hero .botanical {
-  grid-row: 1;
-  max-height: 11rem;
-  margin-bottom: 1rem;
-}
-html[data-look="cuaderno"] .cta {
-  border-radius: 6px;
 }
 .garden :where(button),
 .welcome button {
@@ -925,26 +895,6 @@ html:has(dialog[open]) {
   }
 }
 
-/* Dark-only overrides for the existing three visual styles. */
-html.dark[data-look="herbario"] {
-  --primary: #bfd5bf;
-  --primary-foreground: #15271e;
-  --accent: #334639;
-  --accent-foreground: #e5f0e3;
-  --action: #37644f;
-  --action-edge: #75a487;
-  --selected: #334639;
-  --selected-text: #d5ebd5;
-}
-html.dark[data-look="cuaderno"] {
-  --primary: #f1b79f;
-  --accent: #513630;
-  --action: #994b43;
-  --action-edge: #ce8276;
-  --selected: #49332e;
-  --selected-text: #ffd7bf;
-}
-
 /* The original WebPs are transparent ink. Paper is confined to the flower
    outlines, so the highlights read as petals rather than inverted shadows. */
 .dark img.botanical {
@@ -954,7 +904,6 @@ html.dark[data-look="cuaderno"] {
   background-size: contain;
   filter: saturate(0.88) brightness(0.92);
 }
-html.dark[data-look="herbario"] .garden-hero .botanical,
 .dark [data-topic="endometriosis"] img.botanical {
   filter: sepia(0.58) hue-rotate(106deg) saturate(0.56) brightness(0.9);
 }

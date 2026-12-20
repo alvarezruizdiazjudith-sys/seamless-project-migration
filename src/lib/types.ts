@@ -74,8 +74,10 @@ export type AppState = {
   version: 2;
   settings?: {
     paused?: boolean;
+    /** @deprecated Legacy backups only. Ignored by the UI. */
     look?: string;
     discreet?: boolean;
+    /** @deprecated Never infer current health status from a saved stage. */
     stage?: string;
     favorites?: string[];
     time?: string;

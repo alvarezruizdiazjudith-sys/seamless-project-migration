@@ -35,6 +35,7 @@ export function ProfileView() {
   }, [editing]);
   if (!state?.profile) return null;
   const profile = state.profile;
+  const paused = state.settings?.paused ?? profile.cycleRegularity === "none";
 
   const answers = Object.fromEntries(
     Object.entries(profile).filter(([k]) => k !== "completedAt"),
@@ -71,108 +72,73 @@ export function ProfileView() {
       <Hero
         label="Perfil"
         title={profile.name ?? "Mi espacio"}
-        caption="ATHENE 2.1 · Versión de prueba"
+        caption="ATHENE 2.1.5 · Versión de prueba"
         flower="magnolia"
       />
       <Security state={state} />
-      <section className="stack">
-        <h2>Mi experiencia</h2>
-        <label>
-          Estilo
-          <select
-            value={state.settings?.look ?? "jardin"}
-            onChange={(e) => preferences({ look: e.target.value })}
-          >
-            <option value="jardin">Jardín de días</option>
-            <option value="herbario">Herbario</option>
-            <option value="cuaderno">Cuaderno</option>
-          </select>
-        </label>
-        <label>
-          Etapa personal · opcional
-          <select
-            value={state.settings?.stage ?? ""}
-            onChange={(e) => preferences({ stage: e.target.value })}
-          >
-            <option value="">Sin indicar</option>
-            {[
-              "Adolescencia",
-              "Ciclos menstruales",
-              "Anticoncepción",
-              "Embarazo",
-              "Posparto",
-              "Lactancia",
-              "Perimenopausia",
-              "Menopausia",
-              "Otra",
-            ].map((x) => (
-              <option key={x}>{x}</option>
-            ))}
-          </select>
-        </label>
-        <p className="hint">
-          Podés pausar el contador en cualquier etapa. Se conservan tus fechas y podés seguir
-          anotando sangrado y síntomas.
-        </p>
+      <div>
         <button
+          type="button"
           className="setting"
           role="switch"
-          aria-checked={!(state.settings?.paused ?? profile.cycleRegularity === "none")}
-          onClick={() =>
-            preferences({ paused: !(state.settings?.paused ?? profile.cycleRegularity === "none") })
-          }
+          aria-checked={!paused}
+          aria-describedby={paused ? "cycle-paused" : undefined}
+          onClick={() => preferences({ paused: !paused })}
         >
-          Seguimiento del ciclo{" "}
-          <strong>
-            {(state.settings?.paused ?? profile.cycleRegularity === "none") ? "Pausado" : "Activo"}
-          </strong>
+          Seguimiento del ciclo
+          <strong aria-hidden>{paused ? "Pausado" : "Activo"}</strong>
         </button>
-      </section>
-      <details className="fold">
-        <summary>Mis respuestas personales</summary>
-        <section aria-labelledby="answers" className="flex flex-col gap-5">
-          <SectionHeading
-            id="answers"
-            title="Tus respuestas"
-            action={
-              <button
-                type="button"
-                onClick={() => {
-                  setEditField(undefined);
-                  setEditing(true);
-                }}
-                className={buttonStyles.secondary}
-              >
-                Editar
-              </button>
-            }
-          />
-          <dl className="flex flex-col border-t border-border">
-            {QUESTIONS.filter((q) => !q.when || q.when(profile)).map((q) => (
-              <div
-                key={q.id}
-                className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-border py-3"
-              >
-                <dt className="text-sm text-muted-foreground">{q.title}</dt>
-                <dd className="col-start-1 text-base">{answerLabel(profile, q.id)}</dd>
-                <dd className="col-start-2 row-start-1 row-span-2">
-                  <button
-                    type="button"
-                    className="grid size-11 place-items-center rounded-full text-primary hover:bg-muted"
-                    aria-label={`Editar respuesta a «${q.title}»`}
-                    onClick={() => {
-                      setEditField(q.id);
-                      setEditing(true);
-                    }}
-                  >
-                    <Pencil className="size-4" aria-hidden />
-                  </button>
-                </dd>
-              </div>
-            ))}
-          </dl>
-        </section>
-      </details>
+        {paused && (
+          <p className="hint pb-3" id="cycle-paused">
+            Conservás tu historial y podés seguir registrando síntomas y sangrado.
+          </p>
+        )}
+        <details className="fold">
+          <summary>Mis respuestas personales</summary>
+          <section aria-labelledby="answers" className="flex flex-col gap-5">
+            <SectionHeading
+              id="answers"
+              title="Tus respuestas"
+              action={
+                <button
+                  type="button"
+                  onClick={() => {
+                    setEditField(undefined);
+                    setEditing(true);
+                  }}
+                  className={buttonStyles.secondary}
+                >
+                  Editar
+                </button>
+              }
+            />
+            <dl className="flex flex-col border-t border-border">
+              {QUESTIONS.filter((q) => !q.when || q.when(profile)).map((q) => (
+                <div
+                  key={q.id}
+                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-border py-3"
+                >
+                  <dt className="text-sm text-muted-foreground">{q.title}</dt>
+                  <dd className="col-start-1 text-base">{answerLabel(profile, q.id)}</dd>
+                  <dd className="col-start-2 row-start-1 row-span-2">
+                    <button
+                      type="button"
+                      className="grid size-11 place-items-center rounded-full text-primary hover:bg-muted"
+                      aria-label={`Editar respuesta a «${q.title}»`}
+                      onClick={() => {
+                        setEditField(q.id);
+                        setEditing(true);
+                      }}
+                    >
+                      <Pencil className="size-4" aria-hidden />
+                    </button>
+                  </dd>
+                </div>
+              ))}
+            </dl>
+          </section>
+        </details>
+      </div>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>
