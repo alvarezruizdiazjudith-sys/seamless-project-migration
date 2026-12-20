@@ -315,6 +315,86 @@ with sync_playwright() as pw:
         "VPH + endometriosis: old data, filtering, reload, private summaries, discreet cover OK"
     )
 
+    p = new(412, 815)
+    demo = {
+        **old,
+        "profile": {"name": None, "completedAt": "2026-12-01"},
+        "periods": ["2026-11-27"],
+        "entries": {
+            "2026-12-18": {
+                "mood": 1,
+                "energy": None,
+                "symptoms": [],
+                "note": "Prueba de café",
+            }
+        },
+    }
+    put(json.dumps(demo))
+    p.locator("#hello").wait_for()
+    nav("Diario")
+    p.locator(".diary-check").wait_for()
+    assert "Empezar pausa" not in p.locator("main").inner_text()
+    assert "Prueba de café" not in p.locator("main").inner_text()
+    snap("Diario-claro")
+    btn("Tema oscuro")
+    snap("Diario-oscuro")
+    p.get_by_text("Bien", exact=True).click()
+    p.get_by_text("Media", exact=True).click()
+    assert state()["entries"]["2026-12-19"]["energy"] == 3
+    assert state()["entries"]["2026-12-19"]["mood"] == 4
+    p.get_by_role("button", name="Escribir una nota").click()
+    p.locator("dialog[open] textarea").fill("Texto del sábado")
+    snap("Escribir")
+    btn("Guardar nota")
+    p.get_by_role("button", name="Síntomas y ciclo").click()
+    assert p.locator("dialog[open] textarea").count() == 0
+    btn("Cólicos")
+    btn("Guardar día")
+    p.reload()
+    p.locator(".diary-check").wait_for()
+    assert "Texto del sábado" not in p.locator("main").inner_text()
+    assert (
+        state()["entries"]["2026-12-19"]["note"] == "Texto del sábado"
+        and state()["entries"]["2026-12-19"]["mood"] == 4
+    )
+    p.evaluate("window.scrollTo(0,0)")
+    snap("Diario-con-registros")
+    btn("Quitar selección de energía")
+    assert state()["entries"]["2026-12-19"]["energy"] is None
+    p.get_by_text("Media", exact=True).click()
+    assert p.get_by_role("button", name="Día siguiente").is_disabled()
+    p.evaluate("HTMLInputElement.prototype.showPicker=undefined")
+    btn("Elegir fecha")
+    p.get_by_label("Fecha del diario").fill("2026-12-15")
+    assert "15 de diciembre" in p.locator("main h1").inner_text()
+    p.get_by_label("Fecha del diario").fill("2026-12-21")
+    assert "15 de diciembre" in p.locator("main h1").inner_text()
+    btn("Elegir fecha")
+    btn("Hoy")
+    btn("Día anterior")
+    p.get_by_text("Baja", exact=True).click()
+    assert (
+        state()["entries"]["2026-12-18"]["energy"] == 2
+        and state()["entries"]["2026-12-19"]["energy"] == 3
+    )
+    btn("Hoy")
+    p.get_by_text("Historial y notas", exact=True).click()
+    p.get_by_label("Buscar en el diario").fill("cafe")
+    assert p.locator(".diary-tools .setting").count() == 1
+    p.get_by_text("Historial y notas", exact=True).click()
+    p.get_by_text("Resumen de 7 días", exact=True).click()
+    assert "2,5 de 5" in p.locator(".diary-tools").inner_text()
+    btn("30 días")
+    p.get_by_text("Resumen de 30 días", exact=True).scroll_into_view_if_needed()
+    p.evaluate("window.scrollTo(0,document.body.scrollHeight)")
+    snap("Resumen")
+    p.get_by_role("button", name="Directorio de psicólogos").click()
+    btn("Cerrar directorio")
+    print(
+        "Diary: mood, energy, private note, symptoms, previous date, history, search, summary, directory OK"
+    )
+    p.close()
+
     # A stored dark preference must be applied before the WebView bootstrap.
     p = new()
     put(json.dumps(old))

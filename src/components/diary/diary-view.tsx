@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { useRef, useState } from "react";
+import { CalendarDays, ChevronLeft, ChevronRight, NotebookPen, Activity } from "lucide-react";
 import { useAppState } from "@/lib/storage";
 import { addDays, formatLongDate, isISODate, todayISO } from "@/lib/dates";
 import { DayDialog } from "../cycle/day-editor";
@@ -10,106 +10,177 @@ import { Wellbeing } from "./wellbeing";
 import { Botanical } from "../botanical";
 import { Eyebrow } from "../primitives";
 
+function DayNavigation({
+  date,
+  today,
+  choose,
+}: {
+  date: string;
+  today: string;
+  choose: (date: string) => void;
+}) {
+  const picker = useRef<HTMLInputElement>(null);
+  const [manual, showManual] = useState(false);
+  const previous = addDays(date, -1);
+  function pick() {
+    const field = picker.current;
+    if (!manual && field?.showPicker) {
+      try {
+        field.showPicker();
+        return;
+      } catch {
+        /* Some embedded browsers cannot open the native picker. */
+      }
+    }
+    showManual(!manual);
+  }
+  return (
+    <header>
+      <div className="flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <Eyebrow>Diario · {date === today ? "Hoy" : date.slice(0, 4)}</Eyebrow>
+          <h1
+            aria-live="polite"
+            className="mt-2 font-serif text-4xl font-medium leading-[1.05] first-letter:uppercase md:text-5xl"
+          >
+            {formatLongDate(date)}
+          </h1>
+        </div>
+        <Botanical name="hibisco" className="w-[32%] max-w-36 shrink-0" />
+      </div>
+      <div className="diary-nav" role="group" aria-label="Elegir día">
+        <button
+          type="button"
+          aria-label="Día anterior"
+          disabled={!isISODate(previous)}
+          onClick={() => choose(previous)}
+        >
+          <ChevronLeft aria-hidden />
+        </button>
+        <button type="button" onClick={pick}>
+          <CalendarDays aria-hidden />
+          Elegir fecha
+        </button>
+        {date !== today && (
+          <button type="button" onClick={() => choose(today)}>
+            Hoy
+          </button>
+        )}
+        <button
+          type="button"
+          aria-label="Día siguiente"
+          disabled={date === today}
+          onClick={() => choose(addDays(date, 1))}
+        >
+          <ChevronRight aria-hidden />
+        </button>
+      </div>
+      <input
+        ref={picker}
+        type="date"
+        tabIndex={manual ? 0 : -1}
+        aria-hidden={!manual}
+        aria-label="Fecha del diario"
+        max={today}
+        value={date}
+        className={manual ? "diary-date" : "sr-only pointer-events-none"}
+        onChange={(e) => {
+          const day = e.target.value;
+          if (isISODate(day) && day <= today) choose(day);
+        }}
+      />
+    </header>
+  );
+}
 export function DiaryView() {
   const state = useAppState();
   const [selected, setSelected] = useState<string | null>(null);
-  const [open, setOpen] = useState("");
+  const [open, setOpen] = useState<{ date: string; part: "notes" | "body" | "all" }>();
   const today = useToday();
   if (!state?.profile) return null;
-
   const date = selected && selected < today ? selected : today;
-  const previous = addDays(date, -1);
-  const arrow =
-    "grid size-11 shrink-0 place-items-center rounded-full border border-border text-primary disabled:opacity-35";
+  const e = state.entries[date];
+  const body = [
+    state.periods.includes(date) && "Inicio del período",
+    e?.flow && "Sangrado " + e.flow.toLowerCase(),
+    e?.pain && "Dolor " + e.pain + "/10",
+    e?.symptoms.length
+      ? e.symptoms[0] === "Sin síntomas"
+        ? "Sin síntomas"
+        : e.symptoms.length === 1
+          ? "1 síntoma"
+          : e.symptoms.length + " síntomas"
+      : null,
+    e?.sleep && "Sueño " + e.sleep.toLowerCase(),
+    e?.stress && "Estrés " + e.stress.toLowerCase(),
+    e?.impact,
+  ].filter(Boolean);
+  const writing = !!(e?.note || e?.emotion || e?.moments?.length);
+  const current = () => (date === today ? todayISO() : date);
+  const wellbeing = <Wellbeing state={state} today={date} live={date === today} />;
   return (
-    <div className="grid grid-cols-1 gap-14 md:grid-cols-[minmax(0,7fr)_minmax(0,4fr)]">
-      <div className="flex min-w-0 flex-col gap-9 md:gap-12">
-        <header className="flex flex-col gap-4">
-          <div className="flex items-center justify-between gap-3">
-            <div className="flex min-w-0 flex-col gap-2">
-              <Eyebrow>Diario</Eyebrow>
-              <h1
-                aria-live="polite"
-                className="font-serif text-4xl font-medium leading-[1.05] first-letter:uppercase md:text-5xl"
-              >
-                {formatLongDate(date)}
-              </h1>
-            </div>
-            <Botanical name="hibisco" className="w-[32%] max-w-36 shrink-0 md:hidden" />
-          </div>
-          <div role="group" aria-label="Elegir día" className="flex items-center gap-1 sm:gap-2">
-            <button
-              type="button"
-              aria-label="Día anterior"
-              className={arrow}
-              disabled={!isISODate(previous)}
-              onClick={() => setSelected(previous)}
-            >
-              <ChevronLeft aria-hidden className="size-5" />
-            </button>
-            <input
-              type="date"
-              aria-label="Fecha del diario"
-              max={today}
-              value={date}
-              onChange={(event) => {
-                const day = event.target.value;
-                if (isISODate(day) && day <= today) setSelected(day);
-              }}
-              className="min-h-11 w-0 min-w-0 flex-1 rounded-md border border-border bg-surface px-1 text-base text-foreground"
-            />
-            <button
-              type="button"
-              aria-label="Día siguiente"
-              className={arrow}
-              disabled={date === today}
-              onClick={() => setSelected(addDays(date, 1))}
-            >
-              <ChevronRight aria-hidden className="size-5" />
-            </button>
-            <button
-              type="button"
-              className="min-h-11 min-w-11 text-sm font-medium text-primary disabled:text-muted-foreground"
-              disabled={date === today}
-              onClick={() => setSelected(null)}
-            >
-              Hoy
-            </button>
-          </div>
-        </header>
-        <div className="stack">
-          <button className="cta" onClick={() => setOpen(selected ? date : todayISO())}>
-            {state.entries[date] || state.periods.includes(date)
-              ? "Editar registro"
-              : "Registrar mi día"}
-          </button>
-          {state.entries[date] && (
-            <p className="hint">
-              {[
-                state.entries[date]?.flow,
-                state.entries[date]?.emotion,
-                ...(state.entries[date]?.symptoms ?? []),
-              ]
-                .filter(Boolean)
-                .join(" · ")}
-            </p>
-          )}
-        </div>
-        {open && <DayDialog date={open} state={state} close={() => setOpen("")} />}
-        {state.profile.emotional === "si" ? (
-          <Wellbeing state={state} today={date} live={!selected} />
-        ) : (
-          <details className="fold">
-            <summary>Registrar ánimo y energía</summary>
-            <Wellbeing state={state} today={date} live={!selected} />
-          </details>
-        )}
-        <Reflection state={state} today={today} edit={setOpen} />
-        <PsychologistDirectory />
+    <div className="diary-page">
+      <DayNavigation
+        date={date}
+        today={today}
+        choose={(d) => setSelected(d === today ? null : d)}
+      />
+      {state.profile.emotional && state.profile.emotional !== "si" ? (
+        <details className="fold">
+          <summary>Ánimo y energía</summary>
+          {wellbeing}
+        </details>
+      ) : (
+        wellbeing
+      )}
+      <div>
+        <button
+          className="row-link"
+          aria-haspopup="dialog"
+          onClick={() => setOpen({ date: current(), part: "body" })}
+        >
+          <Activity aria-hidden />
+          <span className="min-w-0 flex-1">
+            <strong>Síntomas y ciclo</strong>
+            <span className="hint block">
+              {body.length
+                ? body.slice(0, 2).join(" · ") + (body.length > 2 ? " y más" : "")
+                : e?.intimacy || e?.discharge || e?.relief
+                  ? "Registro guardado · Editar"
+                  : "Sangrado, dolor, sueño y más"}
+            </span>
+          </span>
+          <ChevronRight aria-hidden />
+        </button>
+        <button
+          className="row-link"
+          aria-haspopup="dialog"
+          onClick={() => setOpen({ date: current(), part: "notes" })}
+        >
+          <NotebookPen aria-hidden />
+          <span className="min-w-0 flex-1">
+            <strong>{writing ? "Mi nota privada" : "Escribir una nota"}</strong>
+            <span className="hint block">
+              {writing ? "Guardada · Tocá para leer o editar" : "Emociones y momentos del día"}
+            </span>
+          </span>
+          <ChevronRight aria-hidden />
+        </button>
       </div>
-      <div className="hidden md:block">
-        <Botanical name="hibisco" className="sticky top-24" />
-      </div>
+      {open && (
+        <DayDialog
+          date={open.date}
+          state={state}
+          part={open.part}
+          close={() => setOpen(undefined)}
+        />
+      )}
+      <Reflection state={state} today={today} edit={(d) => setOpen({ date: d, part: "all" })} />
+      <PsychologistDirectory />
+      <p className="hint">
+        ATHENE no monitorea tus respuestas. Si necesitás ayuda urgente, acudí a una guardia o
+        contactá a emergencias locales.
+      </p>
     </div>
   );
 }

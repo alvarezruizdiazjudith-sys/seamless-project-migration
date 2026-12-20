@@ -1,13 +1,51 @@
 import { todayISO } from "@/lib/dates";
 import { setWellbeing } from "@/lib/actions";
 import type { AppState } from "@/lib/types";
-import { cn } from "@/lib/cn";
-import { SectionHeading } from "../primitives";
+import { SCALES } from "@/lib/journal";
 
-const SCALES = {
-  mood: { legend: "Ánimo", labels: ["Muy bajo", "Bajo", "Neutro", "Bien", "Muy bien"] },
-  energy: { legend: "Energía", labels: ["Agotada", "Baja", "Media", "Buena", "Alta"] },
-} as const;
+function LevelMark({ field, level }: { field: "mood" | "energy"; level: number }) {
+  return (
+    <svg
+      aria-hidden="true"
+      width="25"
+      height="25"
+      viewBox="0 0 28 28"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      fill="none"
+      strokeLinecap="round"
+    >
+      {field === "mood" ? (
+        <>
+          <circle cx="14" cy="14" r="11" />
+          <path
+            d={level === 5 ? "M8 12q1.8-3 3.6 0M16.4 12q1.8-3 3.6 0" : "M10 11.5v.8M18 11.5v.8"}
+          />
+          <path
+            d={
+              [
+                "M9 20Q14 13 19 20",
+                "M10 19Q14 16 18 19",
+                "M10 18h8",
+                "M10 17Q14 21 18 17",
+                "M9 16Q14 23 19 16",
+              ][level - 1]
+            }
+          />
+        </>
+      ) : (
+        Array.from({ length: 5 }, (_, i) => (
+          <path
+            key={i}
+            opacity={i < level ? 1 : 0.22}
+            strokeWidth={3}
+            d={`M${4 + 5 * i} 22v-${4 + 3.5 * i}`}
+          />
+        ))
+      )}
+    </svg>
+  );
+}
 
 export function Wellbeing({
   state,
@@ -19,52 +57,47 @@ export function Wellbeing({
   live?: boolean;
 }) {
   const entry = state.entries[today];
+  const date = () => (live ? todayISO() : today);
   return (
-    <section aria-labelledby="wellbeing" className="flex flex-col gap-5">
-      <SectionHeading id="wellbeing" eyebrow="Bienestar" title="¿Y cómo te sentís?" />
-      {(Object.keys(SCALES) as (keyof typeof SCALES)[]).map((field) => {
+    <section aria-labelledby="wellbeing" className="diary-check">
+      <h2 id="wellbeing">{live ? "¿Cómo te sentís?" : "¿Cómo te sentiste?"}</h2>
+      <p className="hint">Cada elección se guarda al tocarla.</p>
+      {(["mood", "energy"] as const).map((field) => {
         const scale = SCALES[field];
         const current = entry?.[field] ?? null;
         return (
-          <fieldset key={field} className="@container flex min-w-0 flex-col gap-2">
+          <fieldset key={field} className="min-w-0" data-scale={field}>
             <legend className="sr-only">{scale.legend}</legend>
-            <div className="flex min-h-11 items-center justify-between text-sm">
-              <span aria-hidden>{scale.legend}</span>
+            <div className="flex min-h-12 items-center justify-between gap-1">
+              <span aria-hidden className="font-medium">
+                {scale.legend}
+              </span>
               {current !== null && (
                 <button
                   type="button"
+                  className="text-sm text-primary underline underline-offset-4"
                   aria-label={"Quitar selección de " + scale.legend.toLowerCase()}
-                  className="min-h-11 px-2 text-primary underline underline-offset-4"
-                  onClick={() => setWellbeing(live ? todayISO() : today, field, null)}
+                  onClick={() => setWellbeing(date(), field, null)}
                 >
                   Quitar
                 </button>
               )}
             </div>
-            <div className="flex flex-wrap gap-2 @min-[24rem]:grid @min-[24rem]:grid-cols-5">
-              {scale.labels.map((label, i) => {
-                const value = i + 1;
-                const checked = current === value;
-                return (
-                  <label
-                    key={label}
-                    className={cn(
-                      "flex min-h-11 flex-auto cursor-pointer items-center justify-center rounded-md border border-border px-2 text-center text-sm @min-[24rem]:px-1 transition-colors has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring sm:text-sm",
-                      checked ? "bg-primary text-primary-foreground" : "hover:bg-muted",
-                    )}
-                  >
-                    <input
-                      type="radio"
-                      name={`${field}-${today}`}
-                      value={value}
-                      checked={checked}
-                      onChange={() => setWellbeing(live ? todayISO() : today, field, value)}
-                      className="sr-only"
-                    />
-                    {label}
-                  </label>
-                );
-              })}
+            <div className="diary-scale">
+              {scale.labels.map((label, i) => (
+                <label key={label} data-chosen={current === i + 1}>
+                  <input
+                    type="radio"
+                    className="sr-only"
+                    name={field + "-" + today}
+                    value={i + 1}
+                    checked={current === i + 1}
+                    onChange={() => setWellbeing(date(), field, i + 1)}
+                  />
+                  <LevelMark field={field} level={i + 1} />
+                  <span>{label}</span>
+                </label>
+              ))}
             </div>
           </fieldset>
         );
