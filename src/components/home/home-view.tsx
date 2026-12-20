@@ -5,6 +5,7 @@ import { useAppState } from "@/lib/storage";
 import { todayISO, formatLongDate, formatDayMonth, addDays, diffDays } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { Hero, Row } from "../garden";
+import { CarePaths } from "../health/care-paths";
 import { DayDialog } from "../cycle/day-editor";
 export function HomeView() {
   const state = useAppState();
@@ -51,6 +52,7 @@ export function HomeView() {
         <p className="hint">Portada discreta · Podés cambiarla desde Perfil.</p>
       ) : (
         <>
+          <CarePaths profile={profile} />
           {next?.date === today && agenda}
           {!paused ? (
             <Link className="row-link" to="/ciclo">

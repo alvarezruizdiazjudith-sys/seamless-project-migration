@@ -22,6 +22,7 @@ export type DailyEntry = {
   note?: string;
   emotion?: string;
   pain?: string;
+  relief?: string;
   sleep?: string;
   impact?: string;
   stress?: string;
@@ -59,6 +60,9 @@ export type Control = {
   date: string;
   note: string;
   status?: string;
+  topic?: "vph" | "endometriosis" | "general";
+  result?: string;
+  nextStep?: string;
 };
 
 export type AppState = {

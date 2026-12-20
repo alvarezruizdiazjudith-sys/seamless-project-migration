@@ -77,6 +77,7 @@ function withEntry(entries: Record<string, DailyEntry>, date: string, entry: Dai
     entry.moments?.length ||
     entry.emotion ||
     entry.pain ||
+    entry.relief ||
     entry.sleep ||
     entry.impact ||
     entry.stress ||

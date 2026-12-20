@@ -71,7 +71,7 @@ export function ProfileView() {
       <Hero
         label="Perfil"
         title={profile.name ?? "Mi espacio"}
-        caption="ATHENE 2.0 · Versión de prueba"
+        caption="ATHENE 2.1 · Versión de prueba"
         flower="magnolia"
       />
       <Security state={state} />

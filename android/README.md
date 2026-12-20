@@ -1,6 +1,6 @@
 # ATHENE para Android
 
-Esta versión empaqueta la interfaz React de `src` en un WebView local. Usa los grabados de `expo/assets` y fuentes locales. No requiere permiso de Internet. Los enlaces externos se abren en el navegador. Los registros se guardan cifrados en el almacenamiento local de WebView. La app web no tiene cifrado propio. Ver [instrucciones y límites de la versión](VERSION-2.md). No usar para información médica real.
+Esta versión empaqueta la interfaz React de `src` en un WebView local. Usa los grabados de `expo/assets` y fuentes locales. No requiere permiso de Internet. Los enlaces externos se abren en el navegador. Los registros se guardan cifrados en el almacenamiento local de WebView. La app web no tiene cifrado propio. Ver [instrucciones y límites de la versión](VERSION-2.1.md). No usar para información médica real.
 
 ## Compilación en Linux
 

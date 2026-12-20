@@ -26,7 +26,7 @@ const MODULES: Omit<RankedModule, "reason" | "score">[] = [
   {
     id: "vph",
     title: "VPH",
-    description: "Ver la guía de la OMS sobre VPH",
+    description: "Estudios, resultados y próximos controles",
     illustration: "camelia",
     to: "/salud",
     hash: "oms-vph",
@@ -34,7 +34,7 @@ const MODULES: Omit<RankedModule, "reason" | "score">[] = [
   {
     id: "endometriosis",
     title: "Endometriosis",
-    description: "Ver la guía de la OMS",
+    description: "Dolor, impacto cotidiano y resumen para la consulta",
     illustration: "hibisco",
     to: "/salud",
     hash: "oms-endometriosis",

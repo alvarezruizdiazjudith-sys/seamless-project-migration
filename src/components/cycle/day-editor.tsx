@@ -1,3 +1,5 @@
+import { PelvicRecord } from "../health/pelvic-record";
+import { impacts } from "@/lib/follow-up";
 import { useStorageError } from "@/lib/storage";
 import { useEffect, useRef, useState } from "react";
 import { FLOW, type AppState, type DailyEntry } from "@/lib/types";
@@ -10,7 +12,9 @@ export function DayEditor({
   date,
   state,
   close,
+  pelvic = false,
 }: {
+  pelvic?: boolean;
   date: string;
   state: AppState;
   close: () => void;
@@ -22,9 +26,10 @@ export function DayEditor({
   const initial = state.periods.includes(date);
   const [starts, setStarts] = useState(initial);
   const [end, setEnd] = useState(state.ends?.[date] ?? "");
-  const [entry, setEntry] = useState<DailyEntry>(
+  const [original] = useState<DailyEntry>(
     state.entries[date] ?? { symptoms: [], mood: null, energy: null },
   );
+  const [entry, setEntry] = useState(original);
   const [erase, setErase] = useState(false);
   const [confirm, setConfirm] = useState(false);
   const prior = state.periods.filter((d) => d < date).at(-1);
@@ -73,21 +78,25 @@ export function DayEditor({
       }}
     >
       <header className="sticky top-0 z-10 border-b border-border bg-surface px-5 py-4">
-        <Eyebrow>Registro diario · {date.slice(0, 4)}</Eyebrow>
+        <Eyebrow>
+          {pelvic ? "Dolor y rutina" : "Registro diario"} · {date.slice(0, 4)}
+        </Eyebrow>
         <h2 className="mt-1 font-serif text-3xl font-medium first-letter:uppercase">
           {formatLongDate(date)}
         </h2>
       </header>
       {erase ? (
         <p className="p-5">
-          Se borrarán los síntomas, el sangrado diario, las emociones y las notas de esta fecha. Se
-          conservarán el inicio y el fin del período.
+          Se borrarán los síntomas, el dolor, el impacto, las medidas de alivio, el sangrado diario,
+          las emociones y las notas de esta fecha. Se conservarán el inicio y el fin del período.
         </p>
       ) : confirm ? (
         <p className="p-5">
           ¿Quitar el inicio del {formatDayMonth(date)} y su fecha de fin? Se conservarán los
           registros diarios.
         </p>
+      ) : pelvic ? (
+        <PelvicRecord entry={entry} setEntry={setEntry} />
       ) : (
         <div className="flex flex-col gap-5 p-5">
           {!initial && overlaps(state, date) ? (
@@ -228,7 +237,7 @@ export function DayEditor({
                   {(i === 0
                     ? Array.from({ length: 11 }, (_, n) => String(n))
                     : i === 1
-                      ? ["Sin cambios", "Modifiqué actividades", "Tuve que parar"]
+                      ? impacts
                       : i === 2
                         ? ["Malo", "Regular", "Reparador"]
                         : ["Bajo", "Medio", "Alto"]
@@ -311,7 +320,11 @@ export function DayEditor({
         >
           Cancelar
         </button>
-        <button type="submit" className={buttonStyles.primary}>
+        <button
+          type="submit"
+          disabled={pelvic && entry === original}
+          className={buttonStyles.primary}
+        >
           {erase
             ? "Sí, borrar"
             : confirm
@@ -329,7 +342,9 @@ export function DayDialog({
   state,
   date,
   close,
+  pelvic = false,
 }: {
+  pelvic?: boolean;
   state: AppState;
   date: string;
   close: () => void;
@@ -351,7 +366,7 @@ export function DayDialog({
   }, []);
   return (
     <dialog ref={dialog} className="sheet" aria-label="Editar día" onClose={close}>
-      <DayEditor state={state} date={date} close={() => dialog.current?.close()} />
+      <DayEditor pelvic={pelvic} state={state} date={date} close={() => dialog.current?.close()} />
     </dialog>
   );
 }

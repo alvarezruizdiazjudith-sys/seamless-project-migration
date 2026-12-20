@@ -74,6 +74,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const state = useAppState(),
     error = useStorageError();
   const path = useLocation({ select: (l) => l.pathname });
+  const hash = useLocation({ select: (l) => (l.pathname === "/salud" ? l.hash : "") });
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
   const active = NAV.findIndex((i) => i.href === path);
@@ -103,7 +104,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.querySelector<HTMLElement>("#contenido")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     } else delete document.documentElement.dataset["look"];
-  }, [path, loaded]);
+  }, [path, hash, loaded]);
   if (!state) return <div role="status">Cargando ATHENE…</div>;
   if (recoveryRequired()) return <Recovery />;
   if (!state.profile) return <Welcome />;

@@ -1,15 +1,10 @@
+import { belongsTo, type Topic } from "@/lib/follow-up";
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ConfirmDelete } from "./confirm-delete";
 import { addControl, removeControl, editControl } from "@/lib/actions";
 import { diffDays, formatDayMonth, isISODate } from "@/lib/dates";
-import {
-  CONTROL_TYPES,
-  type AppState,
-  type Control,
-  type ControlType,
-  type Profile,
-} from "@/lib/types";
+import { CONTROL_TYPES, type AppState, type Control, type ControlType } from "@/lib/types";
 import { buttonStyles, Note, SectionHeading } from "../primitives";
 
 function relative(date: string, today: string) {
@@ -23,22 +18,24 @@ function relative(date: string, today: string) {
 
 export function Controls({
   state,
-
+  topic,
   today,
 }: {
   state: AppState;
-  profile: Profile;
+  topic?: Topic;
   today: string;
 }) {
   const [editing, setEditing] = useState<Control>();
   const [limit, more] = useState(12);
   const [adding, setAdding] = useState(false);
-  const upcoming = state.controls
+  const items = topic ? state.controls.filter((c) => belongsTo(c, topic)) : state.controls;
+  const [onlyPending, filterPending] = useState(false);
+  const pending = items.filter((c) => c.status === "Resultado pendiente");
+  const filtered = onlyPending && pending.length ? pending : items;
+  const upcoming = filtered
     .filter((c) => c.date >= today)
     .sort((a, b) => a.date.localeCompare(b.date));
-  const past = state.controls
-    .filter((c) => c.date < today)
-    .sort((a, b) => b.date.localeCompare(a.date));
+  const past = filtered.filter((c) => c.date < today).sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <section
@@ -49,8 +46,15 @@ export function Controls({
       <SectionHeading
         id="controls"
         eyebrow="Tu historia"
-        title="Controles y registros"
+        title={
+          topic === "vph"
+            ? "Estudios y controles"
+            : topic
+              ? "Consultas y tratamientos"
+              : "Controles y registros"
+        }
         action={
+          !topic &&
           !adding &&
           !editing && (
             <button type="button" onClick={() => setAdding(true)} className={buttonStyles.ghost}>
@@ -61,37 +65,72 @@ export function Controls({
         }
       />
 
+      {topic && !adding && !editing && (
+        <button className={topic === "vph" ? "cta" : "secondary"} onClick={() => setAdding(true)}>
+          <Plus aria-hidden />
+          {topic === "vph" ? "Agregar estudio o control" : "Agregar consulta o tratamiento"}
+        </button>
+      )}
       {(adding || editing) && (
         <ControlForm
           key={editing?.id ?? "new"}
           original={editing}
+          topic={topic}
           today={today}
           onDone={() => {
+            filterPending(false);
             setEditing(undefined);
             setAdding(false);
           }}
         />
       )}
 
-      {upcoming.length > 0 ? (
-        <ControlList edit={setEditing} controls={upcoming} today={today} />
-      ) : (
-        !adding &&
-        !editing && (
-          <p className="leading-relaxed text-muted-foreground text-pretty">
-            Agregá una cita, un estudio anterior, antecedentes, vacunas, medicación, alergias o una
-            pregunta para tu próxima consulta.
-          </p>
-        )
-      )}
-      {past.length > 0 && (
-        <details>
-          <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
-            Controles anteriores ({past.length})
-          </summary>
-          <ControlList edit={setEditing} controls={past.slice(0, limit)} today={today} />
-          {past.length > limit && <button onClick={() => more(limit + 12)}>Ver más</button>}
-        </details>
+      {!adding && !editing && (
+        <>
+          {topic && pending.length > 0 && (
+            <button
+              className="text-left text-primary underline"
+              aria-pressed={onlyPending}
+              onClick={() => filterPending(!onlyPending)}
+            >
+              {onlyPending
+                ? "Ver todos los controles"
+                : "Ver solo resultados pendientes (" + pending.length + ")"}
+            </button>
+          )}
+          {upcoming.length > 0 ? (
+            <ControlList
+              showDetails={!!topic}
+              edit={setEditing}
+              controls={upcoming}
+              today={today}
+            />
+          ) : (
+            !past.length && (
+              <p className="leading-relaxed text-muted-foreground text-pretty">
+                {topic === "vph"
+                  ? "Acá vas a ver tus test de VPH, PAP y colposcopías. Podés sumar vacunas, consultas y preguntas. Registrar un estudio no implica un diagnóstico."
+                  : topic
+                    ? "Podés anotar un turno, una pregunta, un estudio o cómo te fue con un tratamiento."
+                    : "Agregá una cita, un estudio anterior, antecedentes, vacunas, medicación, alergias o una pregunta para tu próxima consulta."}
+              </p>
+            )
+          )}
+          {past.length > 0 && (
+            <details open={topic ? true : undefined}>
+              <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
+                Controles anteriores ({past.length})
+              </summary>
+              <ControlList
+                showDetails={!!topic}
+                edit={setEditing}
+                controls={past.slice(0, limit)}
+                today={today}
+              />
+              {past.length > limit && <button onClick={() => more(limit + 12)}>Ver más</button>}
+            </details>
+          )}
+        </>
       )}
       <Note>Las fechas las define tu profesional. Los avisos son opcionales en Perfil.</Note>
     </section>
@@ -99,23 +138,37 @@ export function Controls({
 }
 
 function ControlList({
+  showDetails,
   edit,
   controls,
   today,
 }: {
+  showDetails: boolean;
   edit: (c: Control) => void;
   controls: Control[];
   today: string;
 }) {
   return (
-    <ul className="flex flex-col border-t border-border">
+    <ul className="care-timeline">
       {controls.map((c) => {
         const date = formatDayMonth(c.date) + " de " + c.date.slice(0, 4);
         return (
-          <li key={c.id} className="flex items-start gap-3 border-b border-border py-4">
+          <li key={c.id} className="flex items-start gap-3 py-4">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="font-medium">{c.type}</span>
-              <span className="hint">{c.status ?? "Agendado"}</span>
+              <span className="hint">
+                {!c.status && c.date < today ? "Sin estado registrado" : (c.status ?? "Agendado")}
+              </span>
+              <time dateTime={c.date} className="text-sm text-primary">
+                {c.date >= today && relative(c.date, today) + " · "}
+                {date}
+              </time>
+              {showDetails && c.result && <p className="text-sm">Resultado · {c.result}</p>}
+              {showDetails && c.nextStep && <p className="text-sm">Próximo paso · {c.nextStep}</p>}
+              {!showDetails && (c.result || c.nextStep) && (
+                <span className="hint">Datos del informe disponibles al editar</span>
+              )}
+              {c.note && <p className="text-sm leading-relaxed text-muted-foreground">{c.note}</p>}
               <button
                 className="text-left text-primary underline"
                 onClick={() => {
@@ -125,18 +178,13 @@ function ControlList({
               >
                 Editar
               </button>
-              <time dateTime={c.date} className="text-sm text-primary">
-                {c.date >= today && relative(c.date, today) + " · "}
-                {date}
-              </time>
-              {c.note && <p className="text-sm leading-relaxed text-muted-foreground">{c.note}</p>}
             </div>
             <ConfirmDelete
               title={`Borrar ${c.type} del ${date}`}
               onConfirm={() => removeControl(c.id)}
               trigger={<Trash2 aria-hidden className="size-5" />}
             >
-              Se borrará este control y su nota de tu agenda. No se puede deshacer.
+              Se borrará el control con sus notas y resultados de la agenda y del seguimiento.
             </ConfirmDelete>
           </li>
         );
@@ -147,16 +195,28 @@ function ControlList({
 
 function ControlForm({
   original,
+  topic,
   today,
   onDone,
 }: {
   original: Control | undefined;
+  topic: Topic | undefined;
   today: string;
   onDone: () => void;
 }) {
-  const [status, setStatus] = useState(original?.status ?? "Agendado");
-  const [type, setType] = useState<ControlType>(original?.type ?? "Consulta ginecológica");
+  const [selectedStatus, setStatus] = useState(original?.status);
+  const [type, setType] = useState<ControlType>(
+    original?.type ?? (topic === "vph" ? "Test de VPH" : "Consulta ginecológica"),
+  );
+  const [area, setArea] = useState<Control["topic"]>(original?.topic ?? topic);
+  const [result, setResult] = useState(original?.result ?? "");
+  const [nextStep, setNextStep] = useState(original?.nextStep ?? "");
   const [date, setDate] = useState(original?.date ?? "");
+  const status =
+    selectedStatus ??
+    (["Pregunta", "Alergia", "Antecedente"].includes(type) || (date && date < today)
+      ? "Anotado"
+      : "Agendado");
   const [note, setNote] = useState(original?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const field =
@@ -167,11 +227,27 @@ function ControlForm({
       className="flex flex-col gap-4 rounded-lg bg-muted p-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!isISODate(date) || (date > today && ["Realizado", "Revisado"].includes(status))) {
+        if (
+          !isISODate(date) ||
+          (date > today &&
+            (["Realizado", "Revisado", "Resultado pendiente"].includes(status) || result.trim()))
+        ) {
           setError("Revisá la fecha. Un control realizado no puede estar en el futuro.");
           return;
         }
-        const record = { type, date, status, note: note.trim() };
+        if (type === "Pregunta" && !note.trim()) {
+          setError("Escribí la pregunta que querés recordar.");
+          return;
+        }
+        const record = {
+          type,
+          date,
+          status,
+          note: note.trim(),
+          ...(area && { topic: area }),
+          ...(result.trim() && { result: result.trim() }),
+          ...(nextStep.trim() && { nextStep: nextStep.trim() }),
+        };
         if (
           !(original ? editControl({ ...record, id: original.id }, original) : addControl(record))
         ) {
@@ -190,6 +266,7 @@ function ControlForm({
               setType(e.target.value as ControlType);
               if (["Pregunta", "Alergia", "Antecedente"].includes(e.target.value))
                 setStatus("Anotado");
+              else if (status === "Anotado") setStatus(undefined);
             }}
             className={field}
           >
@@ -203,7 +280,6 @@ function ControlForm({
           <input
             type="date"
             required
-
             value={date}
             onChange={(e) => {
               setDate(e.target.value);
@@ -231,6 +307,52 @@ function ControlForm({
           ))}
         </select>
       </label>
+      {(!topic || original) && (
+        <label>
+          Seguimiento
+          <select
+            value={area ?? ""}
+            onChange={(e) => setArea((e.target.value || undefined) as Control["topic"])}
+          >
+            <option value="">Según el tipo de estudio</option>
+            <option value="vph">VPH (HPV)</option>
+            <option value="endometriosis">Endometriosis</option>
+            <option value="general">Solo agenda general</option>
+          </select>
+        </label>
+      )}
+      {((type !== "Pregunta" &&
+        (area === "vph" ||
+          area === "endometriosis" ||
+          (!area && ["Test de VPH", "PAP", "Colposcopía"].includes(type)))) ||
+        result ||
+        nextStep) && (
+        <>
+          <label>
+            Resultado del informe (opcional)
+            <textarea
+              maxLength={600}
+              rows={2}
+              value={result}
+              onChange={(e) => setResult(e.target.value)}
+              placeholder="Copiá lo que dice tu informe"
+            />
+          </label>
+          <label>
+            Próximo paso indicado (opcional)
+            <textarea
+              maxLength={400}
+              rows={2}
+              value={nextStep}
+              onChange={(e) => setNextStep(e.target.value)}
+            />
+          </label>
+          <p className="hint">
+            Para recibir un aviso, agregá el próximo turno como otro control con estado Agendado y
+            activá los avisos en Perfil.
+          </p>
+        </>
+      )}
       <label>
         <span className="text-muted-foreground">
           {type === "Pregunta" ? "Pregunta para la consulta" : "Nota (opcional)"}

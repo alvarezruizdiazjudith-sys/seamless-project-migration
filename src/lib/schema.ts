@@ -33,6 +33,7 @@ const entry = z.strictObject({
   note: text,
   emotion: text,
   pain: text,
+  relief: text,
   sleep: text,
   impact: text,
   stress: text,
@@ -53,6 +54,9 @@ const store = z.strictObject({
       date,
       note: z.string().default(""),
       status: text,
+      topic: z.enum(["vph", "endometriosis", "general"]).optional(),
+      result: text,
+      nextStep: text,
     }),
   ),
   settings: z

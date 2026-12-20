@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { AppState } from "@/lib/types";
 import { addDays, formatDayMonth, isISODate } from "@/lib/dates";
+import { belongsTo, pelvicSymptoms, type Topic } from "@/lib/follow-up";
 import { Chip } from "../primitives";
 
 const fields = [
@@ -11,8 +12,18 @@ const fields = [
   "Sueño y estrés",
   "Controles",
   "Preguntas",
+  "Medidas de alivio",
+  "Resultados y próximos pasos",
 ] as const;
-export function Consultation({ state, today }: { state: AppState; today: string }) {
+export function Consultation({
+  state,
+  today,
+  topic,
+}: {
+  state: AppState;
+  today: string;
+  topic?: Topic;
+}) {
   const [from, start] = useState(addDays(today, -29));
   const [until, end] = useState(today);
   const [chosen, set] = useState<string[]>([]);
@@ -37,14 +48,17 @@ export function Consultation({ state, today }: { state: AppState; today: string 
       document.removeEventListener("visibilitychange", dismiss);
     };
   }, []);
+  const categories =
+    topic === "vph" ? [5, 6, 8] : topic ? [0, 1, 2, 5, 6, 7, 8] : [0, 1, 2, 3, 4, 5, 6, 7, 8];
   const reveal = () => {
+    const records = topic ? state.controls.filter((c) => belongsTo(c, topic)) : state.controls;
     const has = (i: number) => chosen.includes(fields[i]!);
     const dates = [
       ...new Set([
         ...state.periods,
         ...Object.values(state.ends ?? {}),
         ...Object.keys(state.entries),
-        ...state.controls.map((c) => c.date),
+        ...records.map((c) => c.date),
       ]),
     ].sort();
     const lines: string[] = [];
@@ -58,7 +72,8 @@ export function Consultation({ state, today }: { state: AppState; today: string 
         if (e?.flow) values.push("Sangrado " + e.flow.toLowerCase());
       }
       if (e) {
-        if (has(1)) values.push(...e.symptoms);
+        if (has(1)) values.push(...e.symptoms.filter((s) => !topic || pelvicSymptoms.includes(s)));
+        if (has(7) && e.relief) values.push("Medidas de alivio · " + e.relief);
         if (has(2)) {
           if (e.pain) values.push("Dolor " + e.pain + "/10");
           if (e.impact) values.push(e.impact);
@@ -72,10 +87,19 @@ export function Consultation({ state, today }: { state: AppState; today: string 
           if (e.stress) values.push("Estrés " + e.stress);
         }
       }
-      for (const c of state.controls.filter((c) => c.date === k)) {
+      for (const c of records.filter((c) => c.date === k)) {
         if (c.type === "Pregunta") {
           if (has(6) && c.note) values.push(c.note);
-        } else if (has(5)) values.push(c.type + " · " + (c.status ?? "Agendado"));
+        } else {
+          if (has(5))
+            values.push(
+              c.type +
+                " · " +
+                (c.status ?? (c.date < today ? "Sin estado registrado" : "Agendado")),
+            );
+          if (has(8) && c.result) values.push(c.type + " · Resultado · " + c.result);
+          if (has(8) && c.nextStep) values.push(c.type + " · Próximo paso · " + c.nextStep);
+        }
       }
       if (values.length)
         lines.push(formatDayMonth(k) + " de " + k.slice(0, 4) + "\n" + values.join(" · "));
@@ -103,19 +127,26 @@ export function Consultation({ state, today }: { state: AppState; today: string 
       </div>
       {!valid && <p role="alert">Elegí un intervalo válido hasta hoy.</p>}
       <div className="flex flex-wrap gap-2">
-        {fields.map((f) => (
-          <Chip
-            key={f}
-            pressed={chosen.includes(f)}
-            onClick={() => set(chosen.includes(f) ? chosen.filter((x) => x !== f) : [...chosen, f])}
-          >
-            {f}
-          </Chip>
-        ))}
+        {fields
+          .filter((_, i) => categories.includes(i))
+          .map((f) => (
+            <Chip
+              key={f}
+              pressed={chosen.includes(f)}
+              onClick={() =>
+                set(chosen.includes(f) ? chosen.filter((x) => x !== f) : [...chosen, f])
+              }
+            >
+              {f}
+            </Chip>
+          ))}
       </div>
       <p className="hint">
-        Solo se mostrarán las categorías elegidas. Se excluyen notas privadas y salud íntima.
-        Preguntas incluye el texto que escribiste para tu consulta.
+        Elegí qué mostrar en pantalla. Se excluyen tus notas privadas y el apartado Salud íntima.
+        Las categorías de texto incluyen lo que escribiste.
+        {topic && " Solo se incluyen los controles de este seguimiento."}
+        {topic !== "vph" &&
+          " Síntomas puede incluir dolor en las relaciones. El dolor y el impacto provienen del registro diario, sin determinar su causa."}
       </p>
       <button className="cta" disabled={!valid || !chosen.length} onClick={reveal}>
         Mostrar resumen

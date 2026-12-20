@@ -205,6 +205,116 @@ with sync_playwright() as pw:
     p.close()
     print("Recovery, midnight, failed write, retry, undo, profile, directory OK")
 
+    p = new()
+    fixture = {
+        **old,
+        "version": 2,
+        "profile": {**old["profile"], "endometriosis": "sospecha"},
+        "controls": [
+            {"type": "PAP", "date": "2026-12-11", "id": "1", "note": "mi nota"},
+            {"type": "Vacunación", "date": "2026-12-02", "id": "2", "note": "ajena"},
+        ],
+        "entries": {
+            "2026-12-13": {
+                "symptoms": ["Acné"],
+                "note": "nota diaria",
+                "flow": "Leve",
+                "mood": 4,
+            }
+        },
+        "ends": {"2026-12-13": "2026-12-16"},
+    }
+    put(json.dumps(fixture))
+    p.locator(".care-paths").wait_for()
+    assert (
+        p.locator(".care-paths a").first.get_attribute("data-topic") == "endometriosis"
+    )
+    snap("hoy21")
+    nav("VPH (HPV)")
+    p.get_by_role("button", name="Agregar estudio o control").wait_for()
+    assert p.locator(".care-timeline").inner_text().find("PAP") >= 0
+    assert "ajena" not in p.locator("main").inner_text()
+    snap("vph21")
+    btn("Agregar estudio o control")
+    p.locator("main form input[type=date]").fill("2026-12-15")
+    p.get_by_role("combobox", name="Estado").select_option(label="Realizado")
+    p.get_by_label("Resultado del informe").fill("informe de prueba")
+    p.get_by_label("Próximo paso indicado").fill("revisar en consulta")
+    btn("Guardar control")
+    assert len(state()["controls"]) == 3
+    p.reload()
+    p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
+    p.get_by_text("Preparar mi consulta", exact=True).click()
+    btn("Controles")
+    btn("Mostrar resumen")
+    report = p.locator("dialog[open]").inner_text()
+    assert (
+        "PAP" in report
+        and "Test de VPH" in report
+        and "mi nota" not in report
+        and "informe de prueba" not in report
+        and "Vacunación" not in report
+    )
+    btn("Cerrar resumen")
+    btn("Resultados y próximos pasos")
+    btn("Mostrar resumen")
+    assert "informe de prueba" in p.locator("dialog[open]").inner_text()
+    btn("Cerrar resumen")
+    nav("Salud")
+    nav("Endometriosis")
+    p.get_by_label("Fecha del registro").wait_for()
+    snap("endo21")
+    p.get_by_label("Fecha del registro").fill("2026-12-13")
+    btn("Registrar dolor y síntomas")
+    snap("pain21")
+    p.locator("dialog[open]").get_by_role("button", name="6", exact=True).click()
+    btn("Dolor al evacuar")
+    btn("Tuve que parar")
+    p.locator("dialog[open] textarea").fill("descansé")
+    btn("Guardar día")
+    assert state()["ends"] == fixture["ends"] and state()["periods"] == old["periods"]
+    day = state()["entries"]["2026-12-13"]
+    assert (
+        day["pain"] == "6"
+        and day["note"] == "nota diaria"
+        and day["flow"] == "Leve"
+        and day["mood"] == 4
+        and day["symptoms"] == ["Acné", "Dolor al evacuar"]
+    )
+    p.reload()
+    p.get_by_label("Fecha del registro").wait_for()
+    btn("Registrar dolor y síntomas")
+    btn("0")
+    btn("Guardar día")
+    assert p.locator(".pain-summary strong").first.inner_text() == "1 de 2"
+    snap("endo-data21")
+    p.get_by_text("Preparar mi consulta", exact=True).click()
+    btn("Dolor e impacto")
+    btn("Síntomas")
+    btn("Mostrar resumen")
+    report = p.locator("dialog[open]").inner_text()
+    assert (
+        "Dolor 0/10" in report
+        and "Dolor 6/10" in report
+        and "Dolor al evacuar" in report
+        and "nota diaria" not in report
+        and "descansé" not in report
+        and "Acné" not in report
+    )
+    btn("Cerrar resumen")
+    nav("Volver a Salud")
+    nav("Perfil")
+    p.get_by_role("switch", name="Portada discreta").click()
+    nav("Hoy")
+    assert p.locator(".care-paths").count() == 0
+    nav("Salud")
+    nav("VPH (HPV)")
+    p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
+    p.close()
+    print(
+        "VPH + endometriosis: old data, filtering, reload, private summaries, discreet cover OK"
+    )
+
     for w, h in [
         (320, 568),
         (360, 640),
@@ -236,6 +346,13 @@ with sync_playwright() as pw:
         for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
             nav(t)
             check(t)
+            if t == "Salud":
+                for module in ["VPH (HPV)", "Endometriosis"]:
+                    nav(module)
+                    check(module)
+                    if w == 320 or (w == 390 and h == 844):
+                        snap("test-" + str(w) + module)
+                    nav("Volver a Salud")
             if t == "Calendario":
                 btn("Grilla")
                 check("Grid")
@@ -249,6 +366,83 @@ with sync_playwright() as pw:
                 nav(t)
                 check("200% " + t)
                 snap("large-" + t)
+                if t == "Salud":
+                    for module in ["VPH (HPV)", "Endometriosis"]:
+                        nav(module)
+                        check("200% " + module)
+                        nav("Volver a Salud")
         print(w, h, "ok", flush=True)
         p.close()
+    if os.getenv("ATHENE_PREVIOUS_APK"):
+        new_apk = z
+        with zipfile.ZipFile(os.environ["ATHENE_PREVIOUS_APK"]) as z:
+            p = new(360, 800)
+            p.locator("input[maxlength='40']").fill("Prueba")
+            btn("Comenzar")
+            btn("Registrar mi día")
+            btn("Cólicos")
+            p.locator("dialog[open] textarea").fill("dato anterior")
+            btn("Guardar día")
+            nav("Salud")
+            btn("Agregar")
+            p.locator("main form select").first.select_option(label="Colposcopía")
+            p.locator("main form input[type=date]").fill("2026-12-14")
+            btn("Guardar control")
+            before = state()
+        z = new_apk
+        p.goto(url)
+        p.locator(".care-paths").wait_for()
+        assert before == state()
+        nav("VPH (HPV)")
+        btn("Editar")
+        p.get_by_role("combobox", name="Estado").select_option(
+            label="Resultado pendiente"
+        )
+        btn("Guardar control")
+        btn("Ver solo resultados pendientes (1)")
+        btn("Editar")
+        p.get_by_role("combobox", name="Estado").select_option(label="Revisado")
+        p.get_by_label("Resultado del informe").fill("informe ficticio")
+        btn("Guardar control")
+        assert state()["controls"][0]["id"] == before["controls"][0]["id"]
+        assert len(state()["controls"]) == 1
+        nav("Hoy")
+        nav("Endometriosis")
+        btn("Registrar dolor y síntomas")
+        btn("8")
+        p.locator("dialog[open] textarea").fill("descanso")
+        btn("Guardar día")
+        after = state()
+        assert after["entries"]["2026-12-19"]["note"] == "dato anterior"
+        assert after["entries"]["2026-12-19"]["symptoms"] == ["Cólicos"]
+        assert after["entries"]["2026-12-19"]["relief"] == "descanso"
+        nav("Perfil")
+        p.get_by_text("Crear copia cifrada", exact=True).click()
+        p.locator("input[type=password]:visible").first.fill("pruebas-locales-2026")
+        p.locator("input[type=password]:visible").last.fill("pruebas-locales-2026")
+        btn("Cifrar y descargar")
+        p.get_by_text("Confirmá dónde guardar", exact=False).wait_for()
+        backup = p.evaluate("window.saved")
+        p.close()
+        p = new()
+        p.get_by_text("Restaurar una copia", exact=True).click()
+        p.locator("input[type=file]").set_input_files(
+            {
+                "name": "test.athene",
+                "mimeType": "application/json",
+                "buffer": backup.encode(),
+            }
+        )
+        p.locator("input[type=password]:visible").fill("pruebas-locales-2026")
+        btn("Verificar copia")
+        btn("Confirmar restauración")
+        p.locator(".care-paths").wait_for()
+        restored = state()
+        for k in ("controls", "periods", "entries", "profile"):
+            assert restored[k] == after[k], k
+        print(
+            "Previous APK resources → current resources → backup → restore OK (simulated Android bridge)"
+        )
+        p.close()
+
     b.close()
