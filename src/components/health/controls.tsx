@@ -1,6 +1,17 @@
 import { belongsTo, type Topic } from "@/lib/follow-up";
-import { useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
+import { useState, useEffect } from "react";
+import { Plus, Trash2, Bell, CalendarPlus } from "lucide-react";
+import { device } from "@/lib/device";
+import {
+  alertLabels,
+  alertTime,
+  calendarDates,
+  isUpcoming,
+  compareVisits,
+  type Appointment,
+} from "@/lib/appointments";
+import { VISIT_ALERTS, type VisitAlert } from "@/lib/types";
+import { CalendarDraft } from "./calendar-draft";
 import { ConfirmDelete } from "./confirm-delete";
 import { addControl, removeControl, editControl } from "@/lib/actions";
 import { diffDays, formatDayMonth, isISODate } from "@/lib/dates";
@@ -25,6 +36,13 @@ export function Controls({
   topic?: Topic;
   today: string;
 }) {
+  const [draft, setDraft] = useState<Appointment>();
+  const [, refresh] = useState(0);
+  useEffect(() => {
+    const sync = () => refresh((x) => x + 1);
+    window.addEventListener("athene-settings", sync);
+    return () => window.removeEventListener("athene-settings", sync);
+  }, []);
   const [editing, setEditing] = useState<Control>();
   const [limit, more] = useState(12);
   const [adding, setAdding] = useState(false);
@@ -32,10 +50,8 @@ export function Controls({
   const [onlyPending, filterPending] = useState(false);
   const pending = items.filter((c) => c.status === "Resultado pendiente");
   const filtered = onlyPending && pending.length ? pending : items;
-  const upcoming = filtered
-    .filter((c) => c.date >= today)
-    .sort((a, b) => a.date.localeCompare(b.date));
-  const past = filtered.filter((c) => c.date < today).sort((a, b) => b.date.localeCompare(a.date));
+  const upcoming = filtered.filter((c) => c.date >= today).sort(compareVisits);
+  const past = filtered.filter((c) => c.date < today).sort((a, b) => compareVisits(b, a));
 
   return (
     <section
@@ -43,6 +59,7 @@ export function Controls({
       aria-labelledby="controls"
       className="flex min-w-0 scroll-mt-24 flex-col gap-5"
     >
+      {draft && <CalendarDraft appointment={draft} close={() => setDraft(undefined)} />}
       <SectionHeading
         id="controls"
         eyebrow="Tu historia"
@@ -77,7 +94,9 @@ export function Controls({
           original={editing}
           topic={topic}
           today={today}
-          onDone={() => {
+          settings={state.settings}
+          onDone={(appointment) => {
+            if (appointment) setDraft(appointment);
             filterPending(false);
             setEditing(undefined);
             setAdding(false);
@@ -100,6 +119,8 @@ export function Controls({
           )}
           {upcoming.length > 0 ? (
             <ControlList
+              settings={state.settings}
+              calendar={setDraft}
               showDetails={!!topic}
               edit={setEditing}
               controls={upcoming}
@@ -122,6 +143,8 @@ export function Controls({
                 Controles anteriores ({past.length})
               </summary>
               <ControlList
+                settings={state.settings}
+                calendar={setDraft}
                 showDetails={!!topic}
                 edit={setEditing}
                 controls={past.slice(0, limit)}
@@ -132,17 +155,24 @@ export function Controls({
           )}
         </>
       )}
-      <Note>Las fechas las define tu profesional. Los avisos son opcionales en Perfil.</Note>
+      <Note>
+        Las fechas las define tu profesional. Los avisos de ATHENE son opcionales y Android puede
+        demorarlos.
+      </Note>
     </section>
   );
 }
 
 function ControlList({
+  settings,
+  calendar,
   showDetails,
   edit,
   controls,
   today,
 }: {
+  settings: AppState["settings"];
+  calendar: (c: Appointment) => void;
   showDetails: boolean;
   edit: (c: Control) => void;
   controls: Control[];
@@ -151,6 +181,8 @@ function ControlList({
   return (
     <ul className="care-timeline">
       {controls.map((c) => {
+        const scheduled = isUpcoming(c, today);
+        const alert = alertTime(c, settings);
         const date = formatDayMonth(c.date) + " de " + c.date.slice(0, 4);
         return (
           <li key={c.id} className="flex items-start gap-3 py-4">
@@ -159,16 +191,44 @@ function ControlList({
               <span className="hint">
                 {!c.status && c.date < today ? "Sin estado registrado" : (c.status ?? "Agendado")}
               </span>
-              <time dateTime={c.date} className="text-sm text-primary">
+              <time
+                dateTime={c.time ? c.date + "T" + c.time : c.date}
+                className="text-sm text-primary"
+              >
                 {c.date >= today && relative(c.date, today) + " · "}
                 {date}
+                {c.time && " · " + c.time + " h"}
               </time>
+              {scheduled && alert && device()?.reminders && (
+                <p className="hint flex items-start gap-2">
+                  <Bell className="mt-1 size-4 shrink-0" aria-hidden />
+                  {!device()?.permitted()
+                    ? "Aviso bloqueado. Habilitá las notificaciones de ATHENE en Android."
+                    : new Date(alert).getTime() <= Date.now()
+                      ? "Ya pasó la hora del aviso."
+                      : "Aviso · " +
+                        formatDayMonth(alert.slice(0, 10)) +
+                        " a las " +
+                        alert.slice(11)}
+                </p>
+              )}
               {showDetails && c.result && <p className="text-sm">Resultado · {c.result}</p>}
               {showDetails && c.nextStep && <p className="text-sm">Próximo paso · {c.nextStep}</p>}
               {!showDetails && (c.result || c.nextStep) && (
                 <span className="hint">Datos del informe disponibles al editar</span>
               )}
               {c.note && <p className="text-sm leading-relaxed text-muted-foreground">{c.note}</p>}
+              {scheduled && (
+                <button
+                  type="button"
+                  className="visit-calendar"
+                  aria-haspopup="dialog"
+                  onClick={() => calendar({ date: c.date, ...(c.time && { time: c.time }) })}
+                >
+                  <CalendarPlus className="size-5 shrink-0" aria-hidden />
+                  Agregar a Google Calendar
+                </button>
+              )}
               <button
                 className="text-left text-primary underline"
                 onClick={() => {
@@ -184,7 +244,8 @@ function ControlList({
               onConfirm={() => removeControl(c.id)}
               trigger={<Trash2 aria-hidden className="size-5" />}
             >
-              Se borrará el control con sus notas y resultados de la agenda y del seguimiento.
+              Se borrará el control con sus notas y resultados de la agenda y del seguimiento. Si lo
+              copiaste a Google Calendar, borralo allí también.
             </ConfirmDelete>
           </li>
         );
@@ -194,6 +255,7 @@ function ControlList({
 }
 
 function ControlForm({
+  settings,
   original,
   topic,
   today,
@@ -202,8 +264,13 @@ function ControlForm({
   original: Control | undefined;
   topic: Topic | undefined;
   today: string;
-  onDone: () => void;
+  settings: AppState["settings"];
+  onDone: (appointment?: Appointment) => void;
 }) {
+  const bridge = device();
+  const [time, setTime] = useState(original?.time ?? "");
+  const [reminder, setReminder] = useState<VisitAlert | undefined>(original?.reminder);
+  const [exportEvent, setExportEvent] = useState(false);
   const [selectedStatus, setStatus] = useState(original?.status);
   const [type, setType] = useState<ControlType>(
     original?.type ?? (topic === "vph" ? "Test de VPH" : "Consulta ginecológica"),
@@ -217,6 +284,9 @@ function ControlForm({
     (["Pregunta", "Alergia", "Antecedente"].includes(type) || (date && date < today)
       ? "Anotado"
       : "Agendado");
+  const appointment = { date, ...(time && { time }), status, ...(reminder && { reminder }) };
+  const scheduling = status === "Agendado" && (!date || date >= today);
+  const at = date && alertTime(appointment, settings);
   const [note, setNote] = useState(original?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const field =
@@ -239,7 +309,27 @@ function ControlForm({
           setError("Escribí la pregunta que querés recordar.");
           return;
         }
+        if ((scheduling || time) && !calendarDates(appointment)) {
+          setError("Revisá la hora del turno.");
+          return;
+        }
+        const future = isUpcoming(appointment, today);
+        if (scheduling && !future && (exportEvent || (reminder && reminder !== "off"))) {
+          setError("La hora del turno ya pasó. Revisá la fecha o la hora.");
+          return;
+        }
+        if (
+          future &&
+          reminder &&
+          reminder !== "off" &&
+          (!at || new Date(at).getTime() <= Date.now())
+        ) {
+          setError("Ese aviso quedaría en el pasado. Elegí otro horario o Sin aviso.");
+          return;
+        }
         const record = {
+          ...(time && { time }),
+          ...(scheduling && reminder && { reminder }),
           type,
           date,
           status,
@@ -254,7 +344,15 @@ function ControlForm({
           setError("No se guardó. Revisá tus datos y volvé a intentar.");
           return;
         }
-        onDone();
+        if (
+          future &&
+          at &&
+          new Date(at).getTime() > Date.now() &&
+          bridge?.reminders &&
+          !bridge.permitted()
+        )
+          bridge.reminders("", true);
+        onDone(future && exportEvent ? { date, ...(time && { time }) } : undefined);
       }}
     >
       <div className="grid grid-cols-1 gap-4">
@@ -307,6 +405,79 @@ function ControlForm({
           ))}
         </select>
       </label>
+      {(scheduling || time) && (
+        <div className="visit-options">
+          <label>
+            Hora local (opcional)
+            <input
+              type="time"
+              value={time}
+              onChange={(e) => {
+                setTime(e.target.value);
+                if (!e.target.value && reminder && !["off", "previous"].includes(reminder))
+                  setReminder(undefined);
+                setError(null);
+              }}
+              className={field}
+            />
+          </label>
+          {scheduling && bridge?.reminders && (
+            <>
+              <label>
+                Recordatorio en ATHENE
+                <select
+                  value={reminder ?? ""}
+                  onChange={(e) => {
+                    setReminder((e.target.value || undefined) as VisitAlert | undefined);
+                    setError(null);
+                  }}
+                >
+                  <option value="">
+                    {settings?.visits
+                      ? "Según Perfil · " + (settings.time ?? "09:00")
+                      : "Según Perfil · sin aviso"}
+                  </option>
+                  {VISIT_ALERTS.filter((v) => time || v === "off" || v === "previous").map((v) => (
+                    <option key={v} value={v}>
+                      {alertLabels[v]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              {!time && (
+                <p className="hint">Agregá la hora para elegir un aviso en minutos u horas.</p>
+              )}
+              {date && time && !reminder && settings?.visits && !at && (
+                <p className="hint">
+                  El horario de Perfil es posterior al turno. Elegí otro aviso para recibirlo antes.
+                </p>
+              )}
+              {at && <p className="hint">El aviso es discreto. Android puede demorarlo.</p>}
+            </>
+          )}
+          {scheduling && (
+            <label className="visit-google">
+              <input
+                type="checkbox"
+                checked={exportEvent}
+                onChange={(e) => setExportEvent(e.target.checked)}
+              />
+              <span>
+                Agregar a Google Calendar
+                <span className="hint block">
+                  Al guardar, revisá el evento «Turno personal» antes de compartirlo.
+                  {!time && " Sin hora, ocupa todo el día."}
+                </span>
+              </span>
+            </label>
+          )}
+        </div>
+      )}
+      {original && (
+        <p className="hint">
+          Si ya lo agregaste a Google Calendar, actualizá también el evento allí.
+        </p>
+      )}
       {(!topic || original) && (
         <label>
           Seguimiento
@@ -349,7 +520,7 @@ function ControlForm({
           </label>
           <p className="hint">
             Para recibir un aviso, agregá el próximo turno como otro control con estado Agendado y
-            activá los avisos en Perfil.
+            elegí un recordatorio.
           </p>
         </>
       )}
@@ -375,7 +546,7 @@ function ControlForm({
         <button type="submit" className={buttonStyles.primary}>
           Guardar control
         </button>
-        <button type="button" onClick={onDone} className={buttonStyles.ghost}>
+        <button type="button" onClick={() => onDone()} className={buttonStyles.ghost}>
           Cancelar
         </button>
       </div>

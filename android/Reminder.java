@@ -54,6 +54,14 @@ public final class Reminder extends BroadcastReceiver {
       ZonedDateTime v = LocalDate.parse(visits.getString(i)).atTime(time).atZone(zone);
       if (v.isAfter(now) && (next == null || v.isBefore(next))) next = v;
     }
+    // Prior installations stored only dates. Keep reading them after a package update.
+    JSONArray alerts = data.optJSONArray("alerts");
+    if (alerts != null) {
+      for (int i = 0; i < alerts.length(); i++) {
+        ZonedDateTime at = LocalDateTime.parse(alerts.getString(i)).atZone(zone);
+        if (at.isAfter(now) && (next == null || at.isBefore(next))) next = at;
+      }
+    }
     if (next != null)
       alarms.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, next.toInstant().toEpochMilli(), event);
   }

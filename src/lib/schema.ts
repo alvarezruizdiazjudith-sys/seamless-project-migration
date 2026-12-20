@@ -1,6 +1,10 @@
 import { z } from "zod";
-import { FLOW, CONTROL_TYPES, emptyAnswers, type AppState } from "./types";
+import { FLOW, CONTROL_TYPES, VISIT_ALERTS, emptyAnswers, type AppState } from "./types";
 import { isISODate } from "./dates";
+const clock = z
+  .string()
+  .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+  .optional();
 const date = z.string().refine(isISODate);
 const value = z.string().nullable().optional();
 const list = z.array(z.string());
@@ -52,6 +56,8 @@ const store = z.strictObject({
       id: z.string().min(1),
       type: z.enum(CONTROL_TYPES),
       date,
+      time: clock,
+      reminder: z.enum(VISIT_ALERTS).optional(),
       note: z.string().default(""),
       status: text,
       topic: z.enum(["vph", "endometriosis", "general"]).optional(),
@@ -66,10 +72,7 @@ const store = z.strictObject({
       discreet: z.boolean().optional(),
       stage: text,
       favorites: list.optional(),
-      time: z
-        .string()
-        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
-        .optional(),
+      time: clock,
       daily: z.boolean().optional(),
       visits: z.boolean().optional(),
     })

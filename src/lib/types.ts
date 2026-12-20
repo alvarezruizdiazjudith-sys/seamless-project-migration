@@ -54,7 +54,12 @@ export const CONTROL_TYPES = [
 
 export type ControlType = (typeof CONTROL_TYPES)[number];
 
+export const VISIT_ALERTS = ["off", "previous", "24h", "1h", "30m", "15m"] as const;
+export type VisitAlert = (typeof VISIT_ALERTS)[number];
+
 export type Control = {
+  time?: string;
+  reminder?: VisitAlert;
   id: string;
   type: ControlType;
   date: string;

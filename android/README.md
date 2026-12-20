@@ -35,3 +35,11 @@ La aplicación se construye desde src. Expo aporta ilustraciones y no es el ejec
 La clave local de almacenamiento conserva el nombre original. La versión del contenido cambia a 2. Se valida el esquema antes de migrar y se verifica la apertura del texto cifrado antes de reemplazar el valor. Ante datos ilegibles se bloquean altas y ediciones. Una restauración desde esta pantalla conserva el original en un registro separado. Se mantiene un único documento para los registros, sujeto a la cuota de WebView. Evaluar persistencia por evento y ensayar migraciones interrumpidas antes de incorporar archivos grandes.
 
 Para una actualización real, instalar la versión anterior con datos sintéticos en un equipo de prueba. Guardar una copia, actualizar sin desinstalar, verificar cada fecha y campo, configurar bloqueo, poner en segundo plano, revisar Recientes y restaurar la copia en otro dispositivo de prueba. Ejecutar también en modo avión, cruzando medianoche, con texto ampliado y TalkBack. No distribuir en Play hasta completar los controles de seguridad, accesibilidad, requisitos técnicos de tienda y evaluación clínica y legal.
+
+## Turnos y avisos desde 2.1.4
+
+La hora es local al dispositivo. Los avisos personalizados reemplazan el horario general para ese control. Se puede elegir el día anterior a las 9, o, si hay hora, 24 horas, 1 hora, 30 o 15 minutos antes. Android puede demorar la entrega. Al restaurar una copia, los avisos quedan desactivados. Un turno cambiado o suspendido debe reemplazar o cancelar su aviso. Comprobar también la eliminación, el reinicio y la revocación del permiso.
+
+La acción explícita de la usuaria prepara un borrador en Google Calendar mediante ACTION_INSERT o intenta abrir el formulario web. El evento se llama «Turno personal». Un turno con hora dura inicialmente 30 minutos. Sin hora se usa el día completo, con fin exclusivo. No se solicitan permisos para leer o modificar calendarios ni se guardan credenciales de Google. Probar en Android con y sin la app de Google, verificar fecha, hora, visibilidad y cuenta antes de confirmar. Cancelar el borrador debe conservar el turno local. Los cambios en ATHENE no actualizan copias ya guardadas en Google.
+
+Para pasar el desarrollo entre herramientas, consultá [la guía de continuidad](../CONTINUIDAD.md).

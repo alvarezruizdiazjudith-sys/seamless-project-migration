@@ -1,3 +1,4 @@
+import { compareVisits, isUpcoming } from "@/lib/appointments";
 import { Link } from "@tanstack/react-router";
 import { Orbit, Plus, HeartPulse, NotebookPen } from "lucide-react";
 import { useState } from "react";
@@ -16,9 +17,7 @@ export function HomeView() {
   const hidden = settings?.discreet;
   const h = new Date().getHours();
   const greeting = h < 6 || h >= 20 ? "Buenas noches" : h < 13 ? "Buen día" : "Buenas tardes";
-  const next = state.controls
-    .filter((c) => c.date >= today && (c.status ?? "Agendado") === "Agendado")
-    .sort((a, b) => a.date.localeCompare(b.date))[0];
+  const next = state.controls.filter((c) => isUpcoming(c, today)).sort(compareVisits)[0];
   const days = [...new Set([...Object.keys(state.entries), ...state.periods])].filter(
     (k) => k >= addDays(today, -6) && k <= today,
   );
@@ -31,7 +30,11 @@ export function HomeView() {
         icon={<HeartPulse />}
         title={next ? "Próximo control" : "Preparar una consulta"}
         caption={
-          next ? formatDayMonth(next.date) + " · Ver mi agenda" : "Elegí qué datos querés mostrar"
+          next
+            ? formatDayMonth(next.date) +
+              (next.time ? " · " + next.time + " h" : "") +
+              " · Ver mi agenda"
+            : "Elegí qué datos querés mostrar"
         }
       />
     </Link>

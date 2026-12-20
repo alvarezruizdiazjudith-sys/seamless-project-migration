@@ -231,6 +231,10 @@ export function Security({ state }: { state: AppState }) {
         <details className="fold">
           <summary>Avisos discretos</summary>
           <p>Se mostrará «Un momento para vos» sin detalles. Android puede demorar los avisos.</p>
+          <p className="hint">
+            El horario general se aplica a los controles que usan «Según Perfil». Los avisos
+            personalizados se cambian en cada turno desde Salud.
+          </p>
           {(["daily", "visits"] as const).map((k) => (
             <label className="setting" key={k}>
               {k === "daily" ? "Cada día" : "El día del control"}
@@ -252,9 +256,12 @@ export function Security({ state }: { state: AppState }) {
               onChange={(e) => e.target.value && preferences({ time: e.target.value })}
             />
           </label>
-          {(s?.daily || s?.visits) && !bridge.permitted() && (
-            <p role="alert">Activá los permisos de notificaciones de ATHENE en Android.</p>
-          )}
+          {(s?.daily ||
+            s?.visits ||
+            state.controls.some((c) => c.reminder && c.reminder !== "off")) &&
+            !bridge.permitted() && (
+              <p role="alert">Activá los permisos de notificaciones de ATHENE en Android.</p>
+            )}
         </details>
       )}
     </section>

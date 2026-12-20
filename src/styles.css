@@ -1436,3 +1436,54 @@ html.dark[data-look="herbario"] .garden-hero .botanical,
     font-size: 1.08rem;
   }
 }
+
+/* Agenda */
+.visit-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0.65rem;
+  padding: 0.9rem;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+}
+.visit-options label {
+  font-size: 0.93rem;
+  font-weight: 500;
+  min-width: 0;
+}
+.visit-options .hint {
+  font-size: 0.86rem;
+  font-weight: 400;
+}
+.visit-google {
+  display: flex;
+  gap: 0.7rem;
+  align-items: flex-start;
+  color: var(--primary);
+  padding-block: 0.45rem;
+  min-height: 48px;
+}
+.visit-google input {
+  flex: none;
+  height: 21px;
+  width: 21px;
+  accent-color: var(--primary);
+}
+.visit-google .hint {
+  margin-top: 0.25rem;
+}
+.visit-calendar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  border-radius: 12px;
+  padding: 0.45rem 0.7rem;
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  width: fit-content;
+}

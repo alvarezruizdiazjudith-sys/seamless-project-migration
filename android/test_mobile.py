@@ -46,6 +46,7 @@ with sync_playwright() as pw:
             is_mobile=True,
             has_touch=True,
             timezone_id="America/Argentina/Buenos_Aires",
+            locale="es-AR",
         )
         p.set_default_timeout(20000)
         p.route("**/*", handle)
@@ -56,7 +57,7 @@ with sync_playwright() as pw:
         )
         p.clock.set_fixed_time("2026-12-19T15:00:00Z")
         p.add_init_script(
-            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(dark){(window.themeLog ??= []).push(dark)},reminders(){},permitted(){return true},backup(s){window.saved=s},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
+            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(dark){(window.themeLog ??= []).push(dark)},calendar(d){(window.calendars??=[]).push(d)},reminders(config,ask){if(ask)window.requested=true;else window.notices=config},permitted(){return true},backup(s){window.saved=s},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
         )
         p.goto(url)
         return p
@@ -418,6 +419,72 @@ with sync_playwright() as pw:
         "Diary: mood, energy, private note, symptoms, previous date, history, search, summary, directory OK"
     )
     p.close()
+
+    for w, h, theme in [(390, 844, "claro"), (390, 844, "oscuro"), (320, 568, "chico")]:
+        p = new(w, h)
+        put(json.dumps({**old, "profile": {"completedAt": "2026-01-01"}}))
+        p.locator("#hello").wait_for()
+        if theme == "oscuro":
+            btn("Tema oscuro")
+        nav("Salud")
+        btn("Agregar")
+        p.locator("main form input[type=date]").fill("2027-01-05")
+        p.get_by_label("Hora local").fill("14:30")
+        p.get_by_label("Recordatorio en ATHENE").select_option("1h")
+        p.get_by_label("Agregar a Google Calendar").check()
+        p.locator(".visit-options").evaluate("e=>e.scrollIntoView({block:'center'})")
+        snap("Agendar-" + theme)
+        p.get_by_placeholder("Llevar resultados").fill("Nota confidencial")
+        btn("Guardar control")
+        draft = p.locator("dialog[open]")
+        draft.wait_for()
+        assert (
+            "Nota confidencial" not in draft.inner_text()
+            and "ginecológica" not in draft.inner_text()
+        )
+        assert not p.evaluate("window.calendars")
+        assert p.evaluate("JSON.parse(window.notices).alerts") == ["2027-01-05T13:30"]
+        assert p.evaluate("document.documentElement.scrollWidth") == w
+        assert draft.evaluate("el=>el.scrollWidth<=el.clientWidth+1")
+        snap("Revisar-" + theme)
+        btn("Abrir Google Calendar")
+        assert p.evaluate("window.calendars") == ["20270105T173000Z/20270105T180000Z"]
+        p.reload()
+        p.locator(".visit-calendar").wait_for()
+        assert (
+            state()["controls"][0]["time"] == "14:30"
+            and state()["controls"][0]["reminder"] == "1h"
+        )
+        assert "13:30" in p.locator(".care-timeline").inner_text()
+        btn("Agregar a Google Calendar")
+        btn("Cerrar")
+        assert not p.evaluate("window.calendars")
+        btn("Editar")
+        p.get_by_label("Hora local").fill("11:45")
+        p.get_by_label("Recordatorio en ATHENE").select_option("30m")
+        p.evaluate("window.Athene.permitted=()=>false")
+        btn("Guardar control")
+        assert (
+            p.evaluate("window.requested")
+            and "Aviso bloqueado" in p.locator(".care-timeline").inner_text()
+        )
+        assert p.evaluate("JSON.parse(window.notices).alerts") == ["2027-01-05T11:15"]
+        p.evaluate(
+            "window.Athene.permitted=()=>true;window.dispatchEvent(new Event('athene-settings'))"
+        )
+        p.get_by_text("Aviso · 5 de enero a las 11:15").wait_for()
+        btn("Editar")
+        p.get_by_role("combobox", name="Estado").select_option("Suspendido")
+        btn("Guardar control")
+        assert (
+            not p.locator(".visit-calendar").count()
+            and p.evaluate("window.notices") == ""
+        )
+        print(
+            "Agenda, consent, private draft, alert, reschedule, blocked permission and cancel OK",
+            theme,
+        )
+        p.close()
 
     # A stored dark preference must be applied before the WebView bootstrap.
     p = new()

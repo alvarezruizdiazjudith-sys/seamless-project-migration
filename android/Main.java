@@ -3,10 +3,15 @@ package app.seamlessprojectmigration.qtmns4.personal;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.CalendarContract;
 import android.view.*;
 import android.webkit.*;
 import android.widget.Toast;
 import java.io.*;
+import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.time.format.DateTimeFormatter;
 
 public class Main extends Activity {
   WebView web;
@@ -230,6 +235,58 @@ public class Main extends Activity {
   }
 
   public class Export {
+    @JavascriptInterface
+    public void calendar(String dates) {
+      if (dates == null || !dates.matches("[0-9]{8}(T[0-9]{6}Z)?/[0-9]{8}(T[0-9]{6}Z)?")) return;
+      runOnUiThread(
+          () -> {
+            if (locked || isFinishing()) return;
+            try {
+              String[] parts = dates.split("/");
+              boolean allDay = parts[0].length() == 8;
+              long start = eventMillis(parts[0], allDay);
+              long end = eventMillis(parts[1], allDay);
+              if (end - start != (allDay ? 86400000L : 1800000L)) return;
+              // Hand off a draft to Google Calendar. No read/write access to calendars.
+              Intent insert =
+                  new Intent(Intent.ACTION_INSERT, CalendarContract.Events.CONTENT_URI)
+                      .setPackage("com.google.android.calendar")
+                      .putExtra(CalendarContract.Events.TITLE, "Turno personal")
+                      .putExtra(CalendarContract.EXTRA_EVENT_BEGIN_TIME, start)
+                      .putExtra(CalendarContract.EXTRA_EVENT_END_TIME, end)
+                      .putExtra(CalendarContract.EXTRA_EVENT_ALL_DAY, allDay)
+                      .putExtra(
+                          CalendarContract.Events.ACCESS_LEVEL,
+                          CalendarContract.Events.ACCESS_PRIVATE);
+              try {
+                startActivity(insert);
+              } catch (android.content.ActivityNotFoundException e) {
+                Uri page =
+                    Uri.parse("https://calendar.google.com/calendar/render")
+                        .buildUpon()
+                        .appendQueryParameter("action", "TEMPLATE")
+                        .appendQueryParameter("text", "Turno personal")
+                        .appendQueryParameter("dates", dates)
+                        .build();
+                startActivity(new Intent(Intent.ACTION_VIEW, page));
+              }
+            } catch (Exception e) {
+              Toast.makeText(
+                      Main.this, "No se pudo abrir Google Calendar. El turno sigue en ATHENE.", 1)
+                  .show();
+            }
+          });
+    }
+
+    private long eventMillis(String part, boolean allDay) {
+      LocalDateTime utc =
+          allDay
+              ? LocalDate.parse(part, DateTimeFormatter.BASIC_ISO_DATE).atStartOfDay()
+              : LocalDateTime.parse(
+                  part, DateTimeFormatter.ofPattern("uuuuMMdd'T'HHmmss'Z'", java.util.Locale.ROOT));
+      return utc.toInstant(ZoneOffset.UTC).toEpochMilli();
+    }
+
     @JavascriptInterface
     public boolean permitted() {
       return Reminder.allowed(Main.this);

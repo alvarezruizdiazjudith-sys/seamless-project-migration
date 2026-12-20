@@ -48,7 +48,11 @@ export async function unpack(raw: string, password: string) {
   const parsed = parseState(raw);
   if (!parsed.profile) throw Error("Sin perfil");
   // Restoring a file never activates reminders without local consent.
-  return { ...parsed, settings: { ...parsed.settings, daily: false, visits: false } };
+  return {
+    ...parsed,
+    controls: parsed.controls.map((c) => (c.reminder ? { ...c, reminder: "off" as const } : c)),
+    settings: { ...parsed.settings, daily: false, visits: false },
+  };
 }
 export function download(data: string, plain = false) {
   const native = device();

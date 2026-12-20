@@ -2,6 +2,7 @@ import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { House, CircleDashed, NotebookPen, HeartPulse, UserRound, Sun, Moon } from "lucide-react";
 import { useTheme } from "next-themes";
 import { useEffect, useState } from "react";
+import { reminderConfig } from "@/lib/appointments";
 import { device } from "@/lib/device";
 import { useAppState, useStorageError, recoveryRequired } from "@/lib/storage";
 import { saveProfile } from "@/lib/actions";
@@ -81,18 +82,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!state?.profile) return;
     document.documentElement.dataset["look"] = state.settings?.look ?? "jardin";
-    const s = state.settings;
-    const dates = state.controls
-      .filter((c) => (c.status ?? "Agendado") === "Agendado")
-      .map((c) => c.date);
     device()?.reminders?.(
-      s?.daily || s?.visits
-        ? JSON.stringify({
-            daily: !!s.daily,
-            time: s.time ?? "09:00",
-            dates: s.visits ? dates : [],
-          })
-        : "",
+      reminderConfig({ controls: state.controls, settings: state.settings ?? {} }),
       false,
     );
   }, [state?.settings, state?.controls, state?.profile]);
