@@ -10,9 +10,9 @@ tmp=$(mktemp -d)
 trap 'rm -rf "$tmp"' EXIT
 mkdir "$tmp/classes"
 if [[ -n "${ECJ_JAR:-}" ]]; then
-  java -jar "$ECJ_JAR" -1.8 -nowarn -cp "$ANDROID_JAR" -d "$tmp/classes" android/Main.java
+  java -jar "$ECJ_JAR" -1.8 -nowarn -cp "$ANDROID_JAR" -d "$tmp/classes" android/*.java
 else
-  javac --release 8 -cp "$ANDROID_JAR" -d "$tmp/classes" android/Main.java
+  javac --release 8 -cp "$ANDROID_JAR" -d "$tmp/classes" android/*.java
 fi
 d8 --min-api 26 --lib "$ANDROID_JAR" --output "$tmp" "$tmp"/classes/app/seamlessprojectmigration/qtmns4/personal/*.class
 aapt2 compile --dir android/res -o "$tmp/res.zip"

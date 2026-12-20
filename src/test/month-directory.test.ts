@@ -13,17 +13,15 @@ it.each([
   const insight = getCycleInsight({ ...emptyState, periods: [today] }, today);
   const { days } = monthRing(today, 0, [today], insight);
   expect(days.map((d) => d.number)).toEqual(Array.from({ length }, (_, i) => i + 1));
-  expect(days.filter((d) => d.today)).toMatchObject([
-    { number: 19, phase: "menstrual", start: true },
-  ]);
-  expect(days[17]?.phase).toBeUndefined();
+  expect(days.filter((d) => d.today)).toMatchObject([{ number: 19, bleeding: true, start: true }]);
+  expect(days[17]?.bleeding).toBe(false);
 });
-it("carries the current cycle into January without simulating a new period", () => {
+it("does not infer hormonal phases or invent another period in January", () => {
   const today = "2026-12-19";
   const insight = getCycleInsight({ ...emptyState, periods: [today] }, today);
   const { days } = monthRing(today, 1, [today], insight);
-  expect(days[0]).toMatchObject({ iso: "2027-01-01", phase: "ovulatoria" });
-  expect(days[15]?.phase).toBeUndefined();
+  expect(days[0]).toMatchObject({ iso: "2027-01-01", bleeding: false });
+  expect(days[15]?.bleeding).toBe(false);
   expect(days.some((d) => d.today || d.start)).toBe(false);
 });
 it("uses matching regions in person and searches online without accents or an old region filter", () => {

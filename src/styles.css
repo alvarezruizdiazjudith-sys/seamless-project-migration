@@ -54,19 +54,19 @@
   --foreground: oklch(0.2455 0.0231 0.14);
   --muted: oklch(0.9288 0.0188 75.32);
   --muted-foreground: oklch(0.4784 0.0273 1.43);
-  --primary: oklch(0.3713 0.1160 6.49);
+  --primary: oklch(0.3713 0.116 6.49);
   --primary-foreground: oklch(0.9801 0.0074 80.72);
   --accent: oklch(0.8867 0.0283 25.88);
   --accent-foreground: oklch(0.2866 0.0835 3.53);
   --sage: oklch(0.5316 0.0463 138.52);
   --sage-soft: oklch(0.9137 0.0185 127.16);
   --border: oklch(0.8822 0.0221 69.76);
-  --ring: oklch(0.3713 0.1160 6.49);
-  --phase-menstrual: oklch(0.3713 0.1160 6.49);
-  --phase-folicular: oklch(0.7211 0.0390 136.50);
-  --phase-ovulatoria: oklch(0.7730 0.0604 14.63);
+  --ring: oklch(0.3713 0.116 6.49);
+  --phase-menstrual: oklch(0.3713 0.116 6.49);
+  --phase-folicular: oklch(0.7211 0.039 136.5);
+  --phase-ovulatoria: oklch(0.773 0.0604 14.63);
   --phase-lutea: oklch(0.6654 0.0701 2.44);
-  --destructive: oklch(0.4734 0.1610 24.01);
+  --destructive: oklch(0.4734 0.161 24.01);
   --destructive-foreground: oklch(0.9801 0.0074 80.72);
   --card: var(--surface);
   --card-foreground: var(--foreground);
@@ -83,14 +83,14 @@
   --background: oklch(0.1933 0.0138 1.81);
   --surface: oklch(0.2282 0.0131 1.45);
   --foreground: oklch(0.9322 0.0138 46.23);
-  --muted: oklch(0.2660 0.0176 0.21);
+  --muted: oklch(0.266 0.0176 0.21);
   --muted-foreground: oklch(0.7401 0.0237 7.39);
   --primary: oklch(0.7756 0.0728 4.57);
-  --primary-foreground: oklch(0.2140 0.0465 0.71);
+  --primary-foreground: oklch(0.214 0.0465 0.71);
   --accent: oklch(0.3073 0.0744 2.91);
   --accent-foreground: oklch(0.9078 0.0293 7.14);
   --sage: oklch(0.7519 0.0416 135.98);
-  --sage-soft: oklch(0.3030 0.0201 136.28);
+  --sage-soft: oklch(0.303 0.0201 136.28);
   --border: oklch(0.3101 0.0212 4.05);
   --ring: oklch(0.7756 0.0728 4.57);
   --phase-menstrual: oklch(0.5499 0.1426 9.55);
@@ -98,7 +98,7 @@
   --phase-ovulatoria: oklch(0.7756 0.0728 4.57);
   --phase-lutea: oklch(0.5291 0.0707 2.28);
   --destructive: oklch(0.7102 0.1249 21.28);
-  --destructive-foreground: oklch(0.2140 0.0465 0.71);
+  --destructive-foreground: oklch(0.214 0.0465 0.71);
   --card: var(--surface);
   --card-foreground: var(--foreground);
   --popover: var(--card);
@@ -196,14 +196,27 @@
     margin-bottom: auto;
   }
   @media (height < 640px) {
-    [data-layout="name"] .question-art { height: 27dvh; }
+    [data-layout="name"] .question-art {
+      height: 27dvh;
+    }
   }
   @media (height < 500px) {
-    [data-layout="name"] .question-art { display: none; }
-    [data-layout="name"] h1 { font-size: 1.6rem; }
-    [data-layout="name"] .question-help { font-size: .875rem; }
-    [data-layout="name"] { gap: .5rem; padding-block: .5rem; }
-    [data-layout="name"] .question-intro p { display: none; }
+    [data-layout="name"] .question-art {
+      display: none;
+    }
+    [data-layout="name"] h1 {
+      font-size: 1.6rem;
+    }
+    [data-layout="name"] .question-help {
+      font-size: 0.875rem;
+    }
+    [data-layout="name"] {
+      gap: 0.5rem;
+      padding-block: 0.5rem;
+    }
+    [data-layout="name"] .question-intro p {
+      display: none;
+    }
   }
 }
 
@@ -231,82 +244,525 @@ fieldset[data-layout][data-more] {
 
 /* Brief feedback only. Navigation and saving never wait for animation. */
 @keyframes unfurl {
-  from { opacity: .55; transform: translateY(5px) rotate(-2deg) scale(.97); }
+  from {
+    opacity: 0.55;
+    transform: translateY(5px) rotate(-2deg) scale(0.97);
+  }
 }
 @keyframes step-in {
-  from { opacity: .72; transform: translateX(var(--step-x, 12px)); }
+  from {
+    opacity: 0.72;
+    transform: translateX(var(--step-x, 12px));
+  }
 }
 @keyframes settle {
-  from { transform: scale(.94); }
-  52% { transform: scale(1.035); }
+  from {
+    transform: scale(0.94);
+  }
+  52% {
+    transform: scale(1.035);
+  }
 }
 @keyframes month-in {
-  from { transform: rotate(var(--turn)); }
+  from {
+    opacity: 0.65;
+  }
 }
 @keyframes trace-day {
-  from { stroke-dashoffset: -22px; opacity: .18; }
+  from {
+    stroke-dashoffset: -22px;
+    opacity: 0.18;
+  }
 }
 @keyframes today-glow {
-  0%,100% { stroke-width: 0; stroke-opacity: 0; }
-  45% { stroke-width: 7px; stroke-opacity: .22; }
+  0%,
+  100% {
+    stroke-width: 0;
+    stroke-opacity: 0;
+  }
+  45% {
+    stroke-width: 7px;
+    stroke-opacity: 0.22;
+  }
 }
 @keyframes confirm-save {
-  from { opacity: .5; transform: translateY(5px); }
+  from {
+    opacity: 0.5;
+    transform: translateY(5px);
+  }
 }
 @keyframes draw-check {
-  from { stroke-dashoffset: 25; }
+  from {
+    stroke-dashoffset: 25;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
-  body, header, nav, dialog, main, [data-onboarding-page], .nav-highlight span {
-    transition: background-color 240ms ease, color 220ms ease, border-color 220ms ease;
+  body,
+  header,
+  nav,
+  dialog,
+  main,
+  [data-onboarding-page],
+  .nav-highlight span {
+    transition:
+      background-color 240ms ease,
+      color 220ms ease,
+      border-color 220ms ease;
   }
-  button, summary, nav a, label:has(input[type="radio"]), label:has(input[type="checkbox"]) {
+  button,
+  summary,
+  nav a,
+  label:has(input[type="radio"]),
+  label:has(input[type="checkbox"]) {
     -webkit-tap-highlight-color: transparent;
-    transition: scale 180ms cubic-bezier(.2,.8,.3,1.25), background-color 180ms, color 180ms, border-color 180ms, opacity 140ms;
+    transition:
+      scale 180ms cubic-bezier(0.2, 0.8, 0.3, 1.25),
+      background-color 180ms,
+      color 180ms,
+      border-color 180ms,
+      opacity 140ms;
   }
-  button:enabled:active, nav a:active, summary:active,
-  label:has(input[type="radio"]):active, label:has(input[type="checkbox"]):active {
-    scale: .966;
+  button:enabled:active,
+  nav a:active,
+  summary:active,
+  label:has(input[type="radio"]):active,
+  label:has(input[type="checkbox"]):active {
+    scale: 0.966;
     transition-duration: 65ms;
   }
-  .symptom-chip[aria-pressed=true], .active-tab svg, [data-layout] input:checked + span {
+  .symptom-chip[aria-pressed="true"],
+  .active-tab svg,
+  [data-layout] input:checked + span {
     animation: settle 250ms ease-out;
   }
   .botanical {
     transform-origin: 50% 85%;
-    animation: unfurl 480ms cubic-bezier(.22,.75,.35,1);
+    animation: unfurl 480ms cubic-bezier(0.22, 0.75, 0.35, 1);
     transition: filter 240ms ease;
   }
-  [data-step=back] { --step-x:-12px; }
-  [data-step] fieldset { animation: step-in 210ms ease-out; }
-  .nav-highlight { transition: transform 280ms cubic-bezier(.24,.78,.26,1); }
-  .month-wheel { animation: month-in 320ms ease-out; }
-  .month-segment { animation: trace-day 185ms ease-out backwards; }
+  [data-step="back"] {
+    --step-x: -12px;
+  }
+  [data-step] fieldset {
+    animation: step-in 210ms ease-out;
+  }
+  .nav-highlight {
+    transition: transform 280ms cubic-bezier(0.24, 0.78, 0.26, 1);
+  }
+  .month-wheel {
+    animation: month-in 140ms ease-out;
+  }
+  .month-segment {
+    animation: trace-day 185ms ease-out backwards;
+  }
   .today-mark {
     stroke: var(--primary);
     stroke-width: 0;
     animation: today-glow 1250ms ease-in-out 450ms 2;
   }
-  .save-check, dialog[open] { animation: confirm-save 175ms ease-out; }
-  .save-check svg path { stroke-dasharray: 25; animation: draw-check 260ms ease-out; }
+  .save-check,
+  dialog[open] {
+    animation: confirm-save 175ms ease-out;
+  }
+  .save-check svg path {
+    stroke-dasharray: 25;
+    animation: draw-check 260ms ease-out;
+  }
 }
-html:is([data-no-motion],[data-system-reduce]) *,
-html:is([data-no-motion],[data-system-reduce]) *::before,
-html:is([data-no-motion],[data-system-reduce]) *::after {
+html:is([data-no-motion], [data-system-reduce]) *,
+html:is([data-no-motion], [data-system-reduce]) *::before,
+html:is([data-no-motion], [data-system-reduce]) *::after {
   animation: none !important;
   transition: none !important;
   scroll-behavior: auto !important;
 }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
 }
-html:is([data-no-motion],[data-system-reduce]) :is(button,summary,a,label):active {
- scale: 1;
+html:is([data-no-motion], [data-system-reduce]) :is(button, summary, a, label):active {
+  scale: 1;
 }
 
 /* Focus follows the calendar sector via its SVG stroke, not its bounding box. */
 .month-wheel path[role="button"] {
   -webkit-tap-highlight-color: transparent;
   outline: none;
+}
+
+/* ATHENE — Jardín de días */
+html {
+  scroll-padding-block: 5rem 7rem;
+}
+:root:not(.dark) {
+  --background: #fbf6ee;
+  --foreground: #36232a;
+  --primary: #792644;
+  --accent: #f3dfdc;
+  --border: #ddcfc4;
+  --muted-foreground: #69575c;
+  --sage: #365947;
+}
+html[data-look="herbario"]:not(.dark) {
+  --background: #f3f4e9;
+  --primary: #2a564a;
+  --accent: #dce6d6;
+  --foreground: #213830;
+  --border: #c4d0b7;
+}
+html[data-look="herbario"] .garden-hero .botanical {
+  filter: sepia(0.8) hue-rotate(62deg);
+}
+html[data-look="herbario"] .garden-hero h1 {
+  font: 500 1.8rem/1.2 var(--font-sans);
+}
+html[data-look="cuaderno"]:not(.dark) {
+  --background: #fff3ef;
+  --primary: #772142;
+  --accent: #eed6cb;
+}
+html[data-look="cuaderno"] .garden-hero {
+  grid-template-columns: 1fr;
+  text-align: center;
+}
+html[data-look="cuaderno"] .garden-hero .botanical {
+  grid-row: 1;
+  max-height: 11rem;
+  margin-bottom: 1rem;
+}
+html[data-look="cuaderno"] .cta {
+  border-radius: 6px;
+}
+.garden :where(button),
+.welcome button {
+  min-height: 48px;
+}
+button,
+summary {
+  cursor: pointer;
+  max-width: 100%;
+}
+button:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+.mast,
+.dock {
+  background: var(--background);
+  border-bottom: 1px solid var(--border);
+  z-index: 25;
+}
+.mast {
+  position: sticky;
+  top: 0;
+}
+.mast > div,
+.dock > div {
+  max-width: 42rem;
+  margin: auto;
+  display: flex;
+  align-items: center;
+  padding: 0.35rem 4%;
+}
+.mast a,
+.mast button {
+  min-height: 48px;
+  min-width: 48px;
+  display: grid;
+  place-items: center;
+  color: var(--primary);
+}
+.mast a:first-child {
+  margin-right: auto;
+}
+.dock {
+  position: fixed;
+  inset: auto 0 0;
+  border-top: 1px solid var(--border);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+.dock > div {
+  padding-inline: 1%;
+}
+.dock a {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+  text-align: center;
+  justify-content: center;
+  min-height: 58px;
+  color: var(--muted-foreground);
+  font-size: 0.8rem;
+  line-height: 1.3;
+  border-radius: 16px;
+}
+.dock [aria-current],
+.mast a:last-child[aria-current] {
+  color: var(--primary);
+  background: var(--accent);
+  font-weight: 600;
+  border-radius: 16px;
+}
+.dock svg,
+.mast svg,
+.row-link svg,
+.cta svg {
+  height: 22px;
+  width: 22px;
+  stroke-width: 1.65;
+  flex: none;
+}
+.garden > main {
+  max-width: 40rem;
+  margin: auto;
+  padding: 1.4rem clamp(16px, 5%, 32px) calc(8rem + env(safe-area-inset-bottom));
+  outline: none;
+}
+.garden-hero {
+  display: grid;
+  grid-template-columns: 56% 44%;
+  align-items: center;
+}
+.garden-hero img {
+  max-height: 12rem;
+}
+.garden-hero h1,
+.welcome h1,
+.stack > h1,
+.stack > h2,
+.garden h2:not([class]) {
+  font: 500 clamp(2.25rem, 10vw, 3rem)/1.05 var(--font-serif);
+  letter-spacing: -0.025em;
+  margin-bottom: 0.6rem;
+}
+.stack > h2,
+.garden h2:not([class]) {
+  font-size: 2rem;
+}
+.kicker {
+  color: var(--primary);
+  font-size: 0.77rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  font-weight: 500;
+  margin-bottom: 0.65rem;
+}
+.hint {
+  font-size: 0.92rem;
+  line-height: 1.5;
+  color: var(--muted-foreground);
+}
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  min-width: 0;
+}
+.cta,
+.secondary {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 52px;
+  border-radius: 28px;
+  padding: 0.85rem 1.15rem;
+  width: 100%;
+  font-weight: 500;
+}
+.cta {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+.secondary {
+  color: var(--primary);
+  border: 1px solid;
+}
+.setting,
+.row-link {
+  display: flex;
+  gap: 0.85rem;
+  align-items: center;
+  width: 100%;
+  padding: 1rem 0;
+  text-align: left;
+  border-top: 1px solid var(--border);
+  color: var(--primary);
+}
+.setting {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  padding: 0.8rem 0;
+}
+.row-link strong {
+  font: 500 1.55rem/1.2 var(--font-serif);
+  color: var(--foreground);
+}
+.week,
+.seg {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  text-align: center;
+  gap: 3px;
+}
+.week button,
+.seg button {
+  flex: 1;
+  color: var(--primary);
+  border-radius: 15px;
+  min-width: 0;
+}
+.week [data-saved="true"] {
+  background: var(--accent);
+  font-weight: 600;
+  text-decoration: underline;
+}
+.week [aria-current="date"] {
+  outline: 1px solid var(--primary);
+}
+.seg {
+  padding: 4px;
+  background: var(--accent);
+  border-radius: 17px;
+  margin: 1rem 0;
+}
+.seg [aria-pressed="true"] {
+  background: var(--background);
+  font-weight: 600;
+}
+.fold {
+  border-top: 1px solid var(--border);
+  padding: 0.45rem 0;
+}
+.fold > summary {
+  color: var(--primary);
+  padding: 0.85rem 0;
+  font-weight: 500;
+}
+.fold[open] > summary {
+  margin-bottom: 0.5rem;
+}
+:is(.stack, .fold, .sheet, .welcome, figure)
+  :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 48px;
+  font-size: 1rem;
+  margin: 0.4rem 0 0.6rem;
+  padding: 0.65rem;
+  border: 1px solid var(--muted-foreground);
+  border-radius: 12px;
+  background: var(--background);
+  color: var(--foreground);
+}
+.setting input[type="checkbox"] {
+  width: 24px;
+  height: 24px;
+  accent-color: var(--primary);
+}
+.sheet {
+  width: calc(100% - 1rem);
+  max-width: 29rem;
+  max-height: 93dvh;
+  margin: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface);
+  color: var(--foreground);
+  border-radius: 22px;
+  scroll-padding-block: 7rem;
+}
+.sheet::backdrop {
+  background: #21111cb0;
+}
+html:has(dialog[open]) {
+  overflow: hidden;
+}
+.garden label:has(input[type="radio"]:focus-visible) {
+  outline: 3px solid var(--sage);
+  outline-offset: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden > main {
+    animation: confirm-save 0.18s ease-out;
+  }
+  .dock a[aria-current] svg {
+    animation: settle 0.18s ease-out;
+  }
+}
+@media (max-height: 460px) {
+  .mast {
+    position: static;
+  }
+  .sheet header,
+  .sheet footer {
+    position: static;
+  }
+  .dock a {
+    min-height: 46px;
+  }
+  .dock svg {
+    display: none;
+  }
+}
+@media (min-width: 768px) {
+  .garden > main {
+    max-width: 46rem;
+  }
+  .mast > div {
+    padding-inline: 0;
+  }
+}
+.mast a:first-child span {
+  white-space: nowrap;
+  font-size: clamp(20px, 6vw, 26px);
+}
+.garden {
+  container-type: inline-size;
+}
+@container (max-width:17rem) {
+  .garden-hero {
+    grid-template-columns: 1fr;
+  }
+  .garden-hero img {
+    grid-row: 1;
+    max-height: 110px;
+  }
+  .garden-hero h1,
+  .garden main h1 {
+    font-size: 1.5rem;
+  }
+  .garden .dock a {
+    font-size: 0.65rem;
+  }
+  .seg {
+    flex-wrap: wrap;
+  }
+  .seg button {
+    flex-basis: 100%;
+  }
+  figure .relative.aspect-square span {
+    font-size: 14px;
+  }
+  figure .relative.aspect-square strong {
+    font-size: 27px;
+  }
+}
+@media (max-width: 380px) {
+  .sheet footer button {
+    padding-inline: 10px;
+  }
+  .garden-hero h1 {
+    font-size: clamp(2.05rem, 9vw, 2.5rem);
+  }
 }

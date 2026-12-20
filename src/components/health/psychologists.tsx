@@ -1,18 +1,26 @@
+import { useAppState } from "@/lib/storage";
+import { preferences } from "@/lib/actions";
 import { useEffect, useRef, useState } from "react";
 import { ArrowUpRight, ChevronRight, UsersRound, X } from "lucide-react";
 import { directoryBase, findPsychologists, psychologists } from "@/lib/psychologists";
 import { Eyebrow, Note } from "../primitives";
 
-const regions = psychologists.map((p) => p.region).sort((a, b) => a.localeCompare(b, "es"));
+const regions = [...new Set(psychologists.map((p) => p.region))].sort((a, b) =>
+  a.localeCompare(b, "es"),
+);
 const field =
   "min-h-12 w-full min-w-0 rounded-md border border-border bg-surface px-3 text-base text-foreground";
 
 export function PsychologistDirectory() {
+  const favorites = useAppState()?.settings?.favorites ?? [];
+  const [only, filter] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [online, setOnline] = useState(false);
   const [region, setRegion] = useState("");
   const [query, setQuery] = useState("");
-  const matches = findPsychologists(query, region, online);
+  const matches = findPsychologists(query, region, online).filter(
+    (p) => !only || favorites.includes(p.slug),
+  );
   useEffect(() => {
     const back = (event: Event) => {
       if (!modal.current?.open || event.defaultPrevented) return;
@@ -43,6 +51,11 @@ export function PsychologistDirectory() {
       </button>
       <dialog
         ref={modal}
+        onClose={() => {
+          setQuery("");
+          setRegion("");
+          filter(false);
+        }}
         aria-label="Directorio de psicólogos"
         className="m-auto h-dvh max-h-none w-full max-w-xl overflow-y-auto overscroll-contain bg-background text-foreground backdrop:bg-black/50 sm:h-[90dvh] sm:rounded-xl"
       >
@@ -108,10 +121,29 @@ export function PsychologistDirectory() {
               onChange={(event) => setQuery(event.target.value)}
             />
           </label>
+          <label className="setting">
+            Solo favoritos
+            <input type="checkbox" checked={only} onChange={(e) => filter(e.target.checked)} />
+          </label>
+          <details className="fold">
+            <summary>Antes de pedir turno</summary>
+            <p>
+              Verificá la habilitación con el colegio o autoridad de la jurisdicción. Preguntá por
+              especialidad, orientación, horarios, modalidad, honorarios y cobertura.
+            </p>
+            <a
+              className="underline"
+              href="https://www.argentina.gob.ar/salud/buscador-nacional-de-profesionales-de-la-salud"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Consultar el buscador oficial ↗
+            </a>
+          </details>
           <Note>
-            Selección de perfiles públicos de MundoPsicologos. Confirmá matrícula, modalidad,
-            cobertura y disponibilidad antes de pedir turno. Las fichas se abren en el navegador con
-            conexión.
+            Fichas externas de MundoPsicologos. Modalidad y matrícula sin verificar. Confirmá
+            matrícula, modalidad, cobertura y disponibilidad antes de pedir turno. Las fichas se
+            abren en el navegador con conexión.
           </Note>
           <p role="status" className="text-sm font-medium text-primary">
             {matches.length === 1 ? "1 perfil" : matches.length + " perfiles"} ·{" "}
@@ -142,6 +174,21 @@ export function PsychologistDirectory() {
                       Ver ficha <ArrowUpRight className="size-4" aria-hidden />
                     </span>
                   </a>
+                  <button
+                    className="text-primary"
+                    aria-pressed={favorites.includes(person.slug)}
+                    onClick={() =>
+                      preferences({
+                        favorites: favorites.includes(person.slug)
+                          ? favorites.filter((x) => x !== person.slug)
+                          : [...favorites, person.slug],
+                      })
+                    }
+                  >
+                    {favorites.includes(person.slug)
+                      ? "★ Quitar de favoritos"
+                      : "☆ Guardar en favoritos"}
+                  </button>
                 </li>
               ))}
             </ul>
@@ -152,6 +199,7 @@ export function PsychologistDirectory() {
                 type="button"
                 className="min-h-11 text-primary underline"
                 onClick={() => {
+                  filter(false);
                   setRegion("");
                   setQuery("");
                 }}

@@ -2,7 +2,10 @@ import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useAppState } from "@/lib/storage";
 import { addDays, formatLongDate, isISODate, todayISO } from "@/lib/dates";
-import { QuickLog } from "./quick-log";
+import { DayDialog } from "../cycle/day-editor";
+import { PsychologistDirectory } from "../health/psychologists";
+import { useToday } from "@/lib/use-today";
+import { Reflection } from "./reflection";
 import { Wellbeing } from "./wellbeing";
 import { Botanical } from "../botanical";
 import { Eyebrow } from "../primitives";
@@ -10,8 +13,10 @@ import { Eyebrow } from "../primitives";
 export function DiaryView() {
   const state = useAppState();
   const [selected, setSelected] = useState<string | null>(null);
+  const [open, setOpen] = useState("");
+  const today = useToday();
   if (!state?.profile) return null;
-  const today = todayISO();
+
   const date = selected && selected < today ? selected : today;
   const previous = addDays(date, -1);
   const arrow =
@@ -72,8 +77,35 @@ export function DiaryView() {
             </button>
           </div>
         </header>
-        <QuickLog state={state} profile={state.profile} today={today} date={date} />
-        <Wellbeing state={state} today={date} />
+        <div className="stack">
+          <button className="cta" onClick={() => setOpen(selected ? date : todayISO())}>
+            {state.entries[date] || state.periods.includes(date)
+              ? "Editar registro"
+              : "Registrar mi día"}
+          </button>
+          {state.entries[date] && (
+            <p className="hint">
+              {[
+                state.entries[date]?.flow,
+                state.entries[date]?.emotion,
+                ...(state.entries[date]?.symptoms ?? []),
+              ]
+                .filter(Boolean)
+                .join(" · ")}
+            </p>
+          )}
+        </div>
+        {open && <DayDialog date={open} state={state} close={() => setOpen("")} />}
+        {state.profile.emotional === "si" ? (
+          <Wellbeing state={state} today={date} live={!selected} />
+        ) : (
+          <details className="fold">
+            <summary>Registrar ánimo y energía</summary>
+            <Wellbeing state={state} today={date} live={!selected} />
+          </details>
+        )}
+        <Reflection state={state} today={today} edit={setOpen} />
+        <PsychologistDirectory />
       </div>
       <div className="hidden md:block">
         <Botanical name="hibisco" className="sticky top-24" />

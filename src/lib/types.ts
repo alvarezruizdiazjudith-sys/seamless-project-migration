@@ -17,7 +17,18 @@ export type Profile = {
 
 export type Answers = Omit<Profile, "completedAt">;
 
+export const FLOW = ["Manchado", "Leve", "Moderado", "Abundante"] as const;
 export type DailyEntry = {
+  note?: string;
+  emotion?: string;
+  pain?: string;
+  sleep?: string;
+  impact?: string;
+  stress?: string;
+  discharge?: string;
+  intimacy?: string;
+  moments?: string[];
+  flow?: (typeof FLOW)[number];
   symptoms: string[];
   mood: number | null;
   energy: number | null;
@@ -30,6 +41,13 @@ export const CONTROL_TYPES = [
   "Colposcopía",
   "Ecografía",
   "Mamografía",
+  "Laboratorio",
+  "Medicación",
+  "Vacunación",
+  "Antecedente",
+  "Alergia",
+  "Anticonceptivo",
+  "Pregunta",
   "Otro",
 ] as const;
 
@@ -40,13 +58,26 @@ export type Control = {
   type: ControlType;
   date: string;
   note: string;
+  status?: string;
 };
 
 export type AppState = {
-  version: 1;
+  version: 2;
+  settings?: {
+    paused?: boolean;
+    look?: string;
+    discreet?: boolean;
+    stage?: string;
+    favorites?: string[];
+    time?: string;
+    daily?: boolean;
+    visits?: boolean;
+  };
   profile: Profile | null;
   /** ISO dates on which a period started, sorted ascending. */
   periods: string[];
+  /** Last bleeding date, inclusive, keyed by the corresponding start. */
+  ends?: Record<string, string>;
   entries: Record<string, DailyEntry>;
   controls: Control[];
 };

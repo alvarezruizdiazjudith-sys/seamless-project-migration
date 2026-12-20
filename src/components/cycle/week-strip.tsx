@@ -5,7 +5,7 @@ import { cn } from "@/lib/cn";
 
 const KIND_LABEL = {
   start: "inicio de menstruación registrado",
-  period: "sangrado estimado",
+  period: "sangrado registrado",
   estimated: "posible inicio estimado",
 } as const;
 
@@ -25,7 +25,10 @@ export function WeekStrip({
         {days.map((d) => {
           const kind = periodDayKind(state, insight, d);
           const logged = Boolean(
-            state.entries[d]?.symptoms.length || state.entries[d]?.mood || state.entries[d]?.energy,
+            state.entries[d]?.flow ||
+            state.entries[d]?.symptoms.length ||
+            state.entries[d]?.mood ||
+            state.entries[d]?.energy,
           );
           const isToday = d === today;
           const desc = [
@@ -47,7 +50,6 @@ export function WeekStrip({
                   "flex aspect-square w-full max-w-10 items-center justify-center rounded-full text-sm tabular-nums",
                   kind === "start" && "bg-primary text-primary-foreground",
                   kind === "period" && "bg-accent text-accent-foreground",
-                  kind === "estimated" && "border border-dashed border-primary text-foreground",
                   !kind && isToday && "border border-foreground",
                   isToday && kind && "ring-2 ring-foreground ring-offset-2 ring-offset-background",
                 )}

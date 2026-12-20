@@ -1,0 +1,357 @@
+import { useStorageError } from "@/lib/storage";
+import { useEffect, useRef, useState } from "react";
+import { FLOW, type AppState, type DailyEntry } from "@/lib/types";
+import { addDays, formatDayMonth, formatLongDate, todayISO } from "@/lib/dates";
+import { deleteEntry, saveDay, overlaps } from "@/lib/actions";
+import { DEFAULT_SYMPTOMS, quickSymptoms } from "@/lib/personalization";
+import { buttonStyles, Chip, Eyebrow } from "../primitives";
+
+export function DayEditor({
+  date,
+  state,
+  close,
+}: {
+  date: string;
+  state: AppState;
+  close: () => void;
+}) {
+  const error = useStorageError();
+  const [snapshot] = useState(state);
+  const [moment, setMoment] = useState("");
+  const [failed, setFailed] = useState(false);
+  const initial = state.periods.includes(date);
+  const [starts, setStarts] = useState(initial);
+  const [end, setEnd] = useState(state.ends?.[date] ?? "");
+  const [entry, setEntry] = useState<DailyEntry>(
+    state.entries[date] ?? { symptoms: [], mood: null, energy: null },
+  );
+  const [erase, setErase] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const prior = state.periods.filter((d) => d < date).at(-1);
+  const next = state.periods.find((d) => d > date);
+  const limit = next ? addDays(next, -1) : todayISO();
+  const options = [
+    ...new Set([
+      ...(state.profile ? quickSymptoms(state.profile) : []),
+      ...(state.settings?.stage === "Posparto" || state.settings?.stage === "Lactancia"
+        ? ["Molestias al amamantar", "Dolor de espalda"]
+        : state.settings?.stage === "Embarazo"
+          ? ["Náuseas", "Acidez"]
+          : ["Perimenopausia", "Menopausia"].includes(state.settings?.stage ?? "")
+            ? ["Sofocos", "Sudoración nocturna", "Sequedad vaginal"]
+            : []),
+      ...DEFAULT_SYMPTOMS,
+      "Sofocos",
+      "Insomnio",
+      "Ansiedad",
+      "Sin síntomas",
+      ...entry.symptoms,
+    ]),
+  ];
+  const input = "min-h-12 min-w-0 w-full rounded-md border border-border bg-background px-2";
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (erase) {
+          if (snapshot === state && deleteEntry(date)) close();
+          else setFailed(true);
+          return;
+        }
+        if (initial && !starts && !confirm) {
+          setConfirm(true);
+          return;
+        }
+        const updated = moment.trim()
+          ? { ...entry, moments: [...(entry.moments ?? []), moment.trim()] }
+          : entry;
+        if (snapshot !== state || !saveDay(date, updated, starts, end)) {
+          setFailed(true);
+          return;
+        }
+        close();
+      }}
+    >
+      <header className="sticky top-0 z-10 border-b border-border bg-surface px-5 py-4">
+        <Eyebrow>Registro diario · {date.slice(0, 4)}</Eyebrow>
+        <h2 className="mt-1 font-serif text-3xl font-medium first-letter:uppercase">
+          {formatLongDate(date)}
+        </h2>
+      </header>
+      {erase ? (
+        <p className="p-5">
+          Se borrarán los síntomas, el sangrado diario, las emociones y las notas de esta fecha. Se
+          conservarán el inicio y el fin del período.
+        </p>
+      ) : confirm ? (
+        <p className="p-5">
+          ¿Quitar el inicio del {formatDayMonth(date)} y su fecha de fin? Se conservarán los
+          registros diarios.
+        </p>
+      ) : (
+        <div className="flex flex-col gap-5 p-5">
+          {!initial && overlaps(state, date) ? (
+            <p>
+              {prior && prior < date && state.ends?.[prior] && state.ends[prior]! >= date
+                ? "Período iniciado el " +
+                  formatDayMonth(prior) +
+                  ". Editá el inicio para cambiar su duración."
+                : "Hay un inicio en un día vecino. Podés registrar sangrado sin crear otro inicio o corregir la fecha anterior."}
+            </p>
+          ) : (
+            <>
+              <label className="flex min-h-12 items-center gap-3 font-medium text-primary">
+                <input
+                  type="checkbox"
+                  className="size-5 accent-primary"
+                  checked={starts}
+                  onChange={(e) => setStarts(e.target.checked)}
+                />
+                Inicio del período
+              </label>
+              {starts && (
+                <label className="flex min-w-0 flex-col gap-2 text-sm">
+                  Último día de sangrado (opcional)
+                  <input
+                    className={input}
+                    type="date"
+                    min={date}
+                    max={limit}
+                    value={end}
+                    onChange={(e) => setEnd(e.target.value)}
+                  />
+                  {end ? (
+                    <button
+                      type="button"
+                      className="min-h-11 self-start text-primary underline"
+                      onClick={() => setEnd("")}
+                    >
+                      Quitar fecha de fin
+                    </button>
+                  ) : (
+                    <span className="text-muted-foreground">
+                      Si todavía sigue, dejalo en blanco.
+                    </span>
+                  )}
+                </label>
+              )}
+            </>
+          )}
+          {state.settings?.stage === "Menopausia" && entry.flow && (
+            <p role="status">
+              Si aparece sangrado después de la menopausia, consultá con un profesional de salud.
+            </p>
+          )}
+          <fieldset>
+            <legend className="mb-2 font-medium">Sangrado de este día</legend>
+            <div className="flex flex-wrap gap-2">
+              {FLOW.map((f) => (
+                <Chip
+                  key={f}
+                  pressed={entry.flow === f}
+                  onClick={() => {
+                    const updated = { ...entry };
+                    if (entry.flow === f) delete updated.flow;
+                    else updated.flow = f;
+                    setEntry(updated);
+                  }}
+                >
+                  {f}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+          <label>
+            Emoción del día
+            <input
+              maxLength={70}
+              placeholder="En calma, alegre, frustrada…"
+              value={entry.emotion ?? ""}
+              onChange={(e) => setEntry({ ...entry, emotion: e.target.value })}
+            />
+          </label>
+          <div className="grid grid-cols-2 gap-3">
+            {(["mood", "energy"] as const).map((k) => (
+              <label key={k} className="flex min-w-0 flex-col gap-2">
+                {k === "mood" ? "Ánimo" : "Energía"}
+                <select
+                  className={input}
+                  value={entry[k] ?? ""}
+                  onChange={(e) => setEntry({ ...entry, [k]: Number(e.target.value) || null })}
+                >
+                  <option value="">Sin dato</option>
+                  {(k === "mood"
+                    ? ["Muy bajo", "Bajo", "Neutro", "Bien", "Muy bien"]
+                    : ["Agotada", "Baja", "Media", "Buena", "Alta"]
+                  ).map((v, i) => (
+                    <option key={v} value={i + 1}>
+                      {v}
+                    </option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+          <fieldset>
+            <legend className="mb-2 font-medium">Síntomas</legend>
+            <div className="flex flex-wrap gap-2">
+              {options.map((s) => (
+                <Chip
+                  key={s}
+                  pressed={entry.symptoms.includes(s)}
+                  onClick={() =>
+                    setEntry({
+                      ...entry,
+                      symptoms: entry.symptoms.includes(s)
+                        ? entry.symptoms.filter((x) => x !== s)
+                        : s === "Sin síntomas"
+                          ? [s]
+                          : [...entry.symptoms.filter((x) => x !== "Sin síntomas"), s],
+                    })
+                  }
+                >
+                  {s}
+                </Chip>
+              ))}
+            </div>
+          </fieldset>
+          <details className="fold">
+            <summary>Dolor, impacto, sueño y estrés</summary>
+            {(["pain", "impact", "sleep", "stress"] as const).map((field, i) => (
+              <label key={field}>
+                {["Dolor · 0 a 10", "Impacto en mi rutina", "Sueño", "Estrés"][i]}
+                <select
+                  value={entry[field] ?? ""}
+                  onChange={(e) => setEntry({ ...entry, [field]: e.target.value })}
+                >
+                  <option value="">Sin dato</option>
+                  {(i === 0
+                    ? Array.from({ length: 11 }, (_, n) => String(n))
+                    : i === 1
+                      ? ["Sin cambios", "Modifiqué actividades", "Tuve que parar"]
+                      : i === 2
+                        ? ["Malo", "Regular", "Reparador"]
+                        : ["Bajo", "Medio", "Alto"]
+                  ).map((x) => (
+                    <option key={x}>{x}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </details>
+          <details className="fold">
+            <summary>Salud íntima · opcional</summary>
+            <label>
+              Flujo vaginal
+              <input
+                maxLength={100}
+                value={entry.discharge ?? ""}
+                onChange={(e) => setEntry({ ...entry, discharge: e.target.value })}
+              />
+            </label>
+            <label>
+              Actividad sexual o anticoncepción
+              <input
+                maxLength={100}
+                value={entry.intimacy ?? ""}
+                onChange={(e) => setEntry({ ...entry, intimacy: e.target.value })}
+              />
+            </label>
+          </details>
+          <label>
+            Nota privada
+            <textarea
+              rows={3}
+              value={entry.note ?? ""}
+              maxLength={2000}
+              placeholder="¿Qué necesitás recordar?"
+              onChange={(e) => setEntry({ ...entry, note: e.target.value })}
+            />
+          </label>
+          {entry.moments?.map((text, i) => (
+            <div key={i}>
+              <p>{text}</p>
+              <button
+                type="button"
+                className="text-primary"
+                onClick={() =>
+                  setEntry({ ...entry, moments: entry.moments?.filter((_, j) => j !== i) ?? [] })
+                }
+              >
+                Quitar momento
+              </button>
+            </div>
+          ))}
+          <label>
+            Otro momento del día
+            <input
+              maxLength={300}
+              value={moment}
+              onChange={(e) => setMoment(e.target.value)}
+              placeholder="Por la tarde me sentí…"
+            />
+          </label>
+          {state.entries[date] && (
+            <button className="text-destructive" type="button" onClick={() => setErase(true)}>
+              Borrar registro del día
+            </button>
+          )}
+        </div>
+      )}
+      <footer className="sticky bottom-0 flex flex-wrap justify-between gap-2 border-t border-border bg-surface p-3">
+        {failed && (
+          <p role="alert" className="w-full text-sm text-destructive">
+            {error ?? "El registro cambió o la fecha ya no es válida. Cerrá y revisá el día."}
+          </p>
+        )}
+        <button
+          type="button"
+          className={buttonStyles.ghost}
+          onClick={() => (erase ? setErase(false) : confirm ? setConfirm(false) : close())}
+        >
+          Cancelar
+        </button>
+        <button type="submit" className={buttonStyles.primary}>
+          {erase
+            ? "Sí, borrar"
+            : confirm
+              ? "Sí, quitar"
+              : starts && !initial
+                ? "Registrar inicio"
+                : "Guardar día"}
+        </button>
+      </footer>
+    </form>
+  );
+}
+
+export function DayDialog({
+  state,
+  date,
+  close,
+}: {
+  state: AppState;
+  date: string;
+  close: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  useEffect(() => {
+    const el = dialog.current!;
+    el.showModal();
+    function back(e: Event) {
+      if (el.open && !e.defaultPrevented) {
+        e.preventDefault();
+        el.close();
+      }
+    }
+    window.addEventListener("athene-back", back);
+    return () => {
+      window.removeEventListener("athene-back", back);
+    };
+  }, []);
+  return (
+    <dialog ref={dialog} className="sheet" aria-label="Editar día" onClose={close}>
+      <DayEditor state={state} date={date} close={() => dialog.current?.close()} />
+    </dialog>
+  );
+}

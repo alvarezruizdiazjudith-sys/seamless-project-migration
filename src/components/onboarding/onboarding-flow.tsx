@@ -20,6 +20,8 @@ export function OnboardingFlow({
   onClose?: () => void;
   editField?: keyof Answers | undefined;
 }) {
+  const [failed, setFailed] = useState(false);
+  const [baseline] = useState(initial);
   const [stage, setStage] = useState<Stage>(initial ? "questions" : "intro");
   const [answers, setAnswers] = useState<Answers>(initial ?? emptyAnswers);
   const [index, setIndex] = useState(0);
@@ -78,13 +80,22 @@ export function OnboardingFlow({
   });
 
   const skip = () => {
-    if (initial) return next();
+    if (initial) {
+      setAnswers((a) => ({ ...a, [question.id]: initial[question.id] }));
+      return next();
+    }
     const q = question;
     setAnswers((a) => ({ ...a, [q.id]: q.kind === "multi" ? [] : null }));
     next();
   };
   const finish = () => {
-    saveProfile(answers);
+    if (
+      (baseline && JSON.stringify(baseline) !== JSON.stringify(initial)) ||
+      !saveProfile(answers)
+    ) {
+      setFailed(true);
+      return;
+    }
     if (!initial) window.scrollTo(0, 0);
     onClose?.();
   };
@@ -93,6 +104,14 @@ export function OnboardingFlow({
     return <Intro headingRef={headingRef} onStart={() => setStage("questions")} />;
   }
 
+  if (stage === "summary" && failed)
+    return (
+      <div role="alert" className="stack p-6">
+        No pudimos guardar. Revisá el espacio disponible o si cambió tu perfil en otra ventana.
+        <button onClick={() => setFailed(false)}>Volver al resumen</button>
+        <button onClick={onClose}>Cancelar</button>
+      </div>
+    );
   if (stage === "summary") {
     return (
       <Summary
@@ -114,6 +133,7 @@ export function OnboardingFlow({
   const isName = question.kind === "text";
   return (
     <div data-onboarding-page className="flex h-dvh flex-col bg-background">
+      {failed && <p role="alert">No pudimos guardar. Volvé a intentarlo.</p>}
       <header className="mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 pt-2 md:px-8 md:pt-5">
         <button
           type="button"
@@ -136,7 +156,7 @@ export function OnboardingFlow({
           }
           className={cn(buttonStyles.ghost, "justify-self-end text-primary")}
         >
-          {editField ? "Limpiar" : "Omitir"}
+          {editField ? "Limpiar" : initial ? "Conservar" : "Omitir"}
         </button>
       </header>
       <div

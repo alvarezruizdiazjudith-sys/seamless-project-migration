@@ -1,6 +1,6 @@
-# Seamless Project Migration
+# ATHENE 2.0
 
-/skill:migrate-external-project Source: v0. Migrate the attached project into Lovable.
+App de bienestar y registro personal. [Cambios y precauciones](android/VERSION-2.md) · [Compilación Android y pruebas](android/README.md) · [Versiones descargables](https://github.com/alvarezruizdiazjudith-sys/seamless-project-migration/releases)
 
 This project was built with [Lovable](https://lovable.dev).
 

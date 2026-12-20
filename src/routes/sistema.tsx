@@ -56,7 +56,10 @@ function SistemaPage() {
         <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           {TOKENS.map(([token, name]) => (
             <li key={token} className="flex flex-col gap-2">
-              <span className="h-16 rounded-md border border-border" style={{ background: `var(--${token})` }} />
+              <span
+                className="h-16 rounded-md border border-border"
+                style={{ background: `var(--${token})` }}
+              />
               <span className="text-sm">{name}</span>
               <code className="font-mono text-xs text-muted-foreground">--{token}</code>
             </li>
@@ -85,9 +88,15 @@ function SistemaPage() {
       <section className="flex flex-col gap-5" aria-labelledby="controls-demo">
         <SectionHeading id="controls-demo" eyebrow="Componentes" title="Acciones" />
         <div className="flex flex-wrap gap-3">
-          <button type="button" className={buttonStyles.primary}>Primaria</button>
-          <button type="button" className={buttonStyles.secondary}>Secundaria</button>
-          <button type="button" className={buttonStyles.ghost}>Terciaria</button>
+          <button type="button" className={buttonStyles.primary}>
+            Primaria
+          </button>
+          <button type="button" className={buttonStyles.secondary}>
+            Secundaria
+          </button>
+          <button type="button" className={buttonStyles.ghost}>
+            Terciaria
+          </button>
         </div>
       </section>
 

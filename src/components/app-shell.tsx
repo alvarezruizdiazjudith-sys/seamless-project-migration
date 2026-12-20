@@ -1,142 +1,153 @@
-import { Link, useLocation } from "@tanstack/react-router";
-import { CircleDashed, HeartPulse, House, NotebookPen, UserRound } from "lucide-react";
-import { useAppState, useStorageError } from "@/lib/storage";
-import { cn } from "@/lib/cn";
-import { ThemeToggle } from "./theme-toggle";
-import { OnboardingFlow } from "./onboarding/onboarding-flow";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
+import { House, CircleDashed, NotebookPen, HeartPulse, UserRound, Sun, Moon } from "lucide-react";
+import { useTheme } from "next-themes";
+import { useEffect, useState } from "react";
+import { device } from "@/lib/device";
+import { useAppState, useStorageError, recoveryRequired } from "@/lib/storage";
+import { saveProfile } from "@/lib/actions";
+import { emptyAnswers } from "@/lib/types";
+import { Backup, Recovery } from "./profile/security";
+import { Botanical } from "./botanical";
 
 const NAV = [
-  { href: "/", label: "Inicio", Icon: House },
-  { href: "/ciclo", label: "Ciclo", Icon: CircleDashed },
+  { href: "/", label: "Hoy", Icon: House },
+  { href: "/ciclo", label: "Calendario", Icon: CircleDashed },
   { href: "/diario", label: "Diario", Icon: NotebookPen },
   { href: "/salud", label: "Salud", Icon: HeartPulse },
-  { href: "/perfil", label: "Perfil", Icon: UserRound },
 ] as const;
-
 export function Wordmark() {
+  return <span className="font-serif text-2xl tracking-[.24em] text-primary">ATHENE</span>;
+}
+function Welcome() {
+  const [name, setName] = useState("");
+  const navigate = useNavigate();
+  const error = useStorageError();
   return (
-    <span className="font-serif text-xl font-medium tracking-[0.32em] text-primary">ATHENE</span>
+    <main className="welcome mx-auto max-w-md px-6 py-7 text-center">
+      <Wordmark />
+      <Botanical name="magnolia" priority className="mx-auto my-3 h-[clamp(135px,26dvh,245px)]" />
+      <h1>Un espacio para vos</h1>
+      <p className="hint my-3">
+        Anotá cómo estás, seguí tu ciclo o prepará una consulta. Podés empezar sin responder
+        preguntas de salud.
+      </p>
+      <label>
+        Nombre o apodo (opcional)
+        <input
+          className="text-center"
+          autoComplete="off"
+          value={name}
+          maxLength={40}
+          onChange={(e) => setName(e.target.value)}
+        />
+      </label>
+      <p className="hint my-3">
+        Versión de prueba. Usá datos ficticios.{" "}
+        {device()
+          ? "Guardado local cifrado en Android."
+          : "Guardado sin cifrado en este navegador."}{" "}
+        No realiza diagnósticos ni reemplaza la consulta profesional.
+      </p>
+      <button
+        className="cta"
+        onClick={() => {
+          if (saveProfile({ ...emptyAnswers, name })) void navigate({ to: "/" });
+        }}
+      >
+        Comenzar
+      </button>
+      <button
+        className="my-2 text-primary"
+        onClick={() => {
+          if (saveProfile({ ...emptyAnswers, name, cycleRegularity: "none" }))
+            void navigate({ to: "/" });
+        }}
+      >
+        Empezar sin seguimiento menstrual
+      </button>
+      {error && <p role="alert">{error}</p>}
+      <Backup restore />
+    </main>
   );
 }
-
 export function AppShell({ children }: { children: React.ReactNode }) {
-  const pathname = useLocation({ select: (l) => l.pathname });
-  const state = useAppState();
-  const error = useStorageError();
-  const isActive = (href: string) => (href === "/" ? pathname === "/" : pathname.startsWith(href));
-
-  if (state === undefined) {
-    return (
-      <div className="flex min-h-dvh items-center justify-center" role="status">
-        <Wordmark />
-        <span className="sr-only">Cargando tus datos</span>
-      </div>
+  const state = useAppState(),
+    error = useStorageError();
+  const path = useLocation({ select: (l) => l.pathname });
+  const { resolvedTheme, setTheme } = useTheme();
+  const dark = resolvedTheme === "dark";
+  const active = NAV.findIndex((i) => i.href === path);
+  useEffect(() => {
+    if (!state?.profile) return;
+    document.documentElement.dataset["look"] = state.settings?.look ?? "jardin";
+    const s = state.settings;
+    const dates = state.controls
+      .filter((c) => (c.status ?? "Agendado") === "Agendado")
+      .map((c) => c.date);
+    device()?.reminders?.(
+      s?.daily || s?.visits
+        ? JSON.stringify({
+            daily: !!s.daily,
+            time: s.time ?? "09:00",
+            dates: s.visits ? dates : [],
+          })
+        : "",
+      false,
     );
-  }
-
-  if (!state.profile && pathname !== "/sistema") {
-    return <OnboardingFlow />;
-  }
-
+  }, [state?.settings, state?.controls, state?.profile]);
+  const loaded = !!state?.profile;
+  useEffect(() => {
+    const name = NAV.find((i) => i.href === path)?.label ?? "Perfil";
+    if (loaded) {
+      document.title = name + " · ATHENE";
+      document.querySelector<HTMLElement>("#contenido")?.focus({ preventScroll: true });
+      window.scrollTo(0, 0);
+    } else delete document.documentElement.dataset["look"];
+  }, [path, loaded]);
+  if (!state) return <div role="status">Cargando ATHENE…</div>;
+  if (recoveryRequired()) return <Recovery />;
+  if (!state.profile) return <Welcome />;
   return (
-    <div className="flex min-h-dvh flex-col">
-      <a
-        href="#contenido"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-surface focus:px-4 focus:py-2"
-      >
+    <div className="garden">
+      <a href="#contenido" className="sr-only focus:not-sr-only">
         Saltar al contenido
       </a>
-      <header className="sticky top-0 z-30 border-b border-border/70 bg-background/90 backdrop-blur">
-        <div className="mx-auto flex h-16 w-full max-w-5xl items-center justify-between gap-3 px-4 md:px-8">
-          <Link
-            to="/"
-            className="inline-flex min-h-11 items-center"
-            aria-label="ATHENE, ir al inicio"
-          >
+      <header className="mast">
+        <div>
+          <Link to="/" aria-label="ATHENE, ir a Hoy">
             <Wordmark />
           </Link>
-          <nav aria-label="Principal" className="hidden lg:block">
-            <ul className="flex items-center gap-1">
-              {NAV.map(({ href, label }) => (
-                <li key={href}>
-                  <Link
-                    to={href}
-                    aria-current={isActive(href) ? "page" : undefined}
-                    className={cn(
-                      "inline-flex min-h-11 items-center rounded-md px-3 text-sm transition-colors",
-                      isActive(href)
-                        ? "text-primary underline decoration-1 underline-offset-8"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {label}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </nav>
-          <ThemeToggle />
+          <button
+            onClick={() => setTheme(dark ? "light" : "dark")}
+            aria-label={dark ? "Tema claro" : "Tema oscuro"}
+          >
+            {dark ? <Sun /> : <Moon />}
+          </button>
+          <Link
+            to="/perfil"
+            aria-label="Perfil"
+            aria-current={path === "/perfil" ? "page" : undefined}
+          >
+            <UserRound />
+          </Link>
         </div>
         {error && (
-          <p
-            role="alert"
-            className="mx-auto max-w-5xl px-4 pb-3 text-sm font-medium text-destructive md:px-8"
-          >
+          <p role="alert" className="mx-auto max-w-lg p-2 text-sm text-destructive">
             {error}
           </p>
         )}
       </header>
-
-      <main
-        id="contenido"
-        tabIndex={-1}
-        className="mx-auto w-full max-w-5xl flex-1 scroll-mt-16 px-4 pt-6 pb-[calc(7rem+env(safe-area-inset-bottom))] md:px-8 md:pt-8 lg:pb-20 [&_section]:scroll-mt-20 [&_li]:scroll-mt-20 [&_input]:scroll-my-24"
-      >
+      <main id="contenido" key={path} tabIndex={-1}>
         {children}
       </main>
-
-      <nav
-        aria-label="Principal"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-border bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
-      >
-        <div className="relative mx-auto max-w-xl px-1">
-          <div aria-hidden className="pointer-events-none absolute inset-x-1 top-1">
-            <div
-              className="nav-highlight flex w-1/5 justify-center"
-              style={{
-                transform: `translateX(${NAV.findIndex((item) => isActive(item.href)) * 100}%)`,
-              }}
-            >
-              <span className="h-7 w-12 max-w-full rounded-full bg-accent" />
-            </div>
-          </div>
-          <ul className="relative flex items-stretch justify-between">
-            {NAV.map(({ href, label, Icon }) => {
-              const active = isActive(href);
-              return (
-                <li key={href} className="min-w-0 flex-1">
-                  <Link
-                    to={href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "flex min-h-16 flex-col items-center justify-center gap-0.5 py-1 text-xs transition-colors",
-                      active ? "font-semibold text-primary" : "text-muted-foreground",
-                    )}
-                  >
-                    <span
-                      className={cn(
-                        "flex h-7 w-12 max-w-full items-center justify-center rounded-full",
-                        active && "active-tab",
-                      )}
-                    >
-                      <Icon aria-hidden className="size-5" strokeWidth={active ? 2 : 1.5} />
-                    </span>
-                    {label}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+      <nav className="dock" aria-label="Principal">
+        <div>
+          {NAV.map(({ href, Icon, label }, i) => (
+            <Link key={href} to={href} aria-current={active === i ? "page" : undefined}>
+              <Icon aria-hidden />
+              {label}
+            </Link>
+          ))}
         </div>
       </nav>
     </div>

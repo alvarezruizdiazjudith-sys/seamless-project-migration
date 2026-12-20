@@ -1,0 +1,90 @@
+import { z } from "zod";
+import { FLOW, CONTROL_TYPES, emptyAnswers, type AppState } from "./types";
+import { isISODate } from "./dates";
+const date = z.string().refine(isISODate);
+const value = z.string().nullable().optional();
+const list = z.array(z.string());
+const profile = z
+  .strictObject({
+    name: value,
+    ageRange: value,
+    goals: list.optional(),
+    cycleRegularity: value,
+    cycleLength: value,
+    contraception: value,
+    symptoms: list.optional(),
+    history: list.optional(),
+    hpv: value,
+    endometriosis: value,
+    lastScreening: value,
+    emotional: value,
+    notifications: list.optional(),
+    completedAt: z.string().min(1),
+  })
+  .transform((p) => ({ ...emptyAnswers, ...p }))
+  .nullable();
+const level = z.number().int().min(1).max(5).nullable().default(null);
+const text = z.string().optional();
+const entry = z.strictObject({
+  flow: z.enum(FLOW).optional(),
+  symptoms: list.default([]),
+  mood: level,
+  energy: level,
+  note: text,
+  emotion: text,
+  pain: text,
+  sleep: text,
+  impact: text,
+  stress: text,
+  discharge: text,
+  intimacy: text,
+  moments: list.optional(),
+});
+const store = z.strictObject({
+  version: z.union([z.literal(1), z.literal(2)]),
+  profile,
+  periods: z.array(date),
+  ends: z.record(date, date).optional(),
+  entries: z.record(date, entry),
+  controls: z.array(
+    z.strictObject({
+      id: z.string().min(1),
+      type: z.enum(CONTROL_TYPES),
+      date,
+      note: z.string().default(""),
+      status: text,
+    }),
+  ),
+  settings: z
+    .strictObject({
+      paused: z.boolean().optional(),
+      look: z.enum(["jardin", "herbario", "cuaderno"]).optional(),
+      discreet: z.boolean().optional(),
+      stage: text,
+      favorites: list.optional(),
+      time: z
+        .string()
+        .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
+        .optional(),
+      daily: z.boolean().optional(),
+      visits: z.boolean().optional(),
+    })
+    .optional(),
+});
+export function parseState(raw: string): AppState {
+  const data = store.parse(JSON.parse(raw));
+  const sorted = data.periods.sort();
+  if (
+    new Set(sorted).size !== sorted.length ||
+    new Set(data.controls.map((c) => c.id)).size !== data.controls.length
+  )
+    throw Error("Duplicados");
+  for (const [start, end] of Object.entries(data.ends ?? {})) {
+    const i = sorted.indexOf(start),
+      next = sorted[i + 1];
+    if (i < 0 || end < start || (next && next <= end)) throw Error("Fechas incompatibles");
+  }
+  if (!data.profile && (sorted.length || data.controls.length || Object.keys(data.entries).length))
+    throw Error("Falta el perfil");
+  return { ...data, version: 2 } as AppState;
+}

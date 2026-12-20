@@ -14,6 +14,92 @@ public class Main extends Activity {
   android.widget.FrameLayout box;
   static final String BASE = "https://appassets.androidplatform.net/";
 
+  private android.widget.Button unlock;
+  private boolean started, authenticating, changing;
+  private volatile boolean locked;
+  private ValueCallback<Uri[]> picker;
+
+  private boolean usesLock() {
+    return getPreferences(MODE_PRIVATE).getBoolean("lock", false);
+  }
+
+  private void display(boolean block) {
+    locked = block;
+    if (usesLock() || android.os.Build.VERSION.SDK_INT < 33)
+      getWindow().addFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_SECURE);
+    web.setVisibility(block ? View.INVISIBLE : View.VISIBLE);
+    unlock.setVisibility(block ? View.VISIBLE : View.GONE);
+    if (!block && !started) {
+      started = true;
+      web.loadUrl(BASE);
+    }
+  }
+
+  private void authDone(boolean success) {
+    authenticating = false;
+    if (changing && success) {
+      getPreferences(MODE_PRIVATE).edit().putBoolean("lock", !usesLock()).apply();
+      web.evaluateJavascript("window.dispatchEvent(new Event('athene-settings'))", null);
+    }
+    changing = false;
+    if (success) display(false);
+  }
+
+  private void authenticate(boolean change) {
+    if (authenticating) return;
+    android.app.KeyguardManager km = getSystemService(android.app.KeyguardManager.class);
+    if (!km.isDeviceSecure()) {
+      Toast.makeText(
+              this,
+              "Configurá el bloqueo de pantalla de Android para continuar.",
+              Toast.LENGTH_LONG)
+          .show();
+      return;
+    }
+    changing = change;
+    authenticating = true;
+    try {
+      if (android.os.Build.VERSION.SDK_INT >= 30) biometric();
+      else
+        startActivityForResult(
+            km.createConfirmDeviceCredentialIntent("ATHENE", "Confirmá tu identidad"), 2);
+    } catch (Exception e) {
+      authDone(false);
+      Toast.makeText(this, "No se pudo iniciar el desbloqueo.", 1).show();
+    }
+  }
+
+  @android.annotation.TargetApi(30)
+  private void biometric() {
+    new android.hardware.biometrics.BiometricPrompt.Builder(this)
+        .setTitle("ATHENE")
+        .setSubtitle("Confirmá tu identidad")
+        .setAllowedAuthenticators(
+            android.hardware.biometrics.BiometricManager.Authenticators.BIOMETRIC_STRONG
+                | android.hardware.biometrics.BiometricManager.Authenticators.DEVICE_CREDENTIAL)
+        .build()
+        .authenticate(
+            new android.os.CancellationSignal(),
+            getMainExecutor(),
+            new android.hardware.biometrics.BiometricPrompt.AuthenticationCallback() {
+              public void onAuthenticationSucceeded(
+                  android.hardware.biometrics.BiometricPrompt.AuthenticationResult result) {
+                authDone(true);
+              }
+
+              public void onAuthenticationError(int code, CharSequence message) {
+                authDone(false);
+              }
+            });
+  }
+
+  @Override
+  protected void onStop() {
+    if (usesLock()) display(true);
+    super.onStop();
+  }
+
   public void onCreate(android.os.Bundle b) {
     super.onCreate(b);
     // Hide health data in Recents without blocking intentional screenshots.
@@ -22,6 +108,10 @@ public class Main extends Activity {
     box = new android.widget.FrameLayout(this);
     box.setBackgroundColor(0xfff7f2ea);
     box.addView(web);
+    unlock = new android.widget.Button(this);
+    unlock.setText("Desbloquear ATHENE");
+    unlock.setOnClickListener(v -> authenticate(false));
+    box.addView(unlock, new android.widget.FrameLayout.LayoutParams(-2, -2, Gravity.CENTER));
     setContentView(box);
     applyTheme(false);
     if (android.os.Build.VERSION.SDK_INT >= 35)
@@ -40,7 +130,25 @@ public class Main extends Activity {
     s.setDomStorageEnabled(true);
     s.setAllowFileAccess(false);
     s.setAllowContentAccess(false);
-    web.setWebChromeClient(new WebChromeClient());
+    web.setWebChromeClient(
+        new WebChromeClient() {
+          public boolean onShowFileChooser(
+              WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
+            if (locked || picker != null) return false;
+            picker = callback;
+            try {
+              startActivityForResult(
+                  new Intent(Intent.ACTION_OPEN_DOCUMENT)
+                      .addCategory(Intent.CATEGORY_OPENABLE)
+                      .setType("*/*"),
+                  3);
+            } catch (Exception e) {
+              picker = null;
+              return false;
+            }
+            return true;
+          }
+        });
     web.addJavascriptInterface(new Export(), "Athene");
     web.setWebViewClient(
         new WebViewClient() {
@@ -51,6 +159,7 @@ public class Main extends Activity {
               try {
                 startActivity(new Intent(Intent.ACTION_VIEW, u));
               } catch (Exception ignored) {
+                Toast.makeText(Main.this, "No se encontró un navegador", 1).show();
               }
             return true;
           }
@@ -79,7 +188,9 @@ public class Main extends Activity {
             return new WebResourceResponse("text/plain", "UTF-8", null);
           }
         });
-    web.loadUrl(BASE);
+    if (android.os.Build.VERSION.SDK_INT >= 33)
+      getOnBackInvokedDispatcher().registerOnBackInvokedCallback(0, () -> onBackPressed());
+    display(usesLock());
   }
 
   private void applyTheme(boolean dark) {
@@ -99,6 +210,7 @@ public class Main extends Activity {
   @Override
   protected void onResume() {
     super.onResume();
+    refreshNotices();
     web.evaluateJavascript(
         "document.documentElement.toggleAttribute('data-system-reduce',"
             + !android.animation.ValueAnimator.areAnimatorsEnabled()
@@ -106,7 +218,65 @@ public class Main extends Activity {
         null);
   }
 
+  @Override
+  public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
+    super.onRequestPermissionsResult(code, permissions, results);
+    if (code == 73) refreshNotices();
+  }
+
+  private void refreshNotices() {
+    new Reminder().onReceive(this, new Intent());
+    web.evaluateJavascript("window.dispatchEvent(new Event('athene-settings'))", null);
+  }
+
   public class Export {
+    @JavascriptInterface
+    public boolean permitted() {
+      return Reminder.allowed(Main.this);
+    }
+
+    @JavascriptInterface
+    public void reminders(String config, boolean request) {
+      runOnUiThread(
+          () -> {
+            if (request) {
+              if (!locked && android.os.Build.VERSION.SDK_INT >= 33 && !permitted())
+                requestPermissions(new String[] {"android.permission.POST_NOTIFICATIONS"}, 73);
+            } else Reminder.update(Main.this, config);
+          });
+    }
+
+    @JavascriptInterface
+    public boolean lockEnabled() {
+      return usesLock();
+    }
+
+    @JavascriptInterface
+    public void toggleLock() {
+      runOnUiThread(
+          () -> {
+            if (!locked) authenticate(true);
+          });
+    }
+
+    @JavascriptInterface
+    public String seal(String data) {
+      try {
+        return locked ? null : Vault.seal(data);
+      } catch (Exception e) {
+        return null;
+      }
+    }
+
+    @JavascriptInterface
+    public String open(String data) {
+      try {
+        return locked ? null : Vault.open(data);
+      } catch (Exception e) {
+        return null;
+      }
+    }
+
     @JavascriptInterface
     public boolean motionEnabled() {
       return android.animation.ValueAnimator.areAnimatorsEnabled();
@@ -128,21 +298,46 @@ public class Main extends Activity {
 
     @JavascriptInterface
     public void save(String data) {
+      writeFile(data, "athene-datos.json");
+    }
+
+    @JavascriptInterface
+    public void backup(String data) {
+      writeFile(data, "athene-copia.athene");
+    }
+
+    private void writeFile(String data, String name) {
+      if (locked) return;
       runOnUiThread(
           () -> {
+            if (locked || pending != null) return;
             pending = data;
-            startActivityForResult(
-                new Intent(Intent.ACTION_CREATE_DOCUMENT)
-                    .addCategory(Intent.CATEGORY_OPENABLE)
-                    .setType("application/json")
-                    .putExtra(Intent.EXTRA_TITLE, "athene-datos.json"),
-                1);
+            try {
+              startActivityForResult(
+                  new Intent(Intent.ACTION_CREATE_DOCUMENT)
+                      .addCategory(Intent.CATEGORY_OPENABLE)
+                      .setType("application/json")
+                      .putExtra(Intent.EXTRA_TITLE, name),
+                  1);
+            } catch (Exception e) {
+              pending = null;
+              Toast.makeText(Main.this, "No se pudo abrir el selector de archivos", 1).show();
+            }
           });
     }
   }
 
   protected void onActivityResult(int req, int result, Intent i) {
     super.onActivityResult(req, result, i);
+    if (req == 2) {
+      authDone(result == RESULT_OK);
+      return;
+    }
+    if (req == 3 && picker != null) {
+      picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, i));
+      picker = null;
+      return;
+    }
     if (req == 1 && result == RESULT_OK && i != null && pending != null) {
       try (OutputStream o = getContentResolver().openOutputStream(i.getData())) {
         o.write(pending.getBytes("UTF-8"));
@@ -155,6 +350,10 @@ public class Main extends Activity {
   }
 
   public void onBackPressed() {
+    if (locked) {
+      moveTaskToBack(true);
+      return;
+    }
     web.evaluateJavascript(
         "window.dispatchEvent(new Event('athene-back',{cancelable:true}))",
         result -> {

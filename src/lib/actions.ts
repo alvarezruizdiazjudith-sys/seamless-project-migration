@@ -1,12 +1,15 @@
-import { isISODate } from "./dates";
+import { diffDays, isISODate, todayISO } from "./dates";
 import { updateState } from "./storage";
-import type { Answers, Control, DailyEntry } from "./types";
+import type { AppState, Answers, Control, DailyEntry } from "./types";
 
 const blankEntry: DailyEntry = { symptoms: [], mood: null, energy: null };
 
 export function saveProfile(answers: Answers) {
-  updateState((s) => ({
+  return updateState((s) => ({
     ...s,
+    ...(s.profile?.cycleRegularity !== answers.cycleRegularity
+      ? { settings: { ...s.settings, paused: answers.cycleRegularity === "none" } }
+      : {}),
     profile: {
       ...answers,
       name: answers.name?.trim() || null,
@@ -16,36 +19,82 @@ export function saveProfile(answers: Answers) {
   }));
 }
 
+export function overlaps(state: AppState, date: string) {
+  return state.periods.some(
+    (start) =>
+      Math.abs(diffDays(start, date)) === 1 ||
+      (start < date && (state.ends?.[start] ?? "") >= date),
+  );
+}
+
+function setStart(state: AppState, date: string, active: boolean) {
+  const ends = { ...state.ends };
+  if (!active) delete ends[date];
+  const periods = active
+    ? [...new Set([...state.periods, date])].sort()
+    : state.periods.filter((d) => d !== date);
+  return { ...state, periods, ends };
+}
+
 export function addPeriodStart(date: string) {
-  if (!isISODate(date)) return;
-  updateState((s) => ({ ...s, periods: [...new Set([...s.periods, date])].sort() }));
+  if (!isISODate(date) || date > todayISO()) return;
+  return updateState((s) => (overlaps(s, date) ? s : setStart(s, date, true)));
 }
 
 export function removePeriodStart(date: string) {
-  if (!isISODate(date)) return;
-  updateState((s) => ({ ...s, periods: s.periods.filter((d) => d !== date) }));
+  if (!isISODate(date)) return false;
+  return updateState((s) => setStart(s, date, false));
 }
 
 export function togglePeriodStart(date: string) {
-  if (!isISODate(date)) return;
-  updateState((s) => ({
-    ...s,
-    periods: s.periods.includes(date)
-      ? s.periods.filter((d) => d !== date)
-      : [...s.periods, date].sort(),
-  }));
+  if (!isISODate(date) || date > todayISO()) return;
+  return updateState((s) => (overlaps(s, date) ? s : setStart(s, date, !s.periods.includes(date))));
+}
+
+export function saveDay(date: string, entry: DailyEntry, starts: boolean, end: string) {
+  if (!isISODate(date) || date > todayISO()) return;
+  return updateState((s) => {
+    if (starts && !s.periods.includes(date) && overlaps(s, date)) return s;
+    const next = setStart(s, date, starts);
+    if (starts && end) {
+      if (
+        !isISODate(end) ||
+        end < date ||
+        end > todayISO() ||
+        s.periods.some((d) => d > date && d <= end)
+      )
+        return s;
+      next.ends[date] = end;
+    } else delete next.ends[date];
+    return { ...next, entries: withEntry(s.entries, date, entry) };
+  });
 }
 
 function withEntry(entries: Record<string, DailyEntry>, date: string, entry: DailyEntry) {
   const next = { ...entries };
-  if (entry.symptoms.length || entry.mood !== null || entry.energy !== null) next[date] = entry;
+  if (
+    entry.note ||
+    entry.moments?.length ||
+    entry.emotion ||
+    entry.pain ||
+    entry.sleep ||
+    entry.impact ||
+    entry.stress ||
+    entry.discharge ||
+    entry.intimacy ||
+    entry.flow ||
+    entry.symptoms.length ||
+    entry.mood !== null ||
+    entry.energy !== null
+  )
+    next[date] = entry;
   else delete next[date];
   return next;
 }
 
 export function toggleSymptom(date: string, symptom: string) {
   if (!isISODate(date) || !symptom.trim()) return;
-  updateState((s) => {
+  return updateState((s) => {
     const e = s.entries[date] ?? blankEntry;
     const symptoms = e.symptoms.includes(symptom)
       ? e.symptoms.filter((x) => x !== symptom)
@@ -57,7 +106,7 @@ export function toggleSymptom(date: string, symptom: string) {
 export function setWellbeing(date: string, field: "mood" | "energy", value: number | null) {
   if (!isISODate(date)) return;
   if (value !== null && (!Number.isInteger(value) || value < 1 || value > 5)) return;
-  updateState((s) => {
+  return updateState((s) => {
     const e = s.entries[date] ?? blankEntry;
     return { ...s, entries: withEntry(s.entries, date, { ...e, [field]: value }) };
   });
@@ -69,9 +118,47 @@ export function addControl(control: Omit<Control, "id">) {
     typeof crypto !== "undefined" && "randomUUID" in crypto
       ? crypto.randomUUID()
       : String(Date.now());
-  updateState((s) => ({ ...s, controls: [...s.controls, { ...control, id }] }));
+  return updateState((s) => ({ ...s, controls: [...s.controls, { ...control, id }] }));
 }
 
 export function removeControl(id: string) {
-  updateState((s) => ({ ...s, controls: s.controls.filter((c) => c.id !== id) }));
+  return updateState((s) => ({ ...s, controls: s.controls.filter((c) => c.id !== id) }));
+}
+
+export function preferences(changes: NonNullable<AppState["settings"]>) {
+  return updateState((s) => ({ ...s, settings: { ...s.settings, ...changes } }));
+}
+export function editControl(control: Control, original: Control) {
+  if (!isISODate(control.date)) return false;
+  return updateState((s) =>
+    s.controls.includes(original)
+      ? { ...s, controls: s.controls.map((c) => (c.id === control.id ? control : c)) }
+      : s,
+  );
+}
+
+// A date correction never moves notes, symptoms or observations to a different day.
+export function moveStart(from: string, to: string) {
+  if (!isISODate(from) || !isISODate(to) || to > todayISO()) return false;
+  return updateState((s) => {
+    if (!s.periods.includes(from) || s.periods.includes(to)) return s;
+    const remaining = setStart(s, from, false);
+    const end = s.ends?.[from];
+    if (
+      overlaps(remaining, to) ||
+      (end && (end < to || remaining.periods.some((d) => d > to && d <= end)))
+    )
+      return s;
+    const next = setStart(remaining, to, true);
+    if (end) next.ends[to] = end;
+    return next;
+  });
+}
+export function deleteEntry(date: string) {
+  return updateState((s) => {
+    if (!s.entries[date]) return s;
+    const entries = { ...s.entries };
+    delete entries[date];
+    return { ...s, entries };
+  });
 }

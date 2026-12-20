@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { ConfirmDelete } from "./confirm-delete";
-import { addControl, removeControl } from "@/lib/actions";
+import { addControl, removeControl, editControl } from "@/lib/actions";
 import { diffDays, formatDayMonth, isISODate } from "@/lib/dates";
 import {
   CONTROL_TYPES,
@@ -23,13 +23,15 @@ function relative(date: string, today: string) {
 
 export function Controls({
   state,
-  profile,
+
   today,
 }: {
   state: AppState;
   profile: Profile;
   today: string;
 }) {
+  const [editing, setEditing] = useState<Control>();
+  const [limit, more] = useState(12);
   const [adding, setAdding] = useState(false);
   const upcoming = state.controls
     .filter((c) => c.date >= today)
@@ -37,7 +39,6 @@ export function Controls({
   const past = state.controls
     .filter((c) => c.date < today)
     .sort((a, b) => b.date.localeCompare(a.date));
-  const hpv = profile.hpv === "actual" || profile.hpv === "antecedente";
 
   return (
     <section
@@ -47,10 +48,11 @@ export function Controls({
     >
       <SectionHeading
         id="controls"
-        eyebrow="Prevención"
-        title="Controles"
+        eyebrow="Tu historia"
+        title="Controles y registros"
         action={
-          !adding && (
+          !adding &&
+          !editing && (
             <button type="button" onClick={() => setAdding(true)} className={buttonStyles.ghost}>
               <Plus aria-hidden className="size-4" />
               Agregar
@@ -59,16 +61,26 @@ export function Controls({
         }
       />
 
-      {adding && <ControlForm today={today} onDone={() => setAdding(false)} />}
+      {(adding || editing) && (
+        <ControlForm
+          key={editing?.id ?? "new"}
+          original={editing}
+          today={today}
+          onDone={() => {
+            setEditing(undefined);
+            setAdding(false);
+          }}
+        />
+      )}
 
       {upcoming.length > 0 ? (
-        <ControlList controls={upcoming} today={today} />
+        <ControlList edit={setEditing} controls={upcoming} today={today} />
       ) : (
-        !adding && (
+        !adding &&
+        !editing && (
           <p className="leading-relaxed text-muted-foreground text-pretty">
-            {hpv
-              ? "Registrá el próximo control que te indicó tu profesional (PAP, test de VPH o colposcopía) y lo vas a tener siempre a la vista."
-              : "No tenés próximos controles. Podés registrar tu próxima consulta o estudio."}
+            Agregá una cita, un estudio anterior, antecedentes, vacunas, medicación, alergias o una
+            pregunta para tu próxima consulta.
           </p>
         )
       )}
@@ -77,15 +89,24 @@ export function Controls({
           <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
             Controles anteriores ({past.length})
           </summary>
-          <ControlList controls={past} today={today} />
+          <ControlList edit={setEditing} controls={past.slice(0, limit)} today={today} />
+          {past.length > limit && <button onClick={() => more(limit + 12)}>Ver más</button>}
         </details>
       )}
-      <Note>Las fechas las define tu profesional. La agenda no envía notificaciones.</Note>
+      <Note>Las fechas las define tu profesional. Los avisos son opcionales en Perfil.</Note>
     </section>
   );
 }
 
-function ControlList({ controls, today }: { controls: Control[]; today: string }) {
+function ControlList({
+  edit,
+  controls,
+  today,
+}: {
+  edit: (c: Control) => void;
+  controls: Control[];
+  today: string;
+}) {
   return (
     <ul className="flex flex-col border-t border-border">
       {controls.map((c) => {
@@ -94,6 +115,16 @@ function ControlList({ controls, today }: { controls: Control[]; today: string }
           <li key={c.id} className="flex items-start gap-3 border-b border-border py-4">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="font-medium">{c.type}</span>
+              <span className="hint">{c.status ?? "Agendado"}</span>
+              <button
+                className="text-left text-primary underline"
+                onClick={() => {
+                  edit(c);
+                  document.getElementById("control-list")?.scrollIntoView();
+                }}
+              >
+                Editar
+              </button>
               <time dateTime={c.date} className="text-sm text-primary">
                 {c.date >= today && relative(c.date, today) + " · "}
                 {date}
@@ -114,10 +145,19 @@ function ControlList({ controls, today }: { controls: Control[]; today: string }
   );
 }
 
-function ControlForm({ today, onDone }: { today: string; onDone: () => void }) {
-  const [type, setType] = useState<ControlType>("Consulta ginecológica");
-  const [date, setDate] = useState("");
-  const [note, setNote] = useState("");
+function ControlForm({
+  original,
+  today,
+  onDone,
+}: {
+  original: Control | undefined;
+  today: string;
+  onDone: () => void;
+}) {
+  const [status, setStatus] = useState(original?.status ?? "Agendado");
+  const [type, setType] = useState<ControlType>(original?.type ?? "Consulta ginecológica");
+  const [date, setDate] = useState(original?.date ?? "");
+  const [note, setNote] = useState(original?.note ?? "");
   const [error, setError] = useState<string | null>(null);
   const field =
     "min-h-12 w-full min-w-0 text-base rounded-md border border-border bg-surface px-3 text-foreground";
@@ -127,11 +167,17 @@ function ControlForm({ today, onDone }: { today: string; onDone: () => void }) {
       className="flex flex-col gap-4 rounded-lg bg-muted p-4"
       onSubmit={(e) => {
         e.preventDefault();
-        if (!isISODate(date) || date < today) {
-          setError("Elegí una fecha de hoy en adelante.");
+        if (!isISODate(date) || (date > today && ["Realizado", "Revisado"].includes(status))) {
+          setError("Revisá la fecha. Un control realizado no puede estar en el futuro.");
           return;
         }
-        addControl({ type, date, note: note.trim().slice(0, 120) });
+        const record = { type, date, status, note: note.trim() };
+        if (
+          !(original ? editControl({ ...record, id: original.id }, original) : addControl(record))
+        ) {
+          setError("No se guardó. Revisá tus datos y volvé a intentar.");
+          return;
+        }
         onDone();
       }}
     >
@@ -140,7 +186,11 @@ function ControlForm({ today, onDone }: { today: string; onDone: () => void }) {
           <span className="text-muted-foreground">Tipo</span>
           <select
             value={type}
-            onChange={(e) => setType(e.target.value as ControlType)}
+            onChange={(e) => {
+              setType(e.target.value as ControlType);
+              if (["Pregunta", "Alergia", "Antecedente"].includes(e.target.value))
+                setStatus("Anotado");
+            }}
             className={field}
           >
             {CONTROL_TYPES.map((t) => (
@@ -153,7 +203,7 @@ function ControlForm({ today, onDone }: { today: string; onDone: () => void }) {
           <input
             type="date"
             required
-            min={today}
+
             value={date}
             onChange={(e) => {
               setDate(e.target.value);
@@ -165,10 +215,29 @@ function ControlForm({ today, onDone }: { today: string; onDone: () => void }) {
         </label>
       </div>
       <label className="flex flex-col gap-2 text-sm">
-        <span className="text-muted-foreground">Nota (opcional)</span>
+        Estado
+        <select value={status} onChange={(e) => setStatus(e.target.value)}>
+          {[
+            "Agendado",
+            "Indicado",
+            "Realizado",
+            "Resultado pendiente",
+            "Revisado",
+            "En curso",
+            "Suspendido",
+            "Anotado",
+          ].map((x) => (
+            <option key={x}>{x}</option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span className="text-muted-foreground">
+          {type === "Pregunta" ? "Pregunta para la consulta" : "Nota (opcional)"}
+        </span>
         <input
           type="text"
-          maxLength={120}
+          maxLength={300}
           value={note}
           onChange={(e) => setNote(e.target.value)}
           placeholder="Llevar resultados"

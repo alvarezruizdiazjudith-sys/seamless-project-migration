@@ -29,7 +29,7 @@ export function ConfirmDelete({
         aria-haspopup="dialog"
         type="button"
         onClick={() => dialog.current?.showModal()}
-        className="inline-flex min-h-11 min-w-11 shrink-0 items-center justify-center rounded-md px-2 text-sm font-medium text-destructive hover:bg-muted"
+        className="inline-flex max-w-full min-h-12 min-w-0 items-center justify-center rounded-md px-2 text-sm font-medium text-destructive hover:bg-muted"
       >
         {trigger}
       </button>

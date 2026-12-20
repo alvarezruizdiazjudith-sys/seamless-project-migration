@@ -43,8 +43,7 @@ const weekdayShort = new Intl.DateTimeFormat("es-AR", { weekday: "short" });
 
 export const formatDayMonth = (s: string) => dayMonth.format(parseISO(s));
 export const formatLongDate = (s: string) => longDate.format(parseISO(s));
-export const formatWeekdayShort = (s: string) =>
-  weekdayShort.format(parseISO(s)).replace(".", "");
+export const formatWeekdayShort = (s: string) => weekdayShort.format(parseISO(s)).replace(".", "");
 
 export function formatRange(a: string, b: string): string {
   const da = parseISO(a);

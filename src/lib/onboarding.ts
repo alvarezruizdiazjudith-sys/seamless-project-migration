@@ -208,19 +208,4 @@ export const QUESTIONS: Question[] = [
       { value: "no", label: "No por ahora" },
     ],
   },
-  {
-    id: "notifications",
-    section: "Preferencias",
-    title: "¿Sobre qué te gustaría recibir recordatorios?",
-    help: "Guardamos tu preferencia. Esta versión todavía no envía avisos.",
-    kind: "multi",
-    illustration: "mujer",
-    exclusive: ["ninguno"],
-    options: [
-      { value: "controles", label: "Controles y estudios" },
-      { value: "ciclo", label: "Inicio estimado del ciclo" },
-      { value: "diario", label: "Registro diario" },
-      { value: "ninguno", label: "Prefiero no recibir avisos" },
-    ],
-  },
 ];

@@ -1,194 +1,190 @@
 import { useSyncExternalStore } from "react";
-import { isISODate } from "./dates";
-import {
-  CONTROL_TYPES,
-  emptyAnswers,
-  type AppState,
-  type Control,
-  type DailyEntry,
-  type Profile,
-} from "./types";
+import type { AppState } from "./types";
+import { parseState } from "./schema";
+import { device } from "./device";
 
-/**
- * Prototype persistence: everything lives in this browser's localStorage.
- * This is NOT adequate protection for real medical data in production —
- * the repository boundary below exists so a secure backend can replace it.
- */
+// Retain the original WebView origin and key. Replacing one item is atomic on quota failure.
 const KEY = "athene-app-v1";
-
+const PREFIX = "athene2:";
 export const emptyState: AppState = {
-  version: 1,
+  version: 2,
   profile: null,
   periods: [],
   entries: {},
   controls: [],
 };
-
-const strOrNull = (v: unknown, max = 60) =>
-  typeof v === "string" && v.length > 0 ? v.slice(0, max) : null;
-const strArray = (v: unknown) =>
-  Array.isArray(v) ? v.filter((x): x is string => typeof x === "string").slice(0, 30) : [];
-const level = (v: unknown) =>
-  typeof v === "number" && Number.isInteger(v) && v >= 1 && v <= 5 ? v : null;
-
-function normalizeProfile(v: unknown): Profile | null {
-  if (!v || typeof v !== "object") return null;
-  const p = v as Record<string, unknown>;
-  if (typeof p["completedAt"] !== "string") return null;
-  return {
-    ...emptyAnswers,
-    name: strOrNull(p["name"], 40),
-    ageRange: strOrNull(p["ageRange"]),
-    goals: strArray(p["goals"]),
-    cycleRegularity: strOrNull(p["cycleRegularity"]),
-    cycleLength: strOrNull(p["cycleLength"]),
-    contraception: strOrNull(p["contraception"]),
-    symptoms: strArray(p["symptoms"]),
-    history: strArray(p["history"]),
-    hpv: strOrNull(p["hpv"]),
-    endometriosis: strOrNull(p["endometriosis"]),
-    lastScreening: strOrNull(p["lastScreening"]),
-    emotional: strOrNull(p["emotional"]),
-    notifications: strArray(p["notifications"]),
-    completedAt: p["completedAt"],
-  };
-}
-
-function normalize(raw: unknown): AppState {
-  if (!raw || typeof raw !== "object") return emptyState;
-  const r = raw as Record<string, unknown>;
-  const periods = Array.isArray(r["periods"])
-    ? [...new Set(r["periods"].filter(isISODate))].sort()
-    : [];
-  const entries: Record<string, DailyEntry> = {};
-  if (r["entries"] && typeof r["entries"] === "object") {
-    for (const [date, e] of Object.entries(r["entries"] as Record<string, unknown>)) {
-      if (!isISODate(date) || !e || typeof e !== "object") continue;
-      const x = e as Record<string, unknown>;
-      entries[date] = {
-        symptoms: strArray(x["symptoms"]),
-        mood: level(x["mood"]),
-        energy: level(x["energy"]),
-      };
-    }
-  }
-  const controls: Control[] = Array.isArray(r["controls"])
-    ? r["controls"].flatMap((c) => {
-        if (!c || typeof c !== "object") return [];
-        const x = c as Record<string, unknown>;
-        if (typeof x["id"] !== "string" || !isISODate(x["date"])) return [];
-        const type = CONTROL_TYPES.find((t) => t === x["type"]) ?? "Otro";
-        return [
-          {
-            id: x["id"],
-            type,
-            date: x["date"],
-            note: typeof x["note"] === "string" ? x["note"].slice(0, 200) : "",
-          },
-        ];
-      })
-    : [];
-  return { version: 1, profile: normalizeProfile(r["profile"]), periods, entries, controls };
-}
-
 let cache: AppState | null = null;
-let storageError: string | null = null;
-let pending = false;
 let source: string | null | undefined;
+let storageError: string | null = null;
+let blocked = false;
+let previous: AppState | null = null;
+export function canUndo() {
+  return !!previous;
+}
+export function undoChange() {
+  const before = previous;
+  if (!before) return false;
+  return updateState(() => before, true);
+}
 const listeners = new Set<() => void>();
-
-const unavailable =
-  "No pudimos guardar tus últimos cambios. Descargá tus datos desde Perfil antes de cerrar la app.";
-const unreadable =
-  "No pudimos leer tus datos anteriores. Para protegerlos, los cambios nuevos solo quedan en esta sesión.";
-
+function emit() {
+  for (const l of listeners) l();
+}
+function encode(state: AppState) {
+  const plain = JSON.stringify(state);
+  const native = device();
+  if (!native) {
+    if (document.documentElement.hasAttribute("data-android")) throw Error("Missing bridge");
+    return plain;
+  }
+  return encodeOriginal(plain);
+}
 function read(): AppState {
   if (cache) return cache;
   try {
-    const raw = window.localStorage.getItem(KEY);
-    if (raw === null) {
-      cache = emptyState;
-    } else {
-      const parsed = JSON.parse(raw);
-      if (parsed?.version !== 1) throw new Error("Unsupported data version");
-      cache = normalize(parsed);
-    }
+    const raw = localStorage.getItem(KEY);
     source = raw;
+    if (raw == null) cache = emptyState;
+    else {
+      const encrypted = raw.startsWith(PREFIX);
+      const text = encrypted ? device()?.open(raw.slice(PREFIX.length)) : raw;
+      if (!text) throw Error("Lectura");
+      const verified = parseState(text);
+      if (!encrypted && device()) {
+        const upgraded = encode(verified);
+        if (localStorage.getItem(KEY) !== raw) throw Error("Conflicto");
+        localStorage.setItem(KEY, upgraded);
+        source = upgraded;
+      }
+      cache = verified;
+    }
     storageError = null;
+    blocked = false;
   } catch {
-    // Never replace an unreadable or newer record with a fresh profile.
-    source = undefined;
-    storageError = unreadable;
+    blocked = true;
+    storageError = "No pudimos abrir tus registros. No se modificó el archivo original.";
+    previous = null;
     cache = emptyState;
   }
   return cache;
 }
-
-function emit() {
-  for (const l of listeners) l();
+export const recoveryRequired = () => blocked;
+export function originalRecord() {
+  return localStorage.getItem(KEY);
 }
-
-export function updateState(fn: (s: AppState) => AppState) {
-  let state = read();
-  try {
-    // Another tab can write before its storage event reaches this one.
-    if (!pending && window.localStorage.getItem(KEY) !== source) {
-      cache = null;
-      state = read();
-    }
-  } catch {
-    // Preserve the last readable snapshot in memory if storage becomes unavailable.
-  }
-  cache = fn(state);
-  pending = true;
-  try {
-    if (source === undefined) {
-      storageError = unreadable;
-    } else if (window.localStorage.getItem(KEY) !== source) {
-      storageError =
-        "Tus datos cambiaron en otra ventana. Descargá los cambios desde Perfil antes de recargar.";
-    } else {
-      const next = JSON.stringify(cache);
-      window.localStorage.setItem(KEY, next);
-      source = next;
-      pending = false;
-      storageError = null;
-    }
-  } catch {
-    storageError = unavailable;
-  }
-  window.dispatchEvent(new Event(storageError ? "athene-save-error" : "athene-saved"));
-  emit();
+// Preserve a byte-for-byte quarantine before allowing a verified backup to replace an unreadable record.
+const QUARANTINE = KEY + "-recovery";
+export function archivedRecord() {
+  return localStorage.getItem(QUARANTINE);
 }
-
-export function clearState() {
+export function recoverFromBackup(record: AppState) {
+  if (!blocked || !record.profile) return false;
   try {
-    window.localStorage.removeItem(KEY);
+    const raw = originalRecord();
+    if (!raw || raw !== source || archivedRecord()) return false;
+    const next = encode(record);
+    const archive = raw.startsWith(PREFIX) || !device() ? raw : encodeOriginal(raw);
+    localStorage.setItem(QUARANTINE, archive);
+    if (localStorage.getItem(QUARANTINE) !== archive || originalRecord() !== raw)
+      throw Error("Resguardo");
+    try {
+      localStorage.setItem(KEY, next);
+    } catch {
+      localStorage.removeItem(QUARANTINE);
+      return false;
+    }
+    source = next;
+    cache = record;
+    blocked = false;
     storageError = null;
-    pending = false;
-    source = null;
-    cache = emptyState;
+    emit();
+    return true;
   } catch {
-    storageError = "No pudimos borrar tus datos. Siguen en este dispositivo. Volvé a intentarlo.";
+    return false;
+  }
+}
+function encodeOriginal(text: string) {
+  const native = device();
+  const sealed = native?.seal(text);
+  if (!sealed || native?.open(sealed) !== text) throw Error("Resguardo");
+  return PREFIX + sealed;
+}
+function failure(message: string) {
+  storageError = message;
+  window.dispatchEvent(new Event("athene-save-error"));
+  emit();
+  return false;
+}
+export function updateState(fn: (s: AppState) => AppState, undoing = false) {
+  const current = read();
+  if (blocked) return false;
+  try {
+    if (localStorage.getItem(KEY) !== source) {
+      if (!listeners.size) {
+        cache = null;
+        read();
+        if (blocked) return false;
+      } else return failure("Hay cambios en otra ventana. Recargá antes de volver a editar.");
+    }
+    const next = fn(cache ?? current);
+    if (next === cache)
+      return failure(
+        "No se aplicó el cambio. Revisá si hay fechas superpuestas o datos más recientes.",
+      );
+    const raw = encode(next);
+    if (localStorage.getItem(KEY) !== source) throw Error("Conflicto");
+    localStorage.setItem(KEY, raw);
+    source = raw;
+    previous =
+      !undoing &&
+      cache?.profile &&
+      next.profile === cache.profile &&
+      next.settings === cache.settings
+        ? cache
+        : null;
+    cache = next;
+    storageError = null;
+  } catch {
+    return failure("No se guardó el cambio. Verificá el espacio y volvé a intentarlo.");
+  }
+  window.dispatchEvent(new Event("athene-saved"));
+  emit();
+  return true;
+}
+export function clearState() {
+  read();
+  if (blocked) return false;
+  try {
+    if (localStorage.getItem(KEY) !== source) throw Error("conflicto");
+    localStorage.removeItem(QUARANTINE);
+    localStorage.removeItem(KEY);
+    source = null;
+    previous = null;
+    cache = emptyState;
+    storageError = null;
+    device()?.reminders?.("", false);
+  } catch {
+    return failure("No pudimos completar el borrado. Revisá tus datos y volvé a intentarlo.");
   }
   emit();
+  return true;
 }
-
-export function exportState(): string {
-  return JSON.stringify(read(), null, 2);
+export function exportState() {
+  const state = read();
+  if (blocked) throw Error("Lectura bloqueada");
+  return JSON.stringify(state, null, 2);
 }
-
 export const storageWriteFailed = () => storageError !== null;
-
-function onStorage(event: StorageEvent) {
-  // A localStorage.clear() event has a null key.
-  if (event.key !== KEY && event.key !== null) return;
-  if (pending) return;
+function onStorage(e: StorageEvent) {
+  if (e.key !== KEY && e.key !== null) return;
+  reloadStorage();
+}
+export function reloadStorage() {
+  previous = null;
   cache = null;
   read();
   emit();
 }
-
 function subscribe(listener: () => void) {
   listeners.add(listener);
   if (listeners.size === 1) window.addEventListener("storage", onStorage);
@@ -197,7 +193,6 @@ function subscribe(listener: () => void) {
     if (!listeners.size) window.removeEventListener("storage", onStorage);
   };
 }
-
 export function useStorageError() {
   return useSyncExternalStore(
     subscribe,
@@ -205,8 +200,6 @@ export function useStorageError() {
     () => null,
   );
 }
-
-/** `undefined` while rendering on the server / before hydration. */
 export function useAppState(): AppState | undefined {
   return useSyncExternalStore(subscribe, read, () => undefined);
 }

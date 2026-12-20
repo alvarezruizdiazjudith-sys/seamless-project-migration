@@ -1,6 +1,6 @@
 # ATHENE para Android
 
-Esta versión empaqueta la interfaz React de `src` en un WebView local. Usa los grabados de `expo/assets` y fuentes locales. No requiere permiso de Internet. Los enlaces externos se abren en el navegador. Los datos de prueba quedan en localStorage y se pueden exportar desde Perfil. No usar para información médica real.
+Esta versión empaqueta la interfaz React de `src` en un WebView local. Usa los grabados de `expo/assets` y fuentes locales. No requiere permiso de Internet. Los enlaces externos se abren en el navegador. Los registros se guardan cifrados en el almacenamiento local de WebView. La app web no tiene cifrado propio. Ver [instrucciones y límites de la versión](VERSION-2.md). No usar para información médica real.
 
 ## Compilación en Linux
 
@@ -18,14 +18,20 @@ bash android/build.sh
 
 El resultado es `android/ATHENE.apk`. El archivo de contraseña contiene una sola línea. Usar un almacén de una clave con la misma contraseña para la clave y el almacén. Mantener ambos archivos fuera del repositorio. Las actualizaciones requieren la misma clave, el mismo paquete y un nuevo versionCode en el manifiesto.
 
-## Prueba de interfaz
 
-Con Python, Playwright y Chromium instalados, ejecutar `python android/test_mobile.py` desde la raíz. La prueba carga los archivos del APK en Chromium, recorre el cuestionario y las secciones principales, y reduce la altura al editar el perfil para simular el teclado. La instalación, el teclado real y la exportación de Android requieren una prueba en dispositivo.
+## Pruebas y arquitectura
 
-## Interacciones desde 1.4
+Ejecutar desde la raíz con Chromium y Playwright para Python. La prueba abre los recursos contenidos en el APK y simula el puente Java únicamente para verificar las interacciones. Usar ATHENE_SCREENSHOTS si se requieren capturas de prueba.
 
-En Perfil → Apariencia se pueden desactivar el movimiento y la respuesta táctil de forma independiente. Se guardan como preferencias locales separadas de los registros de salud. El movimiento respeta también `prefers-reduced-motion` y la desactivación de animaciones de Android. La respuesta táctil usa `performHapticFeedback` sin omitir las preferencias del sistema.
+```bash
+npx tsc --noEmit
+npx vitest run
+npx eslint src
+python android/test_mobile.py
+```
 
-En Android 13 y versiones posteriores se desactiva la captura de la actividad para la vista de aplicaciones recientes. Las capturas intencionales siguen disponibles. Esta medida no cifra los registros.
+La aplicación se construye desde src. Expo aporta ilustraciones y no es el ejecutable de Android. El puente en Main.java permite bloqueo, cifrado con Android Keystore, selección de copias y recordatorios. Reminder.java usa alarmas inexactas y vuelve a programar tras el arranque. Solo guarda fechas y horario en la configuración cifrada. El texto del aviso no incluye detalles clínicos. Los ajustes deben probarse en equipos con y sin biometría y con los permisos de notificación concedidos, denegados y revocados.
 
-La prueba móvil simula el puente de Android y un error al escribir en el almacenamiento. Para validar en un teléfono, alternar las preferencias de la app y del sistema, volver desde segundo plano y comprobar las transiciones, la vibración y la miniatura de la app en Recientes.
+La clave local de almacenamiento conserva el nombre original. La versión del contenido cambia a 2. Se valida el esquema antes de migrar y se verifica la apertura del texto cifrado antes de reemplazar el valor. Ante datos ilegibles se bloquean altas y ediciones. Una restauración desde esta pantalla conserva el original en un registro separado. Se mantiene un único documento para los registros, sujeto a la cuota de WebView. Evaluar persistencia por evento y ensayar migraciones interrumpidas antes de incorporar archivos grandes.
+
+Para una actualización real, instalar la versión anterior con datos sintéticos en un equipo de prueba. Guardar una copia, actualizar sin desinstalar, verificar cada fecha y campo, configurar bloqueo, poner en segundo plano, revisar Recientes y restaurar la copia en otro dispositivo de prueba. Ejecutar también en modo avión, cruzando medianoche, con texto ampliado y TalkBack. No distribuir en Play hasta completar los controles de seguridad, accesibilidad, requisitos técnicos de tienda y evaluación clínica y legal.

@@ -1,10 +1,11 @@
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { ChevronLeft, ChevronRight } from "lucide-react";
-import { PHASES, type CycleInsight } from "@/lib/cycle";
+import { type CycleInsight } from "@/lib/cycle";
 import { monthRing } from "@/lib/month-ring";
-import { addPeriodStart } from "@/lib/actions";
-import { buttonStyles, Eyebrow } from "../primitives";
-import { formatDayMonth, formatLongDate, todayISO } from "@/lib/dates";
+import { DayDialog } from "./day-editor";
+import type { AppState } from "@/lib/types";
+
+import { formatDayMonth, formatLongDate, parseISO } from "@/lib/dates";
 
 const title = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
 const center = 170;
@@ -26,41 +27,29 @@ function fullDate(date: string) {
 export function CycleRing({
   insight,
   today,
-  starts,
+  state,
 }: {
   insight: CycleInsight;
   today: string;
-  starts: string[];
+  state: AppState;
 }) {
+  const starts = state.periods;
+  const [grid, setGrid] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
-  const dialog = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const modal = dialog.current;
-    if (!selected || !modal) return;
-    modal.showModal();
-    function back(event: Event) {
-      if (!event.defaultPrevented && modal?.open) {
-        event.preventDefault();
-        modal.close();
-      }
-    }
-    window.addEventListener("athene-back", back);
-    return () => window.removeEventListener("athene-back", back);
-  }, [selected]);
   const [offset, setOffset] = useState(0);
-  const [direction, setDirection] = useState(0);
+  const [list, setList] = useState(false);
+  const [focus, setFocus] = useState(1);
+  const [picker, showPicker] = useState(false);
   function changeMonth(next: number) {
-    setDirection(Math.sign(next - offset));
+    if (next < -1200 || next > 120) return;
     setOffset(next);
+    setFocus(1);
   }
-  const { first, days } = monthRing(today, offset, starts, insight);
+  const { first, days } = monthRing(today, offset, starts, insight, state.ends);
   const month = title.format(first);
   const step = (2 * Math.PI) / days.length;
   const arc = radius * step;
   const recorded = days.filter((day) => day.start);
-  const phases = Object.entries(PHASES).filter(([phase]) =>
-    days.some((day) => day.phase === phase),
-  );
   return (
     <figure aria-label="Calendario del ciclo" className="mx-auto w-full max-w-[22rem]">
       <div className="flex items-center justify-between">
@@ -72,9 +61,15 @@ export function CycleRing({
         >
           <ChevronLeft className="size-5" />
         </button>
-        <p aria-live="polite" className="font-serif text-2xl font-medium first-letter:uppercase">
-          {month}
-        </p>
+        <button
+          type="button"
+          aria-expanded={picker}
+          onClick={() => showPicker(!picker)}
+          aria-live="polite"
+          className="font-serif text-2xl font-medium first-letter:uppercase"
+        >
+          {month} ⌄
+        </button>
         <button
           type="button"
           aria-label="Mes siguiente"
@@ -84,136 +79,272 @@ export function CycleRing({
           <ChevronRight className="size-5" />
         </button>
       </div>
-      <div className="relative aspect-square">
-        <svg
-          key={offset}
-          viewBox="0 0 340 340"
-          role="group"
-          aria-label="Días del mes"
-          className="size-full month-wheel"
-          style={{ "--turn": direction * 9 + "deg" } as React.CSSProperties}
-        >
-          {days.map((d, i) => {
-            const angle = i * step - Math.PI / 2;
-            const x = Math.cos(angle),
-              y = Math.sin(angle);
-            const available = d.iso <= today && !d.start;
-            const description = d.start
-              ? "Inicio registrado"
-              : d.iso > today
-                ? "Fecha futura"
-                : "Registrar inicio del período";
-            const label =
-              description +
-              ", " +
-              fullDate(d.iso) +
-              (d.phase ? ", fase estimada " + PHASES[d.phase].label : "");
-            return (
-              <g
-                key={d.iso}
-                data-date={d.iso}
-                role={available ? undefined : "img"}
-                aria-label={available ? undefined : label}
-              >
-                <g aria-hidden="true" pointerEvents="none">
-                  <circle
-                    cx={center}
-                    cy={center}
-                    r={radius}
-                    fill="none"
-                    stroke={d.phase ? "var(--phase-" + d.phase + ")" : "var(--border)"}
-                    className="month-segment"
-                    style={{ animationDelay: i * 11 + "ms" }}
-                    strokeWidth="13"
-                    strokeDasharray={`${arc - 2.5} ${2 * Math.PI * radius}`}
-                    transform={`rotate(${((angle - step / 2 + 1.25 / radius) * 180) / Math.PI} 170 170)`}
-                  />
-                  {d.start && (
-                    <circle
-                      cx={center + radius * x}
-                      cy={center + radius * y}
-                      r={5}
-                      fill="var(--foreground)"
-                      stroke="var(--background)"
-                      strokeWidth={2}
-                    />
-                  )}
-                  {d.today && (
-                    <circle
-                      cx={center + 151 * x}
-                      cy={center + 151 * y}
-                      className="today-mark"
-                      r={14}
-                      fill="var(--primary)"
-                    />
-                  )}
-                  <text
-                    x={center + 151 * x}
-                    y={center + 151 * y}
-                    textAnchor="middle"
-                    dy=".35em"
-                    fontSize="14.5"
-                    fontWeight={d.today ? 600 : 500}
-                    fill={d.today ? "var(--primary-foreground)" : "var(--foreground)"}
-                  >
-                    {d.number}
-                  </text>
-                </g>
-                {available && (
-                  <path
-                    d={hitArea(angle, step)}
-                    fill="transparent"
-                    role="button"
-                    aria-haspopup="dialog"
-                    aria-label={label}
-                    tabIndex={0}
-                    className="cursor-pointer hover:fill-primary/10 focus-visible:fill-primary/15 focus-visible:stroke-primary focus-visible:stroke-2"
-                    onClick={() => setSelected(d.iso)}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter" || event.key === " ") {
-                        event.preventDefault();
-                        setSelected(d.iso);
-                      }
-                    }}
-                  />
-                )}
-              </g>
-            );
-          })}
-        </svg>
-        <div className="pointer-events-none absolute inset-[21%] flex flex-col items-center justify-center text-center">
-          {offset === 0 && insight.status === "ok" ? (
-            <>
-              <span className="text-sm font-medium text-primary">Hoy, {formatDayMonth(today)}</span>
-              <span className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-                Día del ciclo
-              </span>
-              <strong className="text-5xl font-normal leading-none tabular-nums">
-                {insight.day}
-              </strong>
-              <span className="mt-1 text-sm text-muted-foreground">
-                {insight.overdue ? "Estimación superada" : `de ~${insight.length} días`}
-              </span>
-            </>
-          ) : (
-            <>
-              <span className="font-serif text-3xl">{days.length} días</span>
-              {offset !== 0 && (
-                <button
-                  className="pointer-events-auto min-h-11 text-sm font-medium text-primary underline underline-offset-4"
-                  onClick={() => changeMonth(0)}
-                >
-                  Volver a hoy
-                </button>
-              )}
-            </>
-          )}
-        </div>
+      {picker && (
+        <label>
+          Ir al mes
+          <input
+            type="month"
+            value={days[0]!.iso.slice(0, 7)}
+            onChange={(e) => {
+              if (!e.target.value) return;
+              const chosen = parseISO(e.target.value + "-01"),
+                base = parseISO(today);
+              changeMonth(
+                (chosen.getFullYear() - base.getFullYear()) * 12 +
+                  chosen.getMonth() -
+                  base.getMonth(),
+              );
+              showPicker(false);
+            }}
+          />
+        </label>
+      )}
+      <div className="seg">
+        {["Circular", "Grilla", "Lista"].map((t, i) => (
+          <button
+            key={t}
+            aria-pressed={(list ? 2 : grid ? 1 : 0) === i}
+            onClick={() => {
+              setList(i === 2);
+              setGrid(i === 1);
+            }}
+          >
+            {t}
+          </button>
+        ))}
       </div>
+      {list ? (
+        <div>
+          {days.map((d) => (
+            <button
+              key={d.iso}
+              className="setting"
+              disabled={d.iso > today}
+              onClick={() => setSelected(d.iso)}
+            >
+              {formatDayMonth(d.iso)}
+              <span>
+                {d.start
+                  ? "Inicio"
+                  : d.bleeding
+                    ? "Período"
+                    : state.entries[d.iso]
+                      ? "Con registro"
+                      : d.iso > today
+                        ? ""
+                        : "Anotar"}
+              </span>
+            </button>
+          ))}
+        </div>
+      ) : grid ? (
+        <div className="mb-4 grid grid-cols-7 gap-y-1">
+          {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((label) => (
+            <span key={label} className="py-2 text-center text-xs text-muted-foreground">
+              {label}
+            </span>
+          ))}
+          {days.map((d, i) => (
+            <button
+              key={d.iso}
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={
+                fullDate(d.iso) +
+                (d.start ? ", inicio del período" : "") +
+                (state.entries[d.iso] ? ", con registro" : "")
+              }
+              disabled={d.iso > today}
+              onClick={() => setSelected(d.iso)}
+              style={i === 0 ? { gridColumnStart: ((first.getDay() + 6) % 7) + 1 } : undefined}
+              className={`flex min-h-12 flex-col items-center justify-center rounded-xl disabled:opacity-50 ${d.start ? "bg-primary text-primary-foreground" : d.bleeding ? "bg-accent text-accent-foreground" : "hover:bg-muted"} ${d.today ? "ring-2 ring-inset ring-primary" : ""}`}
+            >
+              {d.number}
+              <span
+                className={`size-1.5 rounded-full ${state.entries[d.iso] ? "bg-current" : ""}`}
+              />
+            </button>
+          ))}
+        </div>
+      ) : (
+        <div className="relative aspect-square">
+          <svg
+            key={offset}
+            viewBox="0 0 340 340"
+            role="group"
+            aria-label="Días del mes"
+            className="size-full month-wheel"
+          >
+            {days.map((d, i) => {
+              const angle = i * step - Math.PI / 2;
+              const x = Math.cos(angle),
+                y = Math.sin(angle);
+              const available = d.iso <= today;
+              const description = d.start
+                ? "Inicio registrado"
+                : d.iso > today
+                  ? "Fecha futura"
+                  : "Editar día";
+              const label =
+                description +
+                ", " +
+                fullDate(d.iso) +
+                (d.bleeding ? ", período registrado" : "") +
+                (state.entries[d.iso] ? ", con registro" : "");
+              return (
+                <g
+                  key={d.iso}
+                  data-date={d.iso}
+                  role={available ? undefined : "img"}
+                  aria-label={available ? undefined : label}
+                >
+                  <g aria-hidden="true" pointerEvents="none">
+                    <circle
+                      cx={center}
+                      cy={center}
+                      r={radius}
+                      fill="none"
+                      stroke={
+                        d.bleeding || state.entries[d.iso]?.flow
+                          ? "var(--primary)"
+                          : state.entries[d.iso]
+                            ? "var(--sage)"
+                            : "var(--border)"
+                      }
+                      className="month-segment"
+                      style={{ animationDelay: i * 3 + "ms" }}
+                      strokeWidth="13"
+                      strokeDasharray={`${arc - 2.5} ${2 * Math.PI * radius}`}
+                      transform={`rotate(${((angle - step / 2 + 1.25 / radius) * 180) / Math.PI} 170 170)`}
+                    />
+                    {d.start && (
+                      <circle
+                        cx={center + radius * x}
+                        cy={center + radius * y}
+                        r={5}
+                        fill="var(--foreground)"
+                        stroke="var(--background)"
+                        strokeWidth={2}
+                      />
+                    )}
+                    {d.today && (
+                      <circle
+                        cx={center + 151 * x}
+                        cy={center + 151 * y}
+                        className="today-mark"
+                        r={14}
+                        fill="var(--primary)"
+                      />
+                    )}
+                    <text
+                      x={center + 151 * x}
+                      y={center + 151 * y}
+                      textAnchor="middle"
+                      dy=".35em"
+                      fontSize="14.5"
+                      fontWeight={d.today ? 600 : 500}
+                      fill={d.today ? "var(--primary-foreground)" : "var(--foreground)"}
+                    >
+                      {d.number}
+                    </text>
+                    {state.entries[d.iso] && (
+                      <circle
+                        cx={center + 108 * x}
+                        cy={center + 108 * y}
+                        r="2.5"
+                        fill="var(--foreground)"
+                      />
+                    )}
+                  </g>
+                  {available && (
+                    <path
+                      d={hitArea(angle, step)}
+                      fill="transparent"
+                      role="button"
+                      aria-haspopup="dialog"
+                      aria-label={label}
+                      tabIndex={focus === d.number ? 0 : -1}
+                      onFocus={() => setFocus(d.number)}
+                      className="cursor-pointer hover:fill-primary/10 focus-visible:fill-primary/15 focus-visible:stroke-primary focus-visible:stroke-2"
+                      onClick={() => setSelected(d.iso)}
+                      onKeyDown={(event) => {
+                        if (
+                          [
+                            "ArrowLeft",
+                            "ArrowRight",
+                            "ArrowUp",
+                            "ArrowDown",
+                            "Home",
+                            "End",
+                          ].includes(event.key)
+                        ) {
+                          event.preventDefault();
+                          const targets =
+                            event.currentTarget.ownerSVGElement?.querySelectorAll<SVGPathElement>(
+                              "path[role=button]",
+                            );
+                          if (targets?.length)
+                            targets[
+                              Math.min(
+                                targets.length - 1,
+                                Math.max(
+                                  0,
+                                  event.key === "Home"
+                                    ? 0
+                                    : event.key === "End"
+                                      ? targets.length - 1
+                                      : i +
+                                        (event.key === "ArrowLeft" || event.key === "ArrowUp"
+                                          ? -1
+                                          : 1),
+                                ),
+                              )
+                            ]?.focus();
+                        }
+                        if (event.key === "Enter" || event.key === " ") {
+                          event.preventDefault();
+                          setSelected(d.iso);
+                        }
+                      }}
+                    />
+                  )}
+                </g>
+              );
+            })}
+          </svg>
+          <div className="pointer-events-none absolute inset-[21%] flex flex-col items-center justify-center text-center">
+            {offset === 0 && insight.status === "ok" ? (
+              <>
+                <span className="text-sm font-medium text-primary">
+                  Hoy, {formatDayMonth(today)}
+                </span>
+                <span className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
+                  Día del ciclo
+                </span>
+                <strong className="text-5xl font-normal leading-none tabular-nums">
+                  {insight.day}
+                </strong>
+              </>
+            ) : (
+              <>
+                <span className="font-serif text-3xl">{days.length} días</span>
+                {offset !== 0 && (
+                  <button
+                    className="pointer-events-auto min-h-11 text-sm font-medium text-primary underline underline-offset-4"
+                    onClick={() => changeMonth(0)}
+                  >
+                    Volver a hoy
+                  </button>
+                )}
+              </>
+            )}
+          </div>
+        </div>
+      )}
       <figcaption className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
         <span className="w-full text-center text-sm font-medium text-primary">
-          {days.some((d) => d.iso <= today && !d.start)
-            ? "Tocá un día para registrar el inicio del período."
+          {days.some((d) => d.iso <= today)
+            ? "Tocá un día para registrar o editar tu día."
             : "No se pueden registrar fechas futuras."}
         </span>
         {recorded.length > 0 && (
@@ -222,58 +353,25 @@ export function CycleRing({
             {recorded.map((d) => formatDayMonth(d.iso)).join(", ")}
           </span>
         )}
-        {phases.length > 0 && (
-          <>
-            <span className="sr-only">Fases estimadas</span>
-            {phases.map(([id, p]) => (
-              <span key={id} className="inline-flex items-center gap-1">
-                <span
-                  aria-hidden
-                  className="size-2.5 rounded-full"
-                  style={{ backgroundColor: "var(--phase-" + id + ")" }}
-                />
-                {p.label}
-              </span>
-            ))}
-            <span className="w-full text-center">
-              Fases estimadas · Sin color cuando faltan datos
-            </span>
-          </>
+        {grid && offset !== 0 && (
+          <button
+            className="min-h-11 w-full text-primary underline"
+            type="button"
+            onClick={() => changeMonth(0)}
+          >
+            Volver a hoy
+          </button>
         )}
-        {phases.length === 0 && <span>Sin estimaciones para este mes</span>}
+        {grid && <span>Fondo intenso · Inicio. Fondo suave · Días registrados.</span>}
+        {days.some((d) => state.entries[d.iso]) && (
+          <span className="w-full text-center">• Día con datos del diario</span>
+        )}
+        <span className="w-full text-center">
+          Borgoña · Sangrado registrado. Usá Lista para fechas más grandes.
+        </span>
+        {list && offset !== 0 && <button onClick={() => changeMonth(0)}>Volver a hoy</button>}
       </figcaption>
-      {selected && (
-        <dialog
-          ref={dialog}
-          onClose={() => setSelected(null)}
-          aria-label="Registrar inicio del período"
-          className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-xl bg-surface p-6 text-foreground backdrop:bg-black/45"
-        >
-          <Eyebrow>Inicio del período</Eyebrow>
-          <h2 className="mt-3 font-serif text-3xl font-medium leading-tight text-balance">
-            ¿Empezó tu período el {fullDate(selected)}?
-          </h2>
-          <div className="mt-6 flex flex-col gap-2">
-            <button
-              type="button"
-              className={buttonStyles.primary}
-              onClick={() => {
-                if (selected <= todayISO() && !starts.includes(selected)) addPeriodStart(selected);
-                dialog.current?.close();
-              }}
-            >
-              Registrar inicio
-            </button>
-            <button
-              type="button"
-              className={buttonStyles.ghost}
-              onClick={() => dialog.current?.close()}
-            >
-              Cancelar
-            </button>
-          </div>
-        </dialog>
-      )}
+      {selected && <DayDialog state={state} date={selected} close={() => setSelected(null)} />}
     </figure>
   );
 }

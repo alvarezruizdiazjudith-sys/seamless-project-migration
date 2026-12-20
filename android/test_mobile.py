@@ -1,3 +1,4 @@
+import os
 import shutil
 from playwright.sync_api import sync_playwright
 import zipfile
@@ -26,204 +27,228 @@ with sync_playwright() as pw:
     b = pw.chromium.launch(
         executable_path=shutil.which("chromium"), args=["--no-sandbox"]
     )
-    for w, h in [
-        (430, 825),
-        (390, 750),
-        (320, 568),
-        (360, 640),
-        (412, 915),
-        (740, 350),
-        (800, 800),
-    ]:
+    import json
+    from pathlib import Path
+
+    key = "athene-app-v1"
+    url = "https://appassets.androidplatform.net/"
+    old = {
+        "version": 1,
+        "profile": {"name": "Judith", "completedAt": "2026-01-01"},
+        "periods": ["2026-11-15", "2026-12-13"],
+        "entries": {},
+        "controls": [],
+    }
+
+    def new(w=390, h=844):
         p = b.new_page(
             viewport={"width": w, "height": h},
             is_mobile=True,
             has_touch=True,
-            color_scheme="dark" if w in (390, 740, 800) else "light",
+            timezone_id="America/Argentina/Buenos_Aires",
         )
-        p.set_default_timeout(5500)
+        p.set_default_timeout(20000)
         p.route("**/*", handle)
-        p.goto("https://appassets.androidplatform.net/")
+        p.on("pageerror", lambda e: print("ERROR", e))
+        p.on(
+            "console",
+            lambda m: print("console", m.text[:125]) if m.type == "error" else None,
+        )
+        p.clock.set_fixed_time("2026-12-19T15:00:00Z")
+        p.add_init_script(
+            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(){},reminders(){},permitted(){return true},backup(s){window.saved=s},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
+        )
+        p.goto(url)
+        return p
 
-        def click(label):
-            p.get_by_role("button", name=label, exact=True).click()
+    def put(raw):
+        p.evaluate("(s)=>localStorage.setItem('athene-app-v1',s)", raw)
+        p.reload()
 
-        def check(step):
-            dims = p.evaluate(
-                """()=>[document.documentElement.scrollWidth, ...Array.from(document.querySelectorAll('fieldset,form,main')).filter(el=>el.scrollWidth>el.clientWidth+1).map(el=>el.scrollWidth)]"""
-            )
-            assert dims == [w], (w, step, dims)
+    def state():
+        return p.evaluate(
+            "JSON.parse(Athene.open(localStorage.getItem('athene-app-v1').split(':')[1]))"
+        )
 
-        check("intro")
-        click("Comenzar")
-        for i in range(13):
-            check(i)
-            if w < 768 and h > 500:
-                art = p.locator(".question-art").bounding_box()
-                assert art["height"] >= (h * 0.25 if i == 0 else w * 0.30), (w, i, art)
-                assert p.locator("#question-title").evaluate(
-                    "el=>el.scrollWidth<=el.clientWidth+1"
-                ), (w, i)
-            assert p.locator("fieldset").evaluate("el=>el.scrollTop") == 0, (w, i)
-            btn = p.locator("button[type=submit]")
-            r = btn.bounding_box()
-            assert (
-                r["y"] + r["height"] <= h + 1
-                and p.locator("header").bounding_box()["y"] >= 0
-            ), (w, i, r)
-            if i == 0:
-                p.locator("input").fill("Test")
-            else:
-                p.locator("fieldset li label").first.click()
-            p.locator("fieldset").evaluate("el=>el.scrollTop=el.scrollHeight")
-            click("Continuar")
-        check("summary")
-        click("Entrar a ATHENE")
+    def nav(t):
+        p.get_by_role("link", name=t, exact=True).last.click()
+
+    def btn(t):
+        p.get_by_role("button", name=t, exact=True).click()
+
+    def snap(n):
+        p.wait_for_timeout(380)
+        if "ATHENE_SCREENSHOTS" in os.environ:
+            folder = Path(os.environ["ATHENE_SCREENSHOTS"])
+            folder.mkdir(exist_ok=True, parents=True)
+            p.screenshot(path=folder / (n + ".png"))
+
+    # Simulated bridge validates UI wiring, not Android authentication or Keystore.
+    p = new()
+    snap("intro")
+    p.locator("input[maxlength='40']").fill("Judith")
+    btn("Comenzar")
+    p.locator("#hello").wait_for()
+    print("alta", state()["profile"]["name"])
+    put(json.dumps(old))
+    p.locator("#hello").wait_for()
+    assert state()["version"] == 2
+    snap("hoy")
+    nav("Calendario")
+    snap("mes")
+    p.locator('[data-date="2026-12-09"] path').click()
+    snap("dia")
+    btn("Moderado")
+    p.locator("textarea").fill("Texto muy privado")
+    btn("Guardar día")
+    print(state()["entries"])
+    btn("Grilla")
+    p.get_by_role("button", name="domingo, 13").first.click()
+    p.locator("dialog[open] input[type=date]").fill("2026-12-17")
+    btn("Guardar día")
+    assert state()["ends"] == {"2026-12-13": "2026-12-17"}
+    snap("grilla")
+    nav("Diario")
+    snap("diario")
+    nav("Salud")
+    snap("salud")
+    btn("Agregar")
+    p.locator("main form select").first.select_option(label="PAP")
+    p.locator("main form input[type=date]").fill("2026-12-23")
+    btn("Guardar control")
+    assert state()["controls"][0]["type"] == "PAP"
+    p.get_by_text("Preparar mi consulta", exact=True).click()
+    btn("Sangrado")
+    btn("Mostrar resumen")
+    assert "privado" not in p.locator("dialog[open]").inner_text()
+    assert "moderado" in p.locator("dialog[open]").inner_text()
+    snap("resumen")
+    btn("Cerrar resumen")
+    nav("Perfil")
+    snap("perfil")
+    p.get_by_text("Crear copia cifrada", exact=True).click()
+    p.locator("input[type=password]:visible").first.fill("pruebas-locales-2026")
+    p.locator("input[type=password]:visible").last.fill("pruebas-locales-2026")
+    btn("Cifrar y descargar")
+    p.get_by_text("Confirmá dónde guardar", exact=False).wait_for()
+    backup = p.evaluate("window.saved")
+    assert "privado" not in backup
+    p.evaluate("localStorage.clear()")
+    p.reload()
+    p.get_by_text("Restaurar una copia", exact=True).click()
+    p.locator("input[type=file]").set_input_files(
+        {
+            "name": "demo.athene",
+            "mimeType": "application/json",
+            "buffer": backup.encode(),
+        }
+    )
+    p.locator("input[type=password]:visible").fill("incorrecta")
+    btn("Verificar copia")
+    p.get_by_text("No se pudo verificar", exact=False).wait_for()
+    p.locator("input[type=password]:visible").fill("pruebas-locales-2026")
+    btn("Verificar copia")
+    btn("Confirmar restauración")
+    assert state()["entries"]["2026-12-09"]["note"] == "Texto muy privado"
+    print("restauración ok")
+    put('{"version":34}')
+    p.get_by_text("Reintentar", exact=True).wait_for()
+    assert p.evaluate("localStorage.getItem('athene-app-v1')") == '{"version":34}'
+    snap("recovery")
+    assert not p.get_by_text("Borrar todos mis datos").count()
+    p.get_by_text("Restaurar una copia", exact=True).click()
+    p.locator("input[type=file]").set_input_files(
+        {
+            "name": "demo.athene",
+            "mimeType": "application/json",
+            "buffer": backup.encode(),
+        }
+    )
+    p.locator("input[type=password]:visible").fill("pruebas-locales-2026")
+    btn("Verificar copia")
+    btn("Confirmar restauración")
+    assert state()["entries"]["2026-12-09"]["note"] == "Texto muy privado"
+    assert p.evaluate("localStorage.getItem('athene-app-v1-recovery')") is not None
+    nav("Hoy")
+    p.clock.set_fixed_time("2026-12-20T03:01:00Z")
+    btn("Registrar mi día")
+    assert "20 de diciembre" in p.locator("dialog[open] h2").inner_text()
+    btn("Cólicos")
+    p.evaluate(
+        "window.storeFn=Storage.prototype.setItem;Storage.prototype.setItem=()=>{throw new Error('Quota')};void 0"
+    )
+    btn("Guardar día")
+    assert p.locator("dialog[open]").count()
+    assert "2026-12-20" not in state()["entries"]
+    p.evaluate("Storage.prototype.setItem=window.storeFn;void 0")
+    btn("Guardar día")
+    assert "2026-12-20" in state()["entries"]
+    btn("Deshacer")
+    assert "2026-12-20" not in state()["entries"]
+    nav("Perfil")
+    p.get_by_text("Mis respuestas personales", exact=True).click()
+    p.get_by_role("button", name="Editar respuesta a").first.click()
+    p.locator("dialog[open] input").fill("Luz")
+    btn("Guardar")
+    assert state()["profile"]["name"] == "Luz"
+    p.get_by_role("switch", name="Seguimiento del ciclo").click()
+    nav("Hoy")
+    assert not p.get_by_text("Tu ciclo", exact=True).count()
+    nav("Salud")
+    p.get_by_role("button", name="Directorio de psicólogos").click()
+    btn("Online")
+    assert p.locator("dialog[open] li").count() == 11
+    p.get_by_text("☆ Guardar en favoritos").first.click()
+    p.get_by_label("Solo favoritos").check()
+    assert p.locator("dialog[open] li").count() == 1
+    btn("Cerrar directorio")
+    p.close()
+    print("Recovery, midnight, failed write, retry, undo, profile, directory OK")
+
+    for w, h in [
+        (320, 568),
+        (360, 640),
+        (360, 800),
+        (375, 812),
+        (390, 844),
+        (393, 873),
+        (412, 915),
+        (430, 932),
+        (768, 1024),
+        (1024, 768),
+        (740, 350),
+    ]:
+        p = new(w, h)
+        p.set_default_timeout(15000)
+        put(json.dumps({**old, "profile": {**old["profile"], "name": "M" * 40}}))
         p.locator("#hello").wait_for()
-        assert p.evaluate("window.scrollY") == 0
-        for name in ["Inicio", "Ciclo", "Diario", "Salud", "Perfil"]:
-            p.get_by_role("link", name=name, exact=True).last.click()
-            p.wait_for_timeout(120)
-            check(name)
-        p.get_by_role("button", name="Editar respuesta a").first.click()
-        p.locator("dialog[open] input").fill("Luz")
-        click("Guardar")
-        p.get_by_role("heading", name="Luz").wait_for()
-        p.get_by_role("button", name="Editar respuesta a").first.click()
-        click("Limpiar")
-        assert not p.evaluate(
-            "window.dispatchEvent(new Event('athene-back',{cancelable:true}))"
-        )
-        p.get_by_role("heading", name="Luz").wait_for()
-        click("Editar")
-        check("edit")
-        p.set_viewport_size({"width": w, "height": min(350, h)})
-        p.locator("input").focus()
-        assert p.locator("button[type=submit]").bounding_box()["y"] < 310
-        click("Omitir")
-        click("Atrás")
-        click("Cancelar")
-        print(w, "ok", flush=True)
+        if w in [390, 740, 768]:
+            btn("Tema oscuro")
+
+        def check(t):
+            p.wait_for_timeout(100)
+            result = p.evaluate(
+                """()=>[document.documentElement.scrollWidth,...[...document.querySelectorAll('main,dialog[open],nav,figure')].filter(x=>x.scrollWidth>x.clientWidth+1).map(x=>[x.tagName,x.clientWidth,x.scrollWidth])]"""
+            )
+            if result != [w]:
+                raise AssertionError((w, t, result))
+
+        for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
+            nav(t)
+            check(t)
+            if t == "Calendario":
+                btn("Grilla")
+                check("Grid")
+                btn("Circular")
+                p.locator('[data-date="2026-12-13"] path').click()
+                check("Modal")
+                btn("Cancelar")
+        if w == 360 and h == 640:
+            p.add_style_tag(content="html{font-size:200%!important}")
+            for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
+                nav(t)
+                check("200% " + t)
+                snap("large-" + t)
+        print(w, h, "ok", flush=True)
         p.close()
-    p = b.new_page(
-        viewport={"width": 390, "height": 810}, is_mobile=True, has_touch=True
-    )
-    p.set_default_timeout(8000)
-    p.route("**/*", handle)
-    p.add_init_script("""window.taps=0;window.Athene={tap(){window.taps++},motionEnabled(){return true}};
-    if(!localStorage.getItem('athene-app-v1')) localStorage.setItem('athene-app-v1', JSON.stringify({version:1,profile:{name:'Ana',completedAt:'2026-01-01'},entries:{},periods:['2026-12-19'],controls:[]}));""")
-    p.clock.set_fixed_time("2026-12-19T15:00:00Z")
-    p.goto("https://appassets.androidplatform.net/")
-
-    def animation(selector):
-        return p.locator(selector).first.evaluate(
-            "el=>getComputedStyle(el).animationName"
-        )
-
-    def tab(label):
-        p.get_by_role("link", name=label, exact=True).last.click()
-
-    assert animation(".month-segment") == "trace-day"
-    assert animation(".today-mark") == "today-glow"
-    p.get_by_role("button", name="Mes siguiente").click()
-    assert (
-        p.locator(".month-wheel").evaluate("el=>el.style.getPropertyValue('--turn')")
-        == "9deg"
-    )
-    assert p.evaluate("window.taps") == 1
-    tab("Diario")
-    p.locator(".symptom-chip").first.click()
-    p.get_by_text("Guardado", exact=True).wait_for()
-    assert animation(".symptom-chip") == "settle"
-    p.evaluate(
-        "()=>{Storage.prototype.setItem=()=>{throw new Error('Quota exceeded')}}"
-    )
-    p.locator(".symptom-chip").first.click()
-    p.get_by_role("alert").wait_for()
-    assert not p.locator(".save-check").count()
-    p.reload()
-    tab("Perfil")
-    p.get_by_role("switch", name="Vibración al tocar").click()
-    p.get_by_role("switch", name="Animaciones").click()
-    before = p.evaluate("window.taps")
-    tab("Inicio")
-    assert p.evaluate("window.taps") == before
-    assert animation(".today-mark") == "none"
-    p.reload()
-    assert animation(".month-segment") == "none"
-    tab("Perfil")
-    p.get_by_role("switch", name="Animaciones").click()
-    p.emulate_media(reduced_motion="reduce")
-    tab("Inicio")
-    assert animation(".month-segment") == "none"
-    assert animation(".botanical") == "none"
-    print("Motion, haptic bridge, preferences and persistence feedback OK")
-
-    # Tap the rendered number and colored track, including a previous month.
-    import math
-
-    p = b.new_page(
-        viewport={"width": 390, "height": 820}, is_mobile=True, has_touch=True
-    )
-    p.set_default_timeout(7000)
-    p.clock.set_fixed_time("2026-12-19T15:00:00Z")
-    p.route("**/*", handle)
-    p.goto("https://appassets.androidplatform.net/")
-    p.evaluate(
-        """localStorage.setItem('athene-app-v1',JSON.stringify({version:1,profile:{completedAt:'2026-12-01'},periods:[],entries:{},controls:[]}))"""
-    )
-    p.reload()
-
-    def periods():
-        return p.evaluate("JSON.parse(localStorage.getItem('athene-app-v1')).periods")
-
-    def tap_day(number, radius):
-        wheel = p.locator(".month-wheel")
-        wheel.scroll_into_view_if_needed()
-        wheel.evaluate("async el=>Promise.all(el.getAnimations().map(a=>a.finished))")
-        box = wheel.bounding_box()
-        angle = 2 * math.pi * (number - 1) / wheel.locator("g[data-date]").count()
-        scale = box["width"] / 340
-        p.touchscreen.tap(
-            box["x"] + (170 + radius * math.sin(angle)) * scale,
-            box["y"] + (170 - radius * math.cos(angle)) * scale,
-        )
-
-    def confirm_button(label):
-        p.get_by_role("button", name=label, exact=True).click()
-
-    p.get_by_role("link", name="Ciclo", exact=True).last.click()
-    # A disabled SVG path with tabIndex=-1 still receives focus on an Android tap.
-    tap_day(28, 151)
-    assert not p.locator('[data-date="2026-12-28"] [role="button"]').count()
-    assert not p.locator(".month-wheel :focus").count()
-    confirm_button("Mes siguiente")
-    confirm_button("Mes anterior")
-    p.get_by_role("button", name="Mes siguiente").focus()
-    p.keyboard.press("Tab")
-    first = p.locator('[data-date="2026-12-01"] path')
-    assert first.evaluate("""el=>el.matches(':focus-visible') &&
-        getComputedStyle(el).outlineStyle==='none' && getComputedStyle(el).stroke!=='none'""")
-    p.keyboard.press("Enter")
-    confirm_button("Cancelar")
-    tap_day(20, 151)
-    assert not p.locator("dialog[open]").count()
-    confirm_button("Mes anterior")
-    tap_day(16, 151)
-    p.get_by_text("¿Empezó tu período el lunes, 16 de noviembre de 2026?").wait_for()
-    confirm_button("Cancelar")
-    assert periods() == []
-    tap_day(16, 122)
-    confirm_button("Registrar inicio")
-    assert periods() == ["2026-11-16"]
-    tap_day(16, 151)
-    assert not p.locator("dialog[open]").count()
-    assert not p.locator('[data-date="2026-11-16"] [role="button"]').count()
-    assert not p.locator(".month-wheel :focus").count()
-    p.get_by_role("link", name="Inicio", exact=True).last.click()
-    tap_day(19, 151)
-    confirm_button("Registrar inicio")
-    p.reload()
-    p.locator(".month-wheel").wait_for()
-    assert periods() == ["2026-11-16", "2026-12-19"]
-    print("Calendar taps OK")
+    b.close()

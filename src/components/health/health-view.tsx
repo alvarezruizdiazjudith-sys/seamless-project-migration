@@ -1,28 +1,33 @@
-import { PsychologistDirectory } from "./psychologists";
 import { useAppState } from "@/lib/storage";
-import { todayISO } from "@/lib/dates";
-import { rankModules } from "@/lib/personalization";
+import { useToday } from "@/lib/use-today";
 import { READINGS } from "@/lib/library";
+import { Hero } from "../garden";
+import { Consultation } from "./consultation";
+import { PsychologistDirectory } from "./psychologists";
 import { Controls } from "./controls";
-import { ModuleList } from "./module-list";
 import { ReadingList } from "./reading-list";
-import { Eyebrow } from "../primitives";
-
 export function HealthView() {
-  const state = useAppState();
+  const state = useAppState(),
+    today = useToday();
   if (!state?.profile) return null;
-  const today = todayISO();
-  const modules = rankModules(state.profile);
   return (
-    <div className="flex flex-col gap-10 md:gap-16">
-      <header className="flex flex-col gap-3">
-        <Eyebrow>Salud</Eyebrow>
-        <h1 className="font-serif text-5xl font-medium leading-tight">Tu salud, por capítulos</h1>
-      </header>
-      <PsychologistDirectory />
+    <div className="stack">
+      <Hero
+        label="Mi agenda"
+        title="Salud"
+        caption="Tus controles y estudios en un solo lugar."
+        flower="crisantemo"
+      />
+      <details className="fold">
+        <summary>Preparar mi consulta</summary>
+        <Consultation state={state} today={today} />
+      </details>
       <Controls state={state} profile={state.profile} today={today} />
-      <ModuleList modules={modules} featured={modules.length} />
-      <ReadingList readings={READINGS} />
+      <PsychologistDirectory />
+      <details className="fold">
+        <summary>Biblioteca de salud</summary>
+        <ReadingList readings={READINGS} />
+      </details>
     </div>
   );
 }

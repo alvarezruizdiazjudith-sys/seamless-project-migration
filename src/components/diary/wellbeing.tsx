@@ -1,4 +1,4 @@
-import { PsychologistDirectory } from "../health/psychologists";
+import { todayISO } from "@/lib/dates";
 import { setWellbeing } from "@/lib/actions";
 import type { AppState } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -9,7 +9,15 @@ const SCALES = {
   energy: { legend: "Energía", labels: ["Agotada", "Baja", "Media", "Buena", "Alta"] },
 } as const;
 
-export function Wellbeing({ state, today }: { state: AppState; today: string }) {
+export function Wellbeing({
+  state,
+  today,
+  live = false,
+}: {
+  state: AppState;
+  today: string;
+  live?: boolean;
+}) {
   const entry = state.entries[today];
   return (
     <section aria-labelledby="wellbeing" className="flex flex-col gap-5">
@@ -27,7 +35,7 @@ export function Wellbeing({ state, today }: { state: AppState; today: string }) 
                   type="button"
                   aria-label={"Quitar selección de " + scale.legend.toLowerCase()}
                   className="min-h-11 px-2 text-primary underline underline-offset-4"
-                  onClick={() => setWellbeing(today, field, null)}
+                  onClick={() => setWellbeing(live ? todayISO() : today, field, null)}
                 >
                   Quitar
                 </button>
@@ -50,7 +58,7 @@ export function Wellbeing({ state, today }: { state: AppState; today: string }) 
                       name={`${field}-${today}`}
                       value={value}
                       checked={checked}
-                      onChange={() => setWellbeing(today, field, value)}
+                      onChange={() => setWellbeing(live ? todayISO() : today, field, value)}
                       className="sr-only"
                     />
                     {label}
@@ -61,7 +69,6 @@ export function Wellbeing({ state, today }: { state: AppState; today: string }) 
           </fieldset>
         );
       })}
-      <PsychologistDirectory />
     </section>
   );
 }

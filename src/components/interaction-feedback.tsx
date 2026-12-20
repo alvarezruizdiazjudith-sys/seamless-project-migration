@@ -1,3 +1,4 @@
+import { canUndo, undoChange } from "@/lib/storage";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Check } from "lucide-react";
 
@@ -42,7 +43,7 @@ export function FeedbackSettings() {
             onClick={() => toggle(key, !active)}
             className="flex min-h-14 w-full items-center justify-between gap-3 border-b border-border text-left"
           >
-            {key === "motion" ? "Animaciones" : "Vibración al tocar"}
+            {key === "motion" ? "Animaciones" : "Vibración al guardar"}
             <span
               className={`flex h-6 w-11 shrink-0 items-center rounded-full p-1 ${active ? "bg-primary" : "bg-muted-foreground"}`}
               aria-hidden
@@ -70,16 +71,6 @@ export function InteractionFeedback() {
       root.toggleAttribute("data-no-" + key, !enabled(key));
     const bridge = nativeFeedback();
     root.toggleAttribute("data-system-reduce", bridge?.motionEnabled?.() === false);
-    const tap = (event: MouseEvent) => {
-      if (!event.isTrusted || root.hasAttribute("data-no-haptics")) return;
-      if (
-        event.target instanceof Element &&
-        event.target.closest('button:enabled,nav a,input[type="radio"],input[type="checkbox"]')
-      )
-        bridge?.tap?.();
-    };
-    document.addEventListener("click", tap, true);
-    return () => document.removeEventListener("click", tap, true);
   }, []);
   useEffect(() => {
     let timer: number;
@@ -88,9 +79,10 @@ export function InteractionFeedback() {
       setSaved(0);
     }
     function confirm() {
+      if (!document.documentElement.hasAttribute("data-no-haptics")) nativeFeedback()?.tap?.();
       window.clearTimeout(timer);
       setSaved((n) => n + 1);
-      timer = window.setTimeout(reset, 1250);
+      timer = window.setTimeout(reset, canUndo() ? 5500 : 1250);
     }
     window.addEventListener("athene-saved", confirm);
     window.addEventListener("athene-save-error", reset);
@@ -112,6 +104,15 @@ export function InteractionFeedback() {
         >
           <Check className="size-4" aria-hidden />
           Guardado
+          {canUndo() && (
+            <button
+              type="button"
+              className="pointer-events-auto min-h-10 px-2 underline"
+              onClick={() => undoChange()}
+            >
+              Deshacer
+            </button>
+          )}
         </span>
       )}
     </div>
