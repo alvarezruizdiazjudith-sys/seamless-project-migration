@@ -18,18 +18,15 @@ export function HealthView() {
     return <CareDetail key={topic} topic={topic} state={state} today={today} />;
   return (
     <div className="stack">
-      <Hero
-        label="Mi agenda"
-        title="Salud"
-        caption="Tus seguimientos, estudios y consultas."
-        flower="crisantemo"
-      />
+      <Hero title="Salud" flower="crisantemo" />
       <CarePaths profile={state.profile} />
-      <details className="fold">
-        <summary>Preparar mi consulta</summary>
-        <Consultation state={state} today={today} />
-      </details>
       <Controls state={state} today={today} />
+      <div className="inset-list">
+        <details className="fold">
+          <summary>Preparar mi consulta</summary>
+          <Consultation state={state} today={today} />
+        </details>
+      </div>
       <PsychologistDirectory />
       <details className="fold">
         <summary>Biblioteca de salud</summary>

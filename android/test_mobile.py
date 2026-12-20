@@ -363,8 +363,10 @@ with sync_playwright() as pw:
     snap("Diario-claro")
     btn("Tema oscuro")
     snap("Diario-oscuro")
-    p.get_by_text("Bien", exact=True).click()
-    p.get_by_text("Media", exact=True).click()
+    p.get_by_role("radio", name="Bien", exact=True).locator("..").click()
+    p.get_by_role("radio", name="Media", exact=True).locator("..").click()
+    p.locator("#save-slot .save-check").wait_for()
+    assert p.locator(".mast").evaluate("el => el.scrollWidth <= el.clientWidth")
     assert state()["entries"]["2026-12-19"]["energy"] == 3
     assert state()["entries"]["2026-12-19"]["mood"] == 4
     p.get_by_role("button", name="Escribir una nota").click()
@@ -386,18 +388,18 @@ with sync_playwright() as pw:
     snap("Diario-con-registros")
     btn("Quitar selección de energía")
     assert state()["entries"]["2026-12-19"]["energy"] is None
-    p.get_by_text("Media", exact=True).click()
+    p.get_by_role("radio", name="Media", exact=True).locator("..").click()
     assert p.get_by_role("button", name="Día siguiente").is_disabled()
     p.evaluate("HTMLInputElement.prototype.showPicker=undefined")
     btn("Elegir fecha")
     p.get_by_label("Fecha del diario").fill("2026-12-15")
-    assert "15 de diciembre" in p.locator("main h1").inner_text()
+    assert "15 de diciembre" in p.locator(".diary-nav").inner_text()
     p.get_by_label("Fecha del diario").fill("2026-12-21")
-    assert "15 de diciembre" in p.locator("main h1").inner_text()
+    assert "15 de diciembre" in p.locator(".diary-nav").inner_text()
     btn("Elegir fecha")
     btn("Hoy")
     btn("Día anterior")
-    p.get_by_text("Baja", exact=True).click()
+    p.get_by_role("radio", name="Baja", exact=True).locator("..").click()
     assert (
         state()["entries"]["2026-12-18"]["energy"] == 2
         and state()["entries"]["2026-12-19"]["energy"] == 3
@@ -599,6 +601,11 @@ with sync_playwright() as pw:
         for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
             nav(t)
             check(t)
+            if t == "Perfil":
+                assert not p.locator(".dock").count()
+                btn("Cerrar perfil")
+                p.locator("#control-list").wait_for()
+                nav("Perfil")
             if t == "Hoy":
                 assert p.locator(".care-paths[data-compact] a").count() == 2
             if t == "Salud":

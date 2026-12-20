@@ -2,9 +2,8 @@ import type { CycleInsight } from "@/lib/cycle";
 import { formatDayMonth } from "@/lib/dates";
 export function CycleSummary({ insight }: { insight: CycleInsight }) {
   return (
-    <div className="stack">
-      <div className="kicker">Tu calendario</div>
-      <h2>
+    <div className="cycle-summary">
+      <h2 className="font-medium mb-2">
         {insight.status === "ok"
           ? "Último inicio · " +
             formatDayMonth(insight.lastStart) +

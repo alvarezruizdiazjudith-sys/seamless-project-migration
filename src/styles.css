@@ -86,18 +86,18 @@
   --foreground: #f5eadf;
   --muted: #3b2e33;
   --muted-foreground: #cbbbc0;
-  --primary: #e9aeb6;
-  --primary-foreground: #391322;
+  --primary: #dfbf97;
+  --primary-foreground: #2a1f12;
   --accent: #4b303f;
   --accent-foreground: #fae7e5;
   --sage: #b4cdbd;
   --sage-soft: #303b37;
   --border: #49393e;
   --ring: #f2c5b0;
-  --action: #a24a64;
+  --action: #a13f5d;
   --action-edge: #bd6d84;
-  --selected: #422b36;
-  --selected-text: #f5c3cb;
+  --selected: #4a3c35;
+  --selected-text: #dfbf97;
   --phase-menstrual: oklch(0.5499 0.1426 9.55);
   --phase-folicular: oklch(0.6364 0.0457 137.61);
   --phase-ovulatoria: oklch(0.7756 0.0728 4.57);
@@ -492,7 +492,7 @@ button:disabled {
 .garden > main {
   max-width: 40rem;
   margin: auto;
-  padding: 1.4rem clamp(16px, 5%, 32px) calc(8rem + env(safe-area-inset-bottom));
+  padding: 0.5rem clamp(16px, 5.5%, 32px) calc(8rem + env(safe-area-inset-bottom));
   outline: none;
 }
 .garden-hero {
@@ -542,7 +542,7 @@ button:disabled {
   align-items: center;
   gap: 0.6rem;
   min-height: 52px;
-  border-radius: 28px;
+  border-radius: 15px;
   padding: 0.85rem 1.15rem;
   width: 100%;
   font-weight: 500;
@@ -590,24 +590,69 @@ button:disabled {
   border-radius: 15px;
   min-width: 0;
 }
-.week [data-saved="true"] {
-  background: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
+
+.week button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
 }
-.week [aria-current="date"] {
-  outline: 1px solid var(--primary);
+.week b {
+  display: grid;
+  place-items: center;
+  width: min(100%, 2.15rem);
+  min-height: 2.15rem;
+  border-radius: 50%;
+  color: var(--foreground);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.week [data-saved="true"] b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.week [aria-current="date"] b {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 .seg {
+  padding: 3px;
+  background: var(--muted);
+  border-radius: 14px;
+  margin: 0.75rem 0;
+}
+.garden .seg button {
+  min-height: 48px;
   padding: 4px;
-  background: var(--accent);
-  border-radius: 17px;
-  margin: 1rem 0;
+  border: 0;
+  border-radius: 11px;
+  color: var(--muted-foreground);
+  background: transparent;
+  font-size: 0.87rem;
 }
-.seg [aria-pressed="true"] {
-  background: var(--background);
+.garden .seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
   font-weight: 600;
+  box-shadow: 0 1px 4px #17091326;
 }
+.dark .seg button[aria-pressed="true"] {
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+.blood-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+.dark .blood-key {
+  background: #e9a0b0;
+}
+
 .fold {
   border-top: 1px solid var(--border);
   padding: 0.45rem 0;
@@ -711,8 +756,16 @@ html:has(dialog[open]) {
   .garden main h1 {
     font-size: 1.5rem;
   }
+  .month-nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .month-nav button:first-child {
+    flex-basis: 100%;
+    font-size: 1.25rem;
+  }
   .garden .dock a {
-    font-size: 0.65rem;
+    font-size: clamp(11px, 0.65rem, 14px);
   }
   .seg {
     flex-wrap: wrap;
@@ -738,7 +791,7 @@ html:has(dialog[open]) {
 
 .care-paths {
   display: grid;
-  gap: 0.6rem;
+  gap: 0;
   margin-bottom: 1rem;
 }
 [data-topic="vph"] {
@@ -752,8 +805,8 @@ html:has(dialog[open]) {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.5rem 1rem 0.5rem 0.55rem;
-  background: var(--petal);
+  padding: 0.6rem 0;
+  background: transparent;
   color: var(--foreground);
   border-radius: 1.2rem;
 }
@@ -774,22 +827,22 @@ html:has(dialog[open]) {
   letter-spacing: -0.025em;
 }
 .care-paths .botanical {
-  width: 21%;
-  height: 4.8rem;
+  width: 17%;
+  height: 4.2rem;
 }
 .care-paths svg {
   color: var(--primary);
   flex: none;
 }
 .care-head {
-  padding: 1rem 0.5rem 1rem 1rem;
+  padding: 0;
 }
 .care-head h1 {
   font-size: clamp(1.8rem, 8vw, 2.85rem);
 }
 .care-head .botanical {
-  width: 32%;
-  height: 7.5rem;
+  width: 38%;
+  height: 9rem;
 }
 .pain-scale {
   display: grid;
@@ -815,23 +868,20 @@ html:has(dialog[open]) {
   display: block;
   font: 600 1.85rem/1.25 var(--font-serif);
 }
-.care-timeline {
-  margin-left: 0.55rem;
-  border-left: 1px solid var(--border);
+.care-timeline,
+.cycle-summary {
+  background: var(--surface);
+  padding: 0 1rem;
+  border-radius: 18px;
 }
-.care-timeline li {
-  position: relative;
-  padding-left: 1.15rem;
+.cycle-summary {
+  padding-block: 1rem;
 }
-.care-timeline li:before {
-  content: "";
-  position: absolute;
-  left: -0.35rem;
-  top: 1.4rem;
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--primary);
+.care-timeline li + li {
+  border-top: 1px solid var(--border);
+}
+.care-timeline li > button {
+  min-width: 48px;
 }
 @container (max-width:22rem) {
   .care-paths a {
@@ -904,9 +954,7 @@ html:has(dialog[open]) {
   background-size: contain;
   filter: saturate(0.88) brightness(0.92);
 }
-.dark [data-topic="endometriosis"] img.botanical {
-  filter: sepia(0.58) hue-rotate(106deg) saturate(0.56) brightness(0.9);
-}
+
 .dark img.botanical:is([src$="/mujer-sentada.webp"], [src$="/silueta.webp"]) {
   filter: brightness(0) invert(0.84) sepia(0.3);
 }
@@ -916,31 +964,7 @@ html:has(dialog[open]) {
   color: #fff5ed;
   box-shadow: inset 0 0 0 1px var(--action-edge);
 }
-.dark .dock {
-  background-color: #251e21;
-}
-.dark :is(.dock a, .mast a:last-child)[aria-current] {
-  background-color: var(--selected);
-  color: var(--selected-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--selected-text) 17%, transparent);
-}
-.dark [data-topic="vph"] {
-  background: linear-gradient(108deg, #392731, #2b2125 76%);
-  box-shadow: inset 0 0 0 1px #503840;
-}
-.dark [data-topic="endometriosis"] {
-  background: linear-gradient(108deg, #303931, #242928 76%);
-  box-shadow: inset 0 0 0 1px #3d4941;
-}
-.dark [data-topic="endometriosis"] :is(svg, .kicker) {
-  color: var(--sage);
-}
-.dark [data-topic="vph"] :is(svg, .kicker) {
-  color: #e9aeb6;
-}
-.dark .care-paths a > span > span {
-  color: var(--muted-foreground);
-}
+
 .dark .sheet::backdrop {
   background: #0d080cbb;
 }
@@ -969,16 +993,9 @@ html:has(dialog[open]) {
 .dark :is(input, textarea, select):focus-visible {
   outline-color: var(--ring);
 }
-.dark .seg {
-  background-color: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-.dark .seg button[aria-pressed="true"] {
-  color: var(--primary-foreground);
-  background-color: var(--primary);
-}
+
 .dark .month-segment[stroke="var(--border)"] {
-  stroke: #79666f;
+  stroke: #86726f;
 }
 .dark .month-segment[stroke="var(--primary)"] {
   stroke: #e9a0b0;
@@ -986,7 +1003,7 @@ html:has(dialog[open]) {
 /* The calendar keeps the same meaning across palette choices. Preserve
    the existing ring for today even when it is also a recorded start. */
 .dark figure button[aria-haspopup="dialog"].bg-primary {
-  background-color: #a24a64;
+  background-color: #a13f5d;
   color: #fff5ed;
 }
 .dark figure button[aria-haspopup="dialog"].bg-accent {
@@ -1020,7 +1037,7 @@ html:has(dialog[open]) {
   align-items: center;
   justify-content: space-between;
   gap: 4px;
-  border-block: 1px solid var(--border);
+
   margin-top: 0.5rem;
 }
 .diary-nav button {
@@ -1063,40 +1080,39 @@ html:has(dialog[open]) {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(3px, 1.5cqi, 10px);
 }
+
 .diary-scale label {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
+  display: grid;
+  place-items: center;
   min-width: 0;
-  min-height: 4.5rem;
-  border-radius: 1rem;
+  min-height: 52px;
   cursor: pointer;
-  text-align: center;
-  font-size: 0.8rem;
-  line-height: 1.18;
-  color: var(--foreground);
-  padding: 0.5rem 0.125rem;
-  background-color: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-.diary-scale svg {
+  border-radius: 26px;
+  position: relative;
   color: var(--primary);
 }
-[data-scale="energy"] .diary-scale svg {
+.diary-scale svg {
+  width: min(100%, 50px);
+  height: auto;
+  padding: 9px;
+  border-radius: 50%;
+}
+[data-scale="energy"] .diary-scale label {
   color: var(--sage);
 }
-.diary-scale label[data-chosen="true"] {
-  font-weight: 600;
-  background-color: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--primary);
+.diary-scale [data-chosen="true"] svg {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
-[data-scale="energy"] label[data-chosen="true"] {
-  background-color: var(--sage-soft);
-  box-shadow: inset 0 0 0 2px var(--sage);
+.scale-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  margin: 6px 0 10px;
 }
+
 .diary-page .row-link {
   padding-block: 0.7rem;
 }
@@ -1127,69 +1143,13 @@ html:has(dialog[open]) {
 .diary-tools .seg {
   margin: 0;
 }
-@container (max-width:20rem) {
-  .diary-scale label {
-    font-size: 0.75rem;
-  }
-}
-@container (max-width:17rem) {
-  .diary-scale {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4rem), 1fr));
-  }
-}
+
 @container (max-width:21rem) {
   .diary-page h1 {
     font-size: 1.95rem;
   }
   .diary-nav button {
     font-size: 0.88rem;
-  }
-}
-
-/* Inicio: dos destinos, una sola tarjeta. */
-.care-paths[data-compact] {
-  gap: 0;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-}
-.care-paths[data-compact] a {
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 10px 14px;
-  gap: 12px;
-}
-.care-paths[data-compact] a:first-child {
-  border-radius: 19px 19px 0 0;
-}
-.care-paths[data-compact] a:last-child {
-  border-radius: 0 0 19px 19px;
-}
-.care-paths[data-compact] a + a {
-  border-top: 1px solid var(--border);
-}
-.care-paths[data-compact] a:active {
-  background: var(--petal);
-}
-.care-paths[data-compact] strong {
-  font: 600 1.16rem/1.28 var(--font-sans);
-  letter-spacing: -0.02em;
-}
-.care-paths[data-compact] .botanical {
-  width: clamp(52px, 18%, 72px);
-  height: 62px;
-}
-.care-paths[data-compact] a > span > span {
-  color: var(--muted-foreground);
-}
-@container (max-width: 23rem) {
-  .care-paths[data-compact] a {
-    padding-inline: 9px;
-    gap: 7px;
-  }
-  .care-paths[data-compact] strong {
-    font-size: 1.08rem;
   }
 }
 
@@ -1261,7 +1221,7 @@ html:has(dialog[open]) {
   justify-content: center;
   gap: 7px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--surface));
+
   color: var(--primary);
   font-size: 0.94rem;
   font-weight: 500;
@@ -1309,10 +1269,8 @@ html:has(dialog[open]) {
   color: var(--primary);
 }
 .directory-card {
-  padding: 14px 16px 10px;
-  background: var(--surface);
-  border: 1px solid var(--directory-line);
-  border-radius: 17px;
+  padding: 16px 0 4px;
+  border-top: 1px solid var(--border);
 }
 .directory-card h3 {
   font-size: 1.55rem;
@@ -1331,8 +1289,7 @@ html:has(dialog[open]) {
   color: #34492f;
   font-size: 0.82rem;
   font-weight: 500;
-  background: var(--sage-soft);
-  padding: 4px 9px;
+  padding: 4px 0;
   border-radius: 7px;
 }
 .dark .directory-card-actions > span {
@@ -1362,7 +1319,7 @@ html:has(dialog[open]) {
 }
 @container (max-width: 19rem) {
   .directory-heading .botanical {
-    display: none;
+    width: 27%;
   }
   .directory-heading h2 {
     font-size: 1.52rem;
@@ -1435,4 +1392,292 @@ html:has(dialog[open]) {
   font-size: 0.9rem;
   font-weight: 500;
   width: fit-content;
+}
+
+/* Floating navigation keeps the system gesture inset clear. */
+.mast {
+  border: 0;
+}
+.dock {
+  inset: auto 0 calc(12px + env(safe-area-inset-bottom));
+  width: calc(100% - clamp(16px, 8vw, 36px));
+  max-width: 32rem;
+  margin: auto;
+  border: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+  box-shadow: 0 5px 22px #22131b12;
+  border-radius: 3rem;
+  padding: 0;
+  background: var(--surface);
+}
+@supports (backdrop-filter: blur(1px)) {
+  .dock,
+  .mast {
+    backdrop-filter: blur(16px) saturate(125%);
+  }
+  .dock {
+    background: color-mix(in srgb, var(--surface) 93%, transparent);
+  }
+  .mast {
+    background: color-mix(in srgb, var(--background) 91%, transparent);
+  }
+}
+.dock > div {
+  padding: 5px;
+  align-items: stretch;
+}
+.dock a {
+  min-height: 56px;
+  font-size: clamp(11px, 2.9vw, 13px);
+  border-radius: 2.4rem;
+  overflow-wrap: anywhere;
+}
+.dock [aria-current] {
+  background: color-mix(in srgb, var(--primary) 12%, var(--surface));
+  color: var(--primary);
+  border-radius: 2.4rem;
+}
+.dock [aria-current] svg {
+  stroke-width: 2.15;
+}
+@media (max-height: 460px) {
+  .dock {
+    bottom: env(safe-area-inset-bottom);
+  }
+  .dock a {
+    min-height: 48px;
+  }
+}
+.garden-hero h1,
+.diary-page h1 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 10.6vw, 2.85rem);
+}
+.garden .kicker {
+  font: 500 0.73rem/1.45 var(--font-sans);
+  letter-spacing: 0.12em;
+  color: var(--muted-foreground);
+}
+.care-paths a + a {
+  position: relative;
+}
+.care-paths a + a:before {
+  content: "";
+  height: 1px;
+  position: absolute;
+  inset: 0 0 auto 21%;
+  background: var(--border);
+}
+.care-paths strong {
+  font-size: clamp(1.28rem, 6.1vw, 1.6rem);
+}
+.care-paths a > span > span,
+.care-paths svg {
+  color: var(--muted-foreground);
+}
+.care-head[data-topic="vph"] h1 {
+  font-size: clamp(2rem, 10vw, 2.8rem);
+}
+.inset-list,
+.directory-link,
+.pain-date {
+  background: var(--surface);
+  border-radius: 18px;
+  padding: 0 1rem;
+}
+.inset-list > :first-child,
+.directory-link {
+  border-top: 0;
+}
+.inset-list > .fold {
+  padding: 0;
+}
+.inset-list > .fold[open] {
+  padding-bottom: 1rem;
+}
+.inset-list > .setting,
+.inset-list > .row-link,
+.directory-link,
+.fold > summary {
+  min-height: 56px;
+  color: var(--foreground);
+  font-size: 0.95rem;
+}
+.inset-list > .row-link strong {
+  font: 500 0.95rem/1.35 var(--font-sans);
+}
+.inset-list > .row-link {
+  padding: 0.6rem 0;
+}
+.row-link > svg:first-child {
+  color: var(--primary);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary:not(:has(svg))::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted-foreground);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  margin-right: 5px;
+}
+.fold[open] > summary::after {
+  transform: rotate(135deg);
+}
+.setting[role="switch"] strong {
+  display: none;
+}
+.setting[role="switch"]::after {
+  content: "";
+  width: 48px;
+  height: 29px;
+  flex: none;
+  border-radius: 16px;
+  background: radial-gradient(circle 11.5px at center, white 96%, transparent) 0 center / 29px 29px
+    no-repeat #897e80;
+  transition:
+    background-position 200ms cubic-bezier(0.2, 0.75, 0.2, 1),
+    background-color 180ms;
+}
+.setting[role="switch"][aria-checked="true"]::after {
+  background-color: #48785b;
+  background-position: 100% center;
+}
+.diary-nav button {
+  min-width: 48px;
+  min-height: 48px;
+}
+.diary-nav button:nth-child(2) {
+  flex: 1;
+  color: var(--foreground);
+  font-size: 0.88rem;
+}
+.diary-nav span::first-letter {
+  text-transform: uppercase;
+}
+.diary-nav span {
+  min-width: 0;
+}
+.directory-heading h2 {
+  color: var(--foreground);
+}
+.directory-content input[type="search"] {
+  border: 0;
+  background: var(--muted);
+  border-radius: 12px;
+}
+.directory-card-actions a,
+.directory-card-actions > span,
+.directory-card {
+  padding-inline: 0;
+}
+.directory-card .directory-icon {
+  margin-right: 0;
+}
+.directory-actions button:first-child {
+  justify-content: start;
+}
+.directory-actions button:last-child {
+  justify-content: end;
+}
+.directory-count {
+  font-weight: 500;
+  font-size: 0.88rem;
+  margin: 8px 0;
+}
+.pain-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-block: 4px;
+}
+.stack .pain-date input[type="date"] {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  color: var(--primary);
+  background: none;
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diary-scale svg,
+  .dock a,
+  .seg button {
+    transition:
+      background-color 0.18s,
+      color 0.16s,
+      scale 0.18s cubic-bezier(0.2, 0.85, 0.32, 1.18);
+  }
+  .setting[role="switch"]:active::after {
+    scale: 0.94;
+  }
+}
+
+/* The save action occupies the header instead of covering form fields. */
+#save-slot {
+  min-width: 0;
+}
+.mast #save-slot .save-check {
+  color: var(--sage);
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+#save-slot button {
+  padding: 0 6px;
+  text-underline-offset: 3px;
+}
+@container (max-width:28rem) {
+  .mast:has(.save-check) a:first-child span {
+    display: none;
+  }
+  .mast:has(.save-check) a:first-child::before {
+    content: "A";
+    font: 600 26px var(--font-serif);
+  }
+  .mast:has(.save-check) a:first-child {
+    justify-items: start;
+  }
+}
+@container (max-width:23rem) {
+  #save-slot .save-check:has(button) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (max-width:18rem) {
+  .mast:has(.save-check) > div {
+    flex-wrap: wrap;
+  }
+  #save-slot:not(:empty) {
+    order: 3;
+    width: 100%;
+    display: grid;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock a[aria-current] svg,
+  .diary-scale [data-chosen="true"] svg {
+    animation: settle 0.22s ease-out;
+  }
 }

@@ -10,7 +10,7 @@ import { formatDayMonth, formatLongDate, parseISO } from "@/lib/dates";
 const title = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
 const center = 170;
 const radius = 122;
-const arrow = "grid size-11 place-items-center rounded-full text-primary hover:bg-accent";
+const arrow = "grid size-12 place-items-center rounded-full text-primary hover:bg-accent";
 
 // Each hit area spans the date and its colored segment without overlapping adjacent days.
 function hitArea(angle: number, step: number) {
@@ -52,7 +52,16 @@ export function CycleRing({
   const recorded = days.filter((day) => day.start);
   return (
     <figure aria-label="Calendario del ciclo" className="mx-auto w-full max-w-[22rem]">
-      <div className="flex items-center justify-between">
+      <div className="month-nav flex items-center">
+        <button
+          type="button"
+          aria-expanded={picker}
+          onClick={() => showPicker(!picker)}
+          aria-live="polite"
+          className="mr-auto min-w-0 text-left font-serif text-[1.75rem] leading-tight font-semibold first-letter:uppercase"
+        >
+          {month} ⌄
+        </button>
         <button
           type="button"
           aria-label="Mes anterior"
@@ -60,15 +69,6 @@ export function CycleRing({
           onClick={() => changeMonth(offset - 1)}
         >
           <ChevronLeft className="size-5" />
-        </button>
-        <button
-          type="button"
-          aria-expanded={picker}
-          onClick={() => showPicker(!picker)}
-          aria-live="polite"
-          className="font-serif text-2xl font-medium first-letter:uppercase"
-        >
-          {month} ⌄
         </button>
         <button
           type="button"
@@ -318,10 +318,8 @@ export function CycleRing({
                 <span className="text-sm font-medium text-primary">
                   Hoy, {formatDayMonth(today)}
                 </span>
-                <span className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-                  Día del ciclo
-                </span>
-                <strong className="text-5xl font-normal leading-none tabular-nums">
+                <span className="order-last mt-1 text-sm text-muted-foreground">Día del ciclo</span>
+                <strong className="mt-1 text-5xl font-medium leading-none tabular-nums">
                   {insight.day}
                 </strong>
               </>
@@ -342,9 +340,15 @@ export function CycleRing({
         </div>
       )}
       <figcaption className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-        <span className="w-full text-center text-sm font-medium text-primary">
+        <span
+          className={
+            recorded.length && days.some((d) => d.iso <= today)
+              ? "sr-only"
+              : "w-full text-center text-sm font-medium text-primary"
+          }
+        >
           {days.some((d) => d.iso <= today)
-            ? "Tocá un día para registrar o editar tu día."
+            ? "Tocá una fecha para registrar o editar."
             : "No se pueden registrar fechas futuras."}
         </span>
         {recorded.length > 0 && (
@@ -367,7 +371,7 @@ export function CycleRing({
           <span className="w-full text-center">• Día con datos del diario</span>
         )}
         <span className="w-full text-center">
-          Borgoña · Sangrado registrado. Usá Lista para fechas más grandes.
+          <span className="blood-key" aria-hidden /> Sangrado registrado
         </span>
         {list && offset !== 0 && <button onClick={() => changeMonth(0)}>Volver a hoy</button>}
       </figcaption>

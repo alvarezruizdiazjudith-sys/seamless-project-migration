@@ -43,10 +43,10 @@ function DayNavigation({
             aria-live="polite"
             className="mt-2 font-serif text-4xl font-medium leading-[1.05] first-letter:uppercase md:text-5xl"
           >
-            {formatLongDate(date)}
+            {date === today ? "¿Cómo te sentís?" : "¿Cómo te sentiste?"}
           </h1>
         </div>
-        <Botanical name="hibisco" className="w-[32%] max-w-36 shrink-0" />
+        <Botanical name="hibisco" className="w-[39%] max-w-36 shrink-0" />
       </div>
       <div className="diary-nav" role="group" aria-label="Elegir día">
         <button
@@ -57,9 +57,9 @@ function DayNavigation({
         >
           <ChevronLeft aria-hidden />
         </button>
-        <button type="button" onClick={pick}>
+        <button type="button" aria-label="Elegir fecha" onClick={pick}>
           <CalendarDays aria-hidden />
-          Elegir fecha
+          <span aria-live="polite">{formatLongDate(date)}</span>
         </button>
         {date !== today && (
           <button type="button" onClick={() => choose(today)}>
@@ -133,7 +133,7 @@ export function DiaryView() {
       ) : (
         wellbeing
       )}
-      <div>
+      <div className="inset-list">
         <button
           className="row-link"
           aria-haspopup="dialog"
@@ -147,7 +147,7 @@ export function DiaryView() {
                 ? body.slice(0, 2).join(" · ") + (body.length > 2 ? " y más" : "")
                 : e?.intimacy || e?.discharge || e?.relief
                   ? "Registro guardado · Editar"
-                  : "Sangrado, dolor, sueño y más"}
+                  : null}
             </span>
           </span>
           <ChevronRight aria-hidden />
@@ -161,7 +161,7 @@ export function DiaryView() {
           <span className="min-w-0 flex-1">
             <strong>{writing ? "Mi nota privada" : "Escribir una nota"}</strong>
             <span className="hint block">
-              {writing ? "Guardada · Tocá para leer o editar" : "Emociones y momentos del día"}
+              {writing ? "Guardada · Tocá para leer o editar" : null}
             </span>
           </span>
           <ChevronRight aria-hidden />

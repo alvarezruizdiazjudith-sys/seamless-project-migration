@@ -60,8 +60,10 @@ export function Wellbeing({
   const date = () => (live ? todayISO() : today);
   return (
     <section aria-labelledby="wellbeing" className="diary-check">
-      <h2 id="wellbeing">{live ? "¿Cómo te sentís?" : "¿Cómo te sentiste?"}</h2>
-      <p className="hint">Cada elección se guarda al tocarla.</p>
+      <h2 className="sr-only" id="wellbeing">
+        {live ? "¿Cómo te sentís?" : "¿Cómo te sentiste?"}
+      </h2>
+
       {(["mood", "energy"] as const).map((field) => {
         const scale = SCALES[field];
         const current = entry?.[field] ?? null;
@@ -79,7 +81,7 @@ export function Wellbeing({
                   aria-label={"Quitar selección de " + scale.legend.toLowerCase()}
                   onClick={() => setWellbeing(date(), field, null)}
                 >
-                  Quitar
+                  {scale.labels[current - 1]} · Quitar
                 </button>
               )}
             </div>
@@ -95,9 +97,13 @@ export function Wellbeing({
                     onChange={() => setWellbeing(date(), field, i + 1)}
                   />
                   <LevelMark field={field} level={i + 1} />
-                  <span>{label}</span>
+                  <span className="sr-only">{label}</span>
                 </label>
               ))}
+            </div>
+            <div className="scale-ends" aria-hidden>
+              <span>{scale.labels[0]}</span>
+              <span>{scale.labels[4]}</span>
             </div>
           </fieldset>
         );

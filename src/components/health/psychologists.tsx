@@ -27,7 +27,7 @@ export function PsychologistDirectory() {
   const [only, filter] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
+
   const toggleFilters = useRef<HTMLButtonElement>(null);
   const search = useRef<HTMLInputElement>(null);
   const [online, setOnline] = useState(false);
@@ -36,9 +36,7 @@ export function PsychologistDirectory() {
   const matches = findPsychologists(query, region, online).filter(
     (p) => !only || favorites.includes(p.slug),
   );
-  useEffect(() => {
-    if (searchOpen) search.current?.focus();
-  }, [searchOpen]);
+
   useEffect(() => {
     const back = (event: Event) => {
       if (!modal.current?.open || event.defaultPrevented) return;
@@ -57,16 +55,12 @@ export function PsychologistDirectory() {
           modal.current?.showModal();
           modal.current?.scrollTo(0, 0);
         }}
-        className="flex w-full items-center gap-3 rounded-xl border border-border bg-surface p-4 text-left hover:border-primary"
+        className="directory-link row-link"
       >
         <UsersRound className="size-6 shrink-0 text-primary" aria-hidden />
         <span className="flex-1">
-          <span className="block font-serif text-2xl font-medium leading-tight">
-            Directorio de psicólogos
-          </span>
-          <span className="mt-1 block text-sm text-muted-foreground">
-            Argentina · Presencial y online
-          </span>
+          <span className="block font-medium">Directorio de psicólogos</span>
+          <span className="sr-only">Argentina · Presencial y online</span>
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-primary" />
       </button>
@@ -77,7 +71,6 @@ export function PsychologistDirectory() {
           setRegion("");
           filter(false);
           setFiltersOpen(false);
-          setSearchOpen(false);
         }}
         aria-label="Directorio de psicólogos"
         className="directory m-auto h-dvh max-h-none w-full max-w-xl overflow-y-auto overscroll-contain bg-background text-foreground backdrop:bg-black/50 sm:h-[90dvh] sm:rounded-xl"
@@ -87,12 +80,10 @@ export function PsychologistDirectory() {
           <button
             type="button"
             aria-label="Buscar en el directorio"
-            aria-expanded={searchOpen}
             className="directory-icon"
             onClick={() => {
               modal.current?.scrollTo(0, 0);
-              if (searchOpen && query) search.current?.focus();
-              else setSearchOpen(!searchOpen);
+              search.current?.focus();
             }}
           >
             <Search aria-hidden />
@@ -113,24 +104,23 @@ export function PsychologistDirectory() {
             </h2>
             <Botanical name="hibisco" />
           </div>
-          {searchOpen && (
-            <label className="mb-3 flex flex-col gap-1 text-sm">
-              Nombre o localidad
-              <input
-                ref={search}
-                type="search"
-                autoComplete="off"
-                enterKeyHint="search"
-                placeholder="Buscá en el directorio"
-                className={field}
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === "Enter") e.currentTarget.blur();
-                }}
-              />
-            </label>
-          )}
+
+          <label className="mb-3 flex flex-col gap-1 text-sm">
+            <span className="sr-only">Nombre o localidad</span>
+            <input
+              ref={search}
+              type="search"
+              autoComplete="off"
+              enterKeyHint="search"
+              placeholder="Buscar por nombre o localidad"
+              className={field}
+              value={query}
+              onChange={(event) => setQuery(event.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === "Enter") e.currentTarget.blur();
+              }}
+            />
+          </label>
           <div className="directory-actions">
             <button
               type="button"

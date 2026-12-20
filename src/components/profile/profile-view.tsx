@@ -54,7 +54,7 @@ export function ProfileView() {
   };
 
   return (
-    <div className="flex max-w-2xl flex-col gap-10 md:gap-16">
+    <div className="flex max-w-2xl flex-col gap-6">
       <dialog
         ref={editor}
         aria-label="Editar respuestas"
@@ -69,76 +69,75 @@ export function ProfileView() {
           />
         )}
       </dialog>
-      <Hero
-        label="Perfil"
-        title={profile.name ?? "Mi espacio"}
-        caption="ATHENE 2.1.5 · Versión de prueba"
-        flower="magnolia"
-      />
+      <Hero label="Mi perfil" title={profile.name ?? "Mi espacio"} flower="magnolia" />
       <Security state={state} />
-      <div>
-        <button
-          type="button"
-          className="setting"
-          role="switch"
-          aria-checked={!paused}
-          aria-describedby={paused ? "cycle-paused" : undefined}
-          onClick={() => preferences({ paused: !paused })}
-        >
-          Seguimiento del ciclo
-          <strong aria-hidden>{paused ? "Pausado" : "Activo"}</strong>
-        </button>
-        {paused && (
-          <p className="hint pb-3" id="cycle-paused">
-            Conservás tu historial y podés seguir registrando síntomas y sangrado.
-          </p>
-        )}
-        <details className="fold">
-          <summary>Mis respuestas personales</summary>
-          <section aria-labelledby="answers" className="flex flex-col gap-5">
-            <SectionHeading
-              id="answers"
-              title="Tus respuestas"
-              action={
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditField(undefined);
-                    setEditing(true);
-                  }}
-                  className={buttonStyles.secondary}
-                >
-                  Editar
-                </button>
-              }
-            />
-            <dl className="flex flex-col border-t border-border">
-              {QUESTIONS.filter((q) => !q.when || q.when(profile)).map((q) => (
-                <div
-                  key={q.id}
-                  className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-border py-3"
-                >
-                  <dt className="text-sm text-muted-foreground">{q.title}</dt>
-                  <dd className="col-start-1 text-base">{answerLabel(profile, q.id)}</dd>
-                  <dd className="col-start-2 row-start-1 row-span-2">
-                    <button
-                      type="button"
-                      className="grid size-11 place-items-center rounded-full text-primary hover:bg-muted"
-                      aria-label={`Editar respuesta a «${q.title}»`}
-                      onClick={() => {
-                        setEditField(q.id);
-                        setEditing(true);
-                      }}
-                    >
-                      <Pencil className="size-4" aria-hidden />
-                    </button>
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-        </details>
-      </div>
+      <section>
+        <h2 className="kicker">Preferencias</h2>
+        <div className="inset-list">
+          <button
+            type="button"
+            className="setting"
+            role="switch"
+            aria-checked={!paused}
+            aria-describedby={paused ? "cycle-paused" : undefined}
+            onClick={() => preferences({ paused: !paused })}
+          >
+            Seguimiento del ciclo
+            <strong aria-hidden>{paused ? "Pausado" : "Activo"}</strong>
+          </button>
+          {paused && (
+            <p className="hint pb-3" id="cycle-paused">
+              Conservás tu historial y podés seguir registrando síntomas y sangrado.
+            </p>
+          )}
+          <details className="fold">
+            <summary>Mis respuestas personales</summary>
+            <section aria-labelledby="answers" className="flex flex-col gap-5">
+              <SectionHeading
+                id="answers"
+                title="Tus respuestas"
+                action={
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setEditField(undefined);
+                      setEditing(true);
+                    }}
+                    className={buttonStyles.secondary}
+                  >
+                    Editar
+                  </button>
+                }
+              />
+              <dl className="flex flex-col border-t border-border">
+                {QUESTIONS.filter((q) => !q.when || q.when(profile)).map((q) => (
+                  <div
+                    key={q.id}
+                    className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-2 gap-y-1 border-b border-border py-3"
+                  >
+                    <dt className="text-sm text-muted-foreground">{q.title}</dt>
+                    <dd className="col-start-1 text-base">{answerLabel(profile, q.id)}</dd>
+                    <dd className="col-start-2 row-start-1 row-span-2">
+                      <button
+                        type="button"
+                        className="grid size-11 place-items-center rounded-full text-primary hover:bg-muted"
+                        aria-label={`Editar respuesta a «${q.title}»`}
+                        onClick={() => {
+                          setEditField(q.id);
+                          setEditing(true);
+                        }}
+                      >
+                        <Pencil className="size-4" aria-hidden />
+                      </button>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+            </section>
+          </details>
+        </div>
+      </section>
+      <p className="hint">ATHENE 2.2.0 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>

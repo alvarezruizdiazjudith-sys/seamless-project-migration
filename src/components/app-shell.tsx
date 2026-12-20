@@ -1,7 +1,16 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { House, CircleDashed, NotebookPen, HeartPulse, UserRound, Sun, Moon } from "lucide-react";
+import {
+  House,
+  CircleDashed,
+  NotebookPen,
+  HeartPulse,
+  UserRound,
+  Sun,
+  Moon,
+  X,
+} from "lucide-react";
 import { useTheme } from "next-themes";
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { reminderConfig } from "@/lib/appointments";
 import { device } from "@/lib/device";
 import { useAppState, useStorageError, recoveryRequired } from "@/lib/storage";
@@ -78,6 +87,16 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const hash = useLocation({ select: (l) => (l.pathname === "/salud" ? l.hash : "") });
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
+  const navigate = useNavigate();
+  const previous = useRef<{ to: (typeof NAV)[number]["href"]; hash: string }>({
+    to: "/",
+    hash: "",
+  });
+  const profileOpen = path === "/perfil";
+  useEffect(() => {
+    const item = NAV.find((i) => i.href === path);
+    if (item) previous.current = { to: item.href, hash };
+  }, [profileOpen, path, hash]);
   const active = NAV.findIndex((i) => i.href === path);
   useEffect(() => {
     if (!state?.profile) return;
@@ -105,22 +124,30 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       </a>
       <header className="mast">
         <div>
-          <Link to="/" aria-label="ATHENE, ir a Hoy">
+          <Link to="/" aria-label={profileOpen ? "Hoy" : "ATHENE, ir a Hoy"}>
             <Wordmark />
           </Link>
+          <div id="save-slot" role="status" />
           <button
             onClick={() => setTheme(dark ? "light" : "dark")}
             aria-label={dark ? "Tema claro" : "Tema oscuro"}
           >
             {dark ? <Sun /> : <Moon />}
           </button>
-          <Link
-            to="/perfil"
-            aria-label="Perfil"
-            aria-current={path === "/perfil" ? "page" : undefined}
-          >
-            <UserRound />
-          </Link>
+          {profileOpen ? (
+            <button
+              aria-label="Cerrar perfil"
+              onClick={() => {
+                void navigate({ ...previous.current, replace: true });
+              }}
+            >
+              <X />
+            </button>
+          ) : (
+            <Link to="/perfil" aria-label="Perfil">
+              <UserRound />
+            </Link>
+          )}
         </div>
         {error && (
           <p role="alert" className="mx-auto max-w-lg p-2 text-sm text-destructive">
@@ -131,16 +158,18 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main id="contenido" key={path} tabIndex={-1}>
         {children}
       </main>
-      <nav className="dock" aria-label="Principal">
-        <div>
-          {NAV.map(({ href, Icon, label }, i) => (
-            <Link key={href} to={href} aria-current={active === i ? "page" : undefined}>
-              <Icon aria-hidden />
-              {label}
-            </Link>
-          ))}
-        </div>
-      </nav>
+      {!profileOpen && (
+        <nav className="dock" aria-label="Principal">
+          <div>
+            {NAV.map(({ href, Icon, label }, i) => (
+              <Link key={href} to={href} aria-current={active === i ? "page" : undefined}>
+                <Icon aria-hidden />
+                {label}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
     </div>
   );
 }

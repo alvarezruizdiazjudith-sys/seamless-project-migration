@@ -16,7 +16,7 @@ export function PainJournal({ state, today }: { state: AppState; today: string }
   return (
     <>
       <div>
-        <label>
+        <label className="pain-date">
           Fecha del registro
           <input type="date" max={today} value={date} onChange={(e) => select(e.target.value)} />
         </label>
@@ -27,7 +27,7 @@ export function PainJournal({ state, today }: { state: AppState; today: string }
       </div>
       <section className="stack">
         <h2>Dolor y vida cotidiana</h2>
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Período del resumen">
+        <div className="seg" role="group" aria-label="Período del resumen">
           {[30, 90, 365].map((n) => (
             <Chip
               key={n}

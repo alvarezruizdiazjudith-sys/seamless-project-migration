@@ -60,15 +60,20 @@ export function Controls({
       className="flex min-w-0 scroll-mt-24 flex-col gap-5"
     >
       {draft && <CalendarDraft appointment={draft} close={() => setDraft(undefined)} />}
+      {topic && !adding && !editing && (
+        <button className={topic === "vph" ? "cta" : "secondary"} onClick={() => setAdding(true)}>
+          <Plus aria-hidden />
+          {topic === "vph" ? "Agregar estudio o control" : "Agregar consulta o tratamiento"}
+        </button>
+      )}
       <SectionHeading
         id="controls"
-        eyebrow="Tu historia"
         title={
           topic === "vph"
             ? "Estudios y controles"
             : topic
               ? "Consultas y tratamientos"
-              : "Controles y registros"
+              : "Mi agenda"
         }
         action={
           !topic &&
@@ -82,12 +87,6 @@ export function Controls({
         }
       />
 
-      {topic && !adding && !editing && (
-        <button className={topic === "vph" ? "cta" : "secondary"} onClick={() => setAdding(true)}>
-          <Plus aria-hidden />
-          {topic === "vph" ? "Agregar estudio o control" : "Agregar consulta o tratamiento"}
-        </button>
-      )}
       {(adding || editing) && (
         <ControlForm
           key={editing?.id ?? "new"}
@@ -133,14 +132,14 @@ export function Controls({
                   ? "Acá vas a ver tus test de VPH, PAP y colposcopías. Podés sumar vacunas, consultas y preguntas. Registrar un estudio no implica un diagnóstico."
                   : topic
                     ? "Podés anotar un turno, una pregunta, un estudio o cómo te fue con un tratamiento."
-                    : "Agregá una cita, un estudio anterior, antecedentes, vacunas, medicación, alergias o una pregunta para tu próxima consulta."}
+                    : "Agregá una consulta, un estudio o un registro de salud."}
               </p>
             )
           )}
           {past.length > 0 && (
             <details open={topic ? true : undefined}>
               <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
-                Controles anteriores ({past.length})
+                Historial médico ({past.length})
               </summary>
               <ControlList
                 settings={state.settings}

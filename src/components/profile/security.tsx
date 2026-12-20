@@ -189,81 +189,86 @@ export function Security({ state }: { state: AppState }) {
   const s = state.settings;
   return (
     <section>
-      <h2>Privacidad y datos</h2>
+      <h2 className="kicker">Privacidad</h2>
+      <div className="inset-list">
+        {bridge?.toggleLock && (
+          <button
+            className="setting"
+            role="switch"
+            aria-checked={bridge.lockEnabled()}
+            onClick={() => bridge.toggleLock()}
+          >
+            Bloqueo al salir <strong>{bridge.lockEnabled() ? "Activo" : "Activar"}</strong>
+          </button>
+        )}
+        <button
+          className="setting"
+          role="switch"
+          aria-checked={!!s?.discreet}
+          onClick={() => preferences({ discreet: !s?.discreet })}
+        >
+          Portada discreta <strong>{s?.discreet ? "Activa" : "Activar"}</strong>
+        </button>
+        {bridge?.reminders && (
+          <details className="fold">
+            <summary>Avisos discretos</summary>
+            <p>Se mostrará «Un momento para vos» sin detalles. Android puede demorar los avisos.</p>
+            <p className="hint">
+              El horario general se aplica a los controles que usan «Según Perfil». Los avisos
+              personalizados se cambian en cada turno desde Salud.
+            </p>
+            {(["daily", "visits"] as const).map((k) => (
+              <label className="setting" key={k}>
+                {k === "daily" ? "Cada día" : "El día del control"}
+                <input
+                  type="checkbox"
+                  checked={!!s?.[k]}
+                  onChange={(e) => {
+                    if (preferences({ [k]: e.target.checked }) && e.target.checked)
+                      bridge.reminders("", true);
+                  }}
+                />
+              </label>
+            ))}
+            <label>
+              Horario
+              <input
+                type="time"
+                value={s?.time ?? "09:00"}
+                onChange={(e) => e.target.value && preferences({ time: e.target.value })}
+              />
+            </label>
+            {(s?.daily ||
+              s?.visits ||
+              state.controls.some((c) => c.reminder && c.reminder !== "off")) &&
+              !bridge.permitted() && (
+                <p role="alert">Activá los permisos de notificaciones de ATHENE en Android.</p>
+              )}
+          </details>
+        )}
+      </div>
+      <h2 className="kicker mt-6">Mis datos</h2>
+      <div className="inset-list">
+        <Backup />
+        <Backup restore />
+        {archivedRecord() && (
+          <div className="stack">
+            <p className="hint">
+              Conservamos el archivo original de una recuperación anterior. Puede necesitar la clave
+              de este teléfono.
+            </p>
+            <button className="secondary" onClick={() => download(archivedRecord()!, true)}>
+              Guardar original de recuperación
+            </button>
+          </div>
+        )}
+      </div>
       <p className="hint">
         {bridge
           ? "Android cifra los registros locales con una clave de este dispositivo."
           : "En la web, el navegador guarda tus datos sin cifrado propio."}{" "}
         Si desinstalás o borrás datos, solo podrás recuperarlos con una copia externa.
       </p>
-      {bridge?.toggleLock && (
-        <button
-          className="setting"
-          role="switch"
-          aria-checked={bridge.lockEnabled()}
-          onClick={() => bridge.toggleLock()}
-        >
-          Bloqueo al salir <strong>{bridge.lockEnabled() ? "Activo" : "Activar"}</strong>
-        </button>
-      )}
-      <button
-        className="setting"
-        role="switch"
-        aria-checked={!!s?.discreet}
-        onClick={() => preferences({ discreet: !s?.discreet })}
-      >
-        Portada discreta <strong>{s?.discreet ? "Activa" : "Activar"}</strong>
-      </button>
-      <Backup />
-      <Backup restore />
-      {archivedRecord() && (
-        <div className="stack">
-          <p className="hint">
-            Conservamos el archivo original de una recuperación anterior. Puede necesitar la clave
-            de este teléfono.
-          </p>
-          <button className="secondary" onClick={() => download(archivedRecord()!, true)}>
-            Guardar original de recuperación
-          </button>
-        </div>
-      )}
-      {bridge?.reminders && (
-        <details className="fold">
-          <summary>Avisos discretos</summary>
-          <p>Se mostrará «Un momento para vos» sin detalles. Android puede demorar los avisos.</p>
-          <p className="hint">
-            El horario general se aplica a los controles que usan «Según Perfil». Los avisos
-            personalizados se cambian en cada turno desde Salud.
-          </p>
-          {(["daily", "visits"] as const).map((k) => (
-            <label className="setting" key={k}>
-              {k === "daily" ? "Cada día" : "El día del control"}
-              <input
-                type="checkbox"
-                checked={!!s?.[k]}
-                onChange={(e) => {
-                  if (preferences({ [k]: e.target.checked }) && e.target.checked)
-                    bridge.reminders("", true);
-                }}
-              />
-            </label>
-          ))}
-          <label>
-            Horario
-            <input
-              type="time"
-              value={s?.time ?? "09:00"}
-              onChange={(e) => e.target.value && preferences({ time: e.target.value })}
-            />
-          </label>
-          {(s?.daily ||
-            s?.visits ||
-            state.controls.some((c) => c.reminder && c.reminder !== "off")) &&
-            !bridge.permitted() && (
-              <p role="alert">Activá los permisos de notificaciones de ATHENE en Android.</p>
-            )}
-        </details>
-      )}
     </section>
   );
 }
