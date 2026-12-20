@@ -1200,8 +1200,8 @@ html:has(dialog[open]) {
 .directory-heading {
   margin: 0 0 10px;
 }
-.directory-heading h2 {
-  font-size: clamp(2.15rem, 11.6cqi, 3.2rem);
+.garden .directory-heading h2 {
+  font-size: clamp(1.55rem, 7.6cqi, 2rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
@@ -1269,59 +1269,51 @@ html:has(dialog[open]) {
   color: var(--primary);
 }
 .directory-card {
-  padding: 16px 0 4px;
-  border-top: 1px solid var(--border);
+  padding: 16px clamp(16px, 4.6cqi, 22px) 6px;
+  background: var(--surface);
+  border-radius: 20px;
+  overflow-wrap: anywhere;
 }
-.directory-card h3 {
-  font-size: 1.55rem;
-  letter-spacing: -0.015em;
-  line-height: 1.12;
+.garden .directory-card h3 {
+  font: 600 1.075rem/1.28 var(--font-sans);
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
 }
 .directory-card .directory-icon {
-  margin: -10px -11px 0 0;
+  margin: -12px -10px 0 0;
 }
 .directory-card-actions {
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 0 8px;
+  margin-top: 2px;
 }
 .directory-card-actions > span {
-  color: #34492f;
-  font-size: 0.82rem;
-  font-weight: 500;
-  padding: 4px 0;
-  border-radius: 7px;
-}
-.dark .directory-card-actions > span {
   color: var(--sage);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  font-weight: 500;
 }
 .directory-card-actions a {
-  border-color: var(--primary);
-  gap: 4px;
+  gap: 3px;
   margin-left: auto;
   font-size: 0.9rem;
-  padding: 0 12px;
+  font-weight: 600;
+}
+.directory-card-actions a svg {
+  width: 16px;
+  height: 16px;
 }
 @container (max-width: 22rem) {
-  .directory-card {
-    padding-inline: 12px;
-  }
   .directory-actions button {
     gap: 4px;
     font-size: 0.875rem;
-  }
-  .directory-card-actions a {
-    padding-inline: 8px;
-  }
-  .directory-card-actions > span {
-    padding-inline: 6px;
   }
 }
 @container (max-width: 19rem) {
   .directory-heading .botanical {
     width: 27%;
   }
-  .directory-heading h2 {
+  .garden .directory-heading h2 {
     font-size: 1.52rem;
   }
   .directory-actions,
@@ -1337,9 +1329,6 @@ html:has(dialog[open]) {
   }
   .directory-top {
     position: static;
-  }
-  .directory-card h3 {
-    font-size: 1.08rem;
   }
 }
 
@@ -1577,14 +1566,6 @@ html:has(dialog[open]) {
   background: var(--muted);
   border-radius: 12px;
 }
-.directory-card-actions a,
-.directory-card-actions > span,
-.directory-card {
-  padding-inline: 0;
-}
-.directory-card .directory-icon {
-  margin-right: 0;
-}
 .directory-actions button:first-child {
   justify-content: start;
 }
@@ -1748,8 +1729,7 @@ html:has(dialog[open]) {
 .garden .care-paths,
 .care-timeline,
 .garden .inset-list,
-.garden .directory-link,
-.directory-card {
+.garden .directory-link {
   background: var(--surface);
   border-radius: 24px;
   border: 0;

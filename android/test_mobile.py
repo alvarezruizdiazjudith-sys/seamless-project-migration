@@ -633,7 +633,16 @@ with sync_playwright() as pw:
                 p.get_by_role("button", name="Directorio de psicólogos").click()
                 check("Directorio")
                 assert p.locator(".directory-card").evaluate_all(
-                    """items => items.every(el => el.scrollWidth <= el.clientWidth+1 && el.querySelector('button').offsetHeight >= 48 && el.querySelector('a').offsetHeight >= 48)"""
+                    """items => items.length > 0 && items.every(el => {
+                        const card = el.getBoundingClientRect()
+                        const title = el.querySelector('h3').getBoundingClientRect()
+                        const favorite = el.querySelector('button').getBoundingClientRect()
+                        const link = el.querySelector('a').getBoundingClientRect()
+                        return el.scrollWidth <= el.clientWidth + 1 &&
+                          title.left - card.left >= 15 && title.right <= favorite.left &&
+                          favorite.right <= card.right && card.right - link.right >= 15 &&
+                          favorite.height >= 48 && link.height >= 48
+                    })"""
                 )
                 btn("Cerrar directorio")
                 for module in ["HPV", "Endometriosis"]:

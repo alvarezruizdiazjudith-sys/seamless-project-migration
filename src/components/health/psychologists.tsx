@@ -212,7 +212,7 @@ export function PsychologistDirectory() {
                   <li key={person.slug} className="directory-card">
                     <div className="flex items-start gap-1">
                       <div className="min-w-0 flex-1">
-                        <h3 className="font-serif font-semibold">{person.name}</h3>
+                        <h3>{person.name}</h3>
                         <p className="mt-1 text-sm text-muted-foreground">
                           {person.city} · {person.region}
                         </p>
