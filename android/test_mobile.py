@@ -301,15 +301,24 @@ with sync_playwright() as pw:
     btn("Vacunas")
     assert "ajena" not in p.locator("main").inner_text()
     btn("Agregar vacuna")
-    assert p.locator("dialog[open] select").first.input_value() == "Vacunación"
+    form = p.locator("dialog[open]")
+    assert not form.locator("textarea").count()
+    form.get_by_label("Vacuna contra el HPV").select_option(label="Gardasil 9")
+    form.get_by_role("combobox", name="Dosis", exact=True).select_option(label="2.ª dosis")
+    form.get_by_label("Estado").select_option(label="Aplicada")
     p.locator("dialog[open] input[type=date]").fill("2026-12-14")
     btn("Guardar control")
     assert any(
-        c.get("topic") == "vph" and c["type"] == "Vacunación" for c in state()["controls"]
+        c.get("topic") == "vph" and c["type"] == "Vacunación" and c["hpvDose"] == "2.ª dosis" and c["hpvVaccine"] == "Gardasil 9" for c in state()["controls"]
     )
     btn("Consultas")
     btn("Agregar consulta")
-    assert p.locator("dialog[open] select").first.input_value() == "Consulta ginecológica"
+    assert not form.locator("textarea").count()
+    form.get_by_label("Motivo de la consulta").select_option(label="Revisión del test de HPV o PAP")
+    form.locator("input[type=date]").fill("2026-12-14")
+    btn("Guardar control")
+    assert any(c.get("hpvReason") == "Revisión del test de HPV o PAP" for c in state()["controls"])
+    btn("Agregar consulta")
     p.evaluate("window.dispatchEvent(new Event('athene-back',{cancelable:true}))")
     p.locator("dialog[open]").wait_for(state="hidden")
     btn("Estudios")
@@ -318,6 +327,7 @@ with sync_playwright() as pw:
     p.get_by_role("button", name="Agregar estudio").wait_for()
     snap("vph21")
     btn("Agregar estudio")
+    assert form.locator("select").first.locator("option").all_text_contents() == ["Test de HPV","PAP","Colposcopía","Biopsia cervical"]
     p.locator("main form input[type=date]").fill("2026-12-15")
     p.get_by_role("combobox", name="Estado").select_option(label="Realizado")
     p.get_by_label("Resultado del informe").fill("informe de prueba")
@@ -736,8 +746,17 @@ with sync_playwright() as pw:
         new_apk = z
         with zipfile.ZipFile(os.environ["ATHENE_PREVIOUS_APK"]) as z:
             p = new(360, 800)
-            p.locator("input[maxlength='40']").fill("Prueba")
-            btn("Comenzar")
+            p.locator("main").first.wait_for()
+            if p.get_by_role("button", name="Comenzar encuesta").count():
+                btn("Comenzar encuesta")
+                p.locator("input[maxlength='40']").fill("Prueba")
+                btn("Continuar")
+                for _ in range(12):
+                    btn("Omitir")
+                btn("Entrar a ATHENE")
+            else:
+                p.locator("input[maxlength='40']").fill("Prueba")
+                btn("Comenzar")
             btn("Registrar mi día")
             btn("Cólicos")
             p.locator("dialog[open] textarea").fill("dato anterior")

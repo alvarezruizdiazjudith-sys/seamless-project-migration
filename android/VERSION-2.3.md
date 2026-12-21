@@ -1,12 +1,20 @@
-# ATHENE 2.3.6 para Android
+# ATHENE 2.3.7 para Android
 
-Versión de prueba 23. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
+Versión de prueba 24. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
 
 ## Cómo actualizar
 
 1. En Perfil, elegí «Crear copia cifrada». Guardá el archivo fuera de la aplicación y conservá la contraseña por separado.
 2. Abrí el APK y elegí «Actualizar». Si Android pide desinstalar, cancelá. Desinstalar o borrar los datos puede hacer que pierdas los registros.
 3. Verificá que se vean los registros anteriores y revisá los permisos de avisos.
+
+## Novedades de la 2.3.7
+
+- En HPV, Estudios solo ofrece test de HPV, PAP, colposcopía y biopsia cervical. Permite registrar resultados y el próximo paso que indique el equipo de salud.
+- Vacunas permite registrar la marca según el carnet y la dosis única, primera, segunda, tercera o desconocida. Agendar una dosis no la marca como aplicada. Las marcas permiten documentar antecedentes y no indican disponibilidad en Argentina.
+- Consultas distingue evaluación inicial, revisión de resultados, control de lesiones, seguimiento después del tratamiento y orientación sobre vacunación. Son motivos de consulta y no indicaciones automáticas.
+- Los registros previos se conservan. Los de otras categorías se consultan desde Salud → Mi agenda. No se infieren datos faltantes.
+- Referencias de contenido, pendientes de revisión clínica profesional: [esquemas del Ministerio de Salud argentino](https://www.argentina.gob.ar/salud/vacunas/vph), [vacunas según el NCI](https://www.cancer.gov/espanol/cancer/causas-prevencion/riesgo/germenes-infecciosos/hoja-informativa-vacuna-vph) y [estudios y seguimiento según el NCI](https://www.cancer.gov/espanol/tipos/cuello-uterino/deteccion/resultados-anormales-pruebas-vph-pap).
 
 ## Novedades de la 2.3.6
 
@@ -45,4 +53,4 @@ Versión de prueba 23. Usá datos ficticios. La interfaz se inspira en iOS y con
 
 ## Pruebas
 
-Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.5.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
+Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.6.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.

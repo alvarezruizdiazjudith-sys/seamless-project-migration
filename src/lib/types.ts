@@ -40,6 +40,7 @@ export const CONTROL_TYPES = [
   "PAP",
   "Test de VPH",
   "Colposcopía",
+  "Biopsia cervical",
   "Ecografía",
   "Mamografía",
   "Laboratorio",
@@ -57,7 +58,40 @@ export type ControlType = (typeof CONTROL_TYPES)[number];
 export const VISIT_ALERTS = ["off", "previous", "24h", "1h", "30m", "15m"] as const;
 export type VisitAlert = (typeof VISIT_ALERTS)[number];
 
+export const HPV_STUDIES: readonly ControlType[] = [
+  "Test de VPH",
+  "PAP",
+  "Colposcopía",
+  "Biopsia cervical",
+];
+export const HPV_VACCINES = [
+  "Cervarix",
+  "Gardasil",
+  "Gardasil 9",
+  "Otra vacuna contra HPV",
+  "No sé la marca",
+] as const;
+export const HPV_DOSES = [
+  "Dosis única",
+  "1.ª dosis",
+  "2.ª dosis",
+  "3.ª dosis",
+  "No sé qué dosis es",
+] as const;
+export const HPV_REASONS = [
+  "Consulta inicial por HPV",
+  "Revisión del test de HPV o PAP",
+  "Evaluación del cuello uterino",
+  "Revisión de colposcopía o biopsia",
+  "Control de lesiones cervicales",
+  "Control después del tratamiento",
+  "Vacunación contra HPV",
+  "Otra consulta por HPV",
+] as const;
 export type Control = {
+  hpvVaccine?: (typeof HPV_VACCINES)[number];
+  hpvDose?: (typeof HPV_DOSES)[number];
+  hpvReason?: (typeof HPV_REASONS)[number];
   time?: string;
   reminder?: VisitAlert;
   id: string;

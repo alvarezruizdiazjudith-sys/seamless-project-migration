@@ -46,6 +46,22 @@ describe("Seguimientos de salud", () => {
       periods: [],
       controls: [
         record,
+        {
+          ...record,
+          id: "vac",
+          type: "Vacunación",
+          topic: "vph",
+          hpvVaccine: "Gardasil 9",
+          hpvDose: "2.ª dosis",
+        },
+        {
+          ...record,
+          id: "visit",
+          type: "Consulta ginecológica",
+          topic: "vph",
+          hpvReason: "Revisión del test de HPV o PAP",
+        },
+        { ...record, id: "old", type: "Vacunación", topic: "vph" },
         { ...record, id: "test", topic: "vph", result: "informe", nextStep: "consulta" },
       ],
       entries: { "2024-03-01": { ...day, pain: "0", relief: "descanso" } },

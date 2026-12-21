@@ -1,3 +1,4 @@
+import { HPV_STUDIES } from "./types";
 import { addDays } from "./dates";
 import type { AppState, Control, Profile } from "./types";
 import { rankModules } from "./personalization";
@@ -13,7 +14,7 @@ export function orderTopics(profile: Profile): Topic[] {
 export function belongsTo(c: Control, topic: Topic) {
   if (c.topic) return c.topic === topic;
   // A cervical screening is relevant to follow-up, never evidence of a diagnosis.
-  return topic === "vph" && ["PAP", "Test de VPH", "Colposcopía"].includes(c.type);
+  return topic === "vph" && HPV_STUDIES.includes(c.type);
 }
 
 export const pelvicSymptoms = [
@@ -49,6 +50,13 @@ export function painHistory(entries: AppState["entries"], today: string, days: n
     affected: affected.length,
     assessed: rows.filter(([, e]) => e.impact && impacts.includes(e.impact)).length,
   };
+}
+
+export function controlLabel(c: Control) {
+  if (c.type === "Vacunación" && c.hpvVaccine)
+    return ["Vacuna HPV", c.hpvVaccine, c.hpvDose].filter(Boolean).join(" · ");
+  if (c.type === "Consulta ginecológica" && c.hpvReason) return "Consulta · " + c.hpvReason;
+  return typeLabel(c.type);
 }
 
 export function typeLabel(type: Control["type"]) {

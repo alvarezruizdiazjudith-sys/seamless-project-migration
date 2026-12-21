@@ -1,5 +1,14 @@
 import { z } from "zod";
-import { FLOW, CONTROL_TYPES, VISIT_ALERTS, emptyAnswers, type AppState } from "./types";
+import {
+  FLOW,
+  HPV_VACCINES,
+  HPV_DOSES,
+  HPV_REASONS,
+  CONTROL_TYPES,
+  VISIT_ALERTS,
+  emptyAnswers,
+  type AppState,
+} from "./types";
 import { isISODate } from "./dates";
 const clock = z
   .string()
@@ -55,6 +64,9 @@ const store = z.strictObject({
     z.strictObject({
       id: z.string().min(1),
       type: z.enum(CONTROL_TYPES),
+      hpvVaccine: z.enum(HPV_VACCINES).optional(),
+      hpvDose: z.enum(HPV_DOSES).optional(),
+      hpvReason: z.enum(HPV_REASONS).optional(),
       date,
       time: clock,
       reminder: z.enum(VISIT_ALERTS).optional(),

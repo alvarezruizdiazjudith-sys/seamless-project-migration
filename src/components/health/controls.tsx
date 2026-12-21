@@ -1,4 +1,4 @@
-import { typeLabel, belongsTo, type Topic } from "@/lib/follow-up";
+import { controlLabel, typeLabel, belongsTo, type Topic } from "@/lib/follow-up";
 import { useState, useEffect, useRef } from "react";
 import {
   FolderClosed,
@@ -26,7 +26,16 @@ import { CalendarDraft } from "./calendar-draft";
 import { ConfirmDelete } from "./confirm-delete";
 import { addControl, removeControl, editControl } from "@/lib/actions";
 import { diffDays, formatDayMonth, isISODate } from "@/lib/dates";
-import { CONTROL_TYPES, type AppState, type Control, type ControlType } from "@/lib/types";
+import {
+  HPV_STUDIES,
+  HPV_VACCINES,
+  HPV_DOSES,
+  HPV_REASONS,
+  CONTROL_TYPES,
+  type AppState,
+  type Control,
+  type ControlType,
+} from "@/lib/types";
 import { buttonStyles, Note, SectionHeading } from "../primitives";
 
 const groups = {
@@ -35,7 +44,7 @@ const groups = {
     action: "Agregar estudio",
     icon: FolderClosed,
     empty: "Todavía no hay estudios",
-    help: "Acá podés registrar pruebas de HPV, PAP y colposcopías.",
+    help: "Acá podés registrar test de HPV, PAP, colposcopías y biopsias cervicales.",
   },
   Vacunas: {
     type: "Vacunación",
@@ -49,17 +58,58 @@ const groups = {
     action: "Agregar consulta",
     icon: Stethoscope,
     empty: "Todavía no hay consultas",
-    help: "Guardá turnos, preguntas y otros datos para tu consulta.",
+    help: "Agendá una consulta por HPV o anotá cómo te fue.",
   },
 } as const;
 type Group = keyof typeof groups;
-function groupFor(type: ControlType): Group {
+function groupFor(type: ControlType): Group | undefined {
   if (type === "Vacunación") return "Vacunas";
-  return ["Test de VPH", "PAP", "Colposcopía", "Ecografía", "Mamografía", "Laboratorio"].includes(
-    type,
-  )
-    ? "Estudios"
-    : "Consultas";
+  if (type === "Consulta ginecológica") return "Consultas";
+  if (HPV_STUDIES.includes(type)) return "Estudios";
+  return undefined;
+}
+
+function statusLabel(status: string, group?: Group) {
+  if (group !== "Vacunas" && group !== "Consultas") return status;
+  const labels: Record<string, string> = {
+    Agendado: "Agendada",
+    Realizado: group === "Vacunas" ? "Aplicada" : "Realizada",
+    Anotado: "Sin confirmar",
+    Suspendido: "Suspendida",
+    Indicado: "Indicada",
+  };
+  return labels[status] ?? status;
+}
+
+function HpvChoice<T extends string>({
+  label,
+  options,
+  value,
+  onChange,
+}: {
+  label: string;
+  options: readonly T[];
+  value: T | undefined;
+  onChange: (v: T) => void;
+}) {
+  return (
+    <label className="flex min-w-0 flex-col gap-2 text-sm">
+      <span className="text-muted-foreground">{label}</span>
+      <select
+        required
+        className="min-h-12 w-full min-w-0"
+        value={value ?? ""}
+        onChange={(e) => onChange(e.target.value as T)}
+      >
+        <option disabled value="">
+          Elegí una opción
+        </option>
+        {options.map((x) => (
+          <option key={x}>{x}</option>
+        ))}
+      </select>
+    </label>
+  );
 }
 
 function ControlSheet({
@@ -182,6 +232,9 @@ export function Controls({
           </div>
         </>
       )}
+      {hpv && state.controls.some((c) => c.topic === "vph" && !groupFor(c.type)) && (
+        <p className="hint">Los registros anteriores de otros tipos siguen en Salud → Mi agenda.</p>
+      )}
       {topic && !hpv && (
         <button className="secondary" onClick={() => setAdding(true)}>
           <Plus aria-hidden />
@@ -223,7 +276,7 @@ export function Controls({
             today={today}
             settings={state.settings}
             onDone={(appointment, saved) => {
-              if (hpv && saved) setGroup(groupFor(saved));
+              if (hpv && saved) setGroup(groupFor(saved) ?? group);
               if (appointment) setDraft(appointment);
               filterPending(false);
               setEditing(undefined);
@@ -332,9 +385,14 @@ function ControlList({
               </div>
             )}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
-              <span className="font-medium">{typeLabel(c.type)}</span>
+              <span className="font-medium">{controlLabel(c)}</span>
               <span className={scheduled && !showDetails ? "sr-only" : "hint"}>
-                {!c.status && c.date < today ? "Sin estado registrado" : (c.status ?? "Agendado")}
+                {!c.status && c.date < today
+                  ? "Sin estado registrado"
+                  : statusLabel(
+                      c.status ?? "Agendado",
+                      c.topic === "vph" ? groupFor(c.type) : undefined,
+                    )}
               </span>
               <time
                 dateTime={c.time ? c.date + "T" + c.time : c.date}
@@ -365,7 +423,7 @@ function ControlList({
               {c.note && <p className="text-sm leading-relaxed text-muted-foreground">{c.note}</p>}
             </div>
             <details className="agenda-options">
-              <summary aria-label={"Opciones de " + typeLabel(c.type) + " del " + date}>
+              <summary aria-label={"Opciones de " + controlLabel(c) + " del " + date}>
                 <Ellipsis aria-hidden />
               </summary>
               <div className="visit-actions">
@@ -381,7 +439,7 @@ function ControlList({
                   <Pencil aria-hidden className="size-4" /> Editar
                 </button>
                 <ConfirmDelete
-                  title={`Borrar ${typeLabel(c.type)} del ${date}`}
+                  title={`Borrar ${controlLabel(c)} del ${date}`}
                   onConfirm={() => removeControl(c.id)}
                   trigger={
                     <>
@@ -434,6 +492,10 @@ function ControlForm({
   const [selectedStatus, setStatus] = useState(original?.status);
   const [type, setType] = useState<ControlType>(original?.type ?? defaultType);
   const [area, setArea] = useState<Control["topic"]>(original?.topic ?? topic);
+  const group = area === "vph" ? groupFor(type) : undefined;
+  const [hpvVaccine, setVaccine] = useState(original?.hpvVaccine);
+  const [hpvDose, setDose] = useState(original?.hpvDose);
+  const [hpvReason, setReason] = useState(original?.hpvReason);
   const [result, setResult] = useState(original?.result ?? "");
   const [nextStep, setNextStep] = useState(original?.nextStep ?? "");
   const [date, setDate] = useState(original?.date ?? "");
@@ -493,6 +555,8 @@ function ControlForm({
           status,
           note: note.trim(),
           ...(area && { topic: area }),
+          ...(group === "Vacunas" && hpvVaccine && hpvDose && { hpvVaccine, hpvDose }),
+          ...(group === "Consultas" && hpvReason && { hpvReason }),
           ...(result.trim() && { result: result.trim() }),
           ...(nextStep.trim() && { nextStep: nextStep.trim() }),
         };
@@ -514,25 +578,74 @@ function ControlForm({
       }}
     >
       <div className="grid grid-cols-1 gap-4">
-        <label className="flex flex-col gap-2 text-sm">
-          <span className="text-muted-foreground">Tipo</span>
-          <select
-            value={type}
-            onChange={(e) => {
-              setType(e.target.value as ControlType);
-              if (["Pregunta", "Alergia", "Antecedente"].includes(e.target.value))
-                setStatus("Anotado");
-              else if (status === "Anotado") setStatus(undefined);
-            }}
-            className={field}
-          >
-            {CONTROL_TYPES.map((t) => (
-              <option key={t} value={t}>
-                {typeLabel(t)}
-              </option>
-            ))}
-          </select>
-        </label>
+        {group === "Vacunas" ? (
+          <>
+            <HpvChoice
+              label="Vacuna contra el HPV"
+              options={HPV_VACCINES}
+              value={hpvVaccine}
+              onChange={setVaccine}
+            />
+            <p className="hint">
+              Según tu carnet: Cervarix (bivalente), Gardasil (tetravalente) o Gardasil 9
+              (nonavalente).
+            </p>
+            <HpvChoice label="Dosis" options={HPV_DOSES} value={hpvDose} onChange={setDose} />
+            <details className="text-sm leading-relaxed">
+              <summary className="min-h-11 py-3 font-medium text-primary">
+                Esquemas en Argentina
+              </summary>
+              <p>
+                El calendario indica una dosis a los 11 años. Para quienes pueden recuperar el
+                esquema, corresponde una dosis hasta los 20 años o dos si lo inician entre los 21 y
+                26 años (meses 0 y 6).
+              </p>
+              <p className="my-2">
+                Entre los 11 y 26 años, en situaciones específicas como VIH o trasplante, se indican
+                tres dosis (meses 0, 2 y 6). Confirmá tu esquema en el vacunatorio con tu carnet.
+              </p>
+              <a
+                className="text-primary underline"
+                target="_blank"
+                rel="noreferrer"
+                href="https://www.argentina.gob.ar/salud/vacunas/vph"
+              >
+                Consultar al Ministerio de Salud ↗
+              </a>
+            </details>
+          </>
+        ) : group === "Consultas" ? (
+          <>
+            <HpvChoice
+              label="Motivo de la consulta"
+              options={HPV_REASONS}
+              value={hpvReason}
+              onChange={setReason}
+            />
+          </>
+        ) : (
+          <label className="flex flex-col gap-2 text-sm">
+            <span className="text-muted-foreground">
+              {group === "Estudios" ? "Tipo de estudio" : "Tipo"}
+            </span>
+            <select
+              value={type}
+              onChange={(e) => {
+                setType(e.target.value as ControlType);
+                if (["Pregunta", "Alergia", "Antecedente"].includes(e.target.value))
+                  setStatus("Anotado");
+                else if (status === "Anotado") setStatus(undefined);
+              }}
+              className={field}
+            >
+              {(group === "Estudios" ? HPV_STUDIES : CONTROL_TYPES).map((t) => (
+                <option key={t} value={t}>
+                  {typeLabel(t)}
+                </option>
+              ))}
+            </select>
+          </label>
+        )}
         <label className="flex flex-col gap-2 text-sm">
           <span className="text-muted-foreground">Fecha</span>
           <input
@@ -560,9 +673,19 @@ function ControlForm({
             "En curso",
             "Suspendido",
             "Anotado",
-          ].map((x) => (
-            <option key={x}>{x}</option>
-          ))}
+          ]
+            .filter(
+              (x) =>
+                x === status ||
+                !group ||
+                (x !== "En curso" &&
+                  (group === "Estudios" || !["Resultado pendiente", "Revisado"].includes(x))),
+            )
+            .map((x) => (
+              <option key={x} value={x}>
+                {statusLabel(x, group)}
+              </option>
+            ))}
         </select>
       </label>
       {scheduling && (
@@ -644,7 +767,7 @@ function ControlForm({
           Si ya lo agregaste a Google Calendar, actualizá también el evento allí.
         </p>
       )}
-      {(!topic || original) && (
+      {(!topic || original) && !original?.hpvReason && !original?.hpvVaccine && (
         <label>
           Seguimiento
           <select
@@ -652,16 +775,16 @@ function ControlForm({
             onChange={(e) => setArea((e.target.value || undefined) as Control["topic"])}
           >
             <option value="">Según el tipo de estudio</option>
-            <option value="vph">HPV</option>
+            {(groupFor(type) || area === "vph") && <option value="vph">HPV</option>}
             <option value="endometriosis">Endometriosis</option>
             <option value="general">Solo agenda general</option>
           </select>
         </label>
       )}
       {((type !== "Pregunta" &&
-        (area === "vph" ||
+        (group === "Estudios" ||
           area === "endometriosis" ||
-          (!area && ["Test de VPH", "PAP", "Colposcopía"].includes(type)))) ||
+          (!area && HPV_STUDIES.includes(type)))) ||
         result ||
         nextStep) && (
         <>
@@ -699,7 +822,13 @@ function ControlForm({
           maxLength={300}
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="Llevar resultados"
+          placeholder={
+            group === "Vacunas"
+              ? "Lote o vacunatorio"
+              : group === "Consultas"
+                ? "Preguntas para tu consulta"
+                : "Llevar resultados"
+          }
           className={field}
         />
       </label>
