@@ -1,3 +1,4 @@
+import { SheetHandle } from "../sheet-handle";
 import { controlLabel, typeLabel, belongsTo, type Topic } from "@/lib/follow-up";
 import { useState, useEffect, useRef } from "react";
 import {
@@ -145,6 +146,7 @@ function ControlSheet({
       aria-labelledby="form-title"
       onClose={cancel}
     >
+      <SheetHandle />
       <h2 id="form-title">{title}</h2>
       {children}
     </dialog>

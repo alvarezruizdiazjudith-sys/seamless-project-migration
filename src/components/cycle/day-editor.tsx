@@ -1,3 +1,4 @@
+import { SheetHandle } from "../sheet-handle";
 import { PelvicRecord } from "../health/pelvic-record";
 import { SCALES } from "@/lib/journal";
 import { impacts } from "@/lib/follow-up";
@@ -109,7 +110,7 @@ export function DayEditor({
         close();
       }}
     >
-      <header className="sticky top-0 z-10 border-b border-border bg-surface px-5 py-4">
+      <header className="sticky top-[44px] z-10 border-b border-border bg-surface px-5 py-4">
         <Eyebrow>
           {title} · {date.slice(0, 4)}
         </Eyebrow>
@@ -422,6 +423,7 @@ export function DayDialog({
       }
       onClose={close}
     >
+      <SheetHandle />
       <DayEditor
         part={part}
         pelvic={pelvic}

@@ -1997,7 +1997,7 @@ html:has(dialog[open]) {
   line-height: 1.4;
 }
 .sheet.control-sheet {
-  padding: 1rem 0;
+  padding: 0 0 1rem;
   background: var(--surface);
 }
 .control-sheet form {
@@ -2006,14 +2006,39 @@ html:has(dialog[open]) {
 .control-sheet h2 {
   text-align: center;
 }
-.control-sheet::before {
+.sheet-grip {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--surface);
+}
+.sheet-grip button {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  width: 112px;
+  height: 44px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-radius: 16px;
+}
+.sheet-grip button::before {
   content: "";
-  display: block;
-  margin: 0 auto 16px;
   width: 36px;
   height: 5px;
-  background: var(--border);
+  background: var(--muted-foreground);
+  opacity: .58;
   border-radius: 5px;
+}
+.sheet-grip button:active {
+  cursor: grabbing;
+}
+.sheet-grip button:active::before {
+  opacity: 1;
+}
+.sheet-grip + .stack {
+  padding-top: 0;
 }
 @media (max-width: 600px) {
   dialog.sheet {

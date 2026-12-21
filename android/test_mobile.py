@@ -84,6 +84,60 @@ with sync_playwright() as pw:
             folder.mkdir(exist_ok=True, parents=True)
             p.screenshot(path=folder / (n + ".png"))
 
+    def swipe_handle(distance, cancel=False):
+        sheet = p.locator("dialog.sheet[open]")
+        grip = sheet.get_by_role("button", name="Cerrar panel", exact=True)
+        grip.wait_for()
+        p.wait_for_timeout(270)
+        box = grip.bounding_box()
+        assert box["height"] >= 44
+        x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+        session = p.context.new_cdp_session(p)
+        for step in range(6):
+            session.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if step else "touchStart",
+                "touchPoints": [{"x": x, "y": y + distance * step / 5}],
+            })
+        session.send("Input.dispatchTouchEvent", {
+            "type": "touchCancel" if cancel else "touchEnd", "touchPoints": []
+        })
+        session.detach()
+        if distance >= 56 and not cancel:
+            sheet.wait_for(state="hidden")
+        else:
+            p.wait_for_timeout(250)
+            assert sheet.is_visible()
+            assert abs(grip.bounding_box()["y"] - box["y"]) < 2
+
+    p = new(320, 568)
+    put(json.dumps(old))
+    p.locator("#hello").wait_for()
+    before_swipe = state()
+    btn("Registrar mi día")
+    swipe_handle(95)
+    nav("HPV")
+    btn("Vacunas")
+    btn("Agregar vacuna")
+    panel = p.locator("dialog.sheet[open]")
+    panel.get_by_label("Vacuna contra el HPV").select_option(label="Gardasil")
+    panel.evaluate("d=>d.scrollTop=250")
+    assert panel.evaluate("d=>d.scrollTop>0")
+    swipe_handle(26)
+    swipe_handle(85, cancel=True)
+    assert panel.locator("select").first.input_value() == "Gardasil"
+    swipe_handle(96)
+    assert state() == before_swipe
+    btn("Agregar vacuna")
+    panel.get_by_role("button", name="Cerrar panel", exact=True).tap()
+    panel.wait_for(state="hidden")
+    btn("Consultas")
+    btn("Agregar consulta")
+    panel.get_by_role("button", name="Cerrar panel", exact=True).press("Enter")
+    panel.wait_for(state="hidden")
+    assert state() == before_swipe
+    print("Sheet handles: drag, cancel, snap back, tap, keyboard, no writes OK")
+    p.close()
+
     # Simulated bridge validates UI wiring, not Android authentication or Keystore.
     p = new()
     snap("intro")
@@ -347,7 +401,7 @@ with sync_playwright() as pw:
         and "informe de prueba" not in report
         and "Vacunación" not in report
     )
-    btn("Cerrar resumen")
+    swipe_handle(94)
     btn("Resultados y próximos pasos")
     btn("Mostrar resumen")
     assert "informe de prueba" in p.locator("dialog[open]").inner_text()
@@ -532,7 +586,7 @@ with sync_playwright() as pw:
         )
         assert "13:30" in p.locator(".care-timeline").inner_text()
         btn("Agregar a Google Calendar")
-        btn("Cerrar")
+        swipe_handle(98)
         assert not p.evaluate("window.calendars")
         p.locator(".agenda-options summary").first.click()
         btn("Editar")

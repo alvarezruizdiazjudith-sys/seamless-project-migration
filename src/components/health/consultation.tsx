@@ -1,3 +1,4 @@
+import { SheetHandle } from "../sheet-handle";
 import { useEffect, useRef, useState } from "react";
 import type { AppState } from "@/lib/types";
 import { addDays, formatDayMonth, isISODate } from "@/lib/dates";
@@ -153,6 +154,7 @@ export function Consultation({
         Mostrar resumen
       </button>
       <dialog ref={ref} className="sheet" aria-label="Mi resumen" onClose={() => show([])}>
+        <SheetHandle />
         <div className="stack p-5">
           <div className="kicker">ATHENE · Para mi consulta</div>
           <h2>Mi resumen</h2>

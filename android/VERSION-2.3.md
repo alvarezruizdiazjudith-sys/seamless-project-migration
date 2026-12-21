@@ -1,12 +1,18 @@
-# ATHENE 2.3.7 para Android
+# ATHENE 2.3.8 para Android
 
-Versión de prueba 24. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
+Versión de prueba 25. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
 
 ## Cómo actualizar
 
 1. En Perfil, elegí «Crear copia cifrada». Guardá el archivo fuera de la aplicación y conservá la contraseña por separado.
 2. Abrí el APK y elegí «Actualizar». Si Android pide desinstalar, cancelá. Desinstalar o borrar los datos puede hacer que pierdas los registros.
 3. Verificá que se vean los registros anteriores y revisá los permisos de avisos.
+
+## Novedades de la 2.3.8
+
+- Tocá la barrita superior o arrastrala hacia abajo para cerrar los formularios de controles, el editor del día, el resumen de consulta y la vista previa de Google Calendar.
+- El gesto solo empieza en la barrita. Si soltás antes de recorrer 56 píxeles CSS, el panel vuelve a su posición. Para guardar cambios usá el botón de guardado antes de cerrar.
+- Sigue disponible Atrás en Android. El botón «Cerrar panel» admite teclado y respeta la preferencia de movimiento reducido.
 
 ## Novedades de la 2.3.7
 
@@ -53,4 +59,4 @@ Versión de prueba 24. Usá datos ficticios. La interfaz se inspira en iOS y con
 
 ## Pruebas
 
-Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.6.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
+Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.7.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
