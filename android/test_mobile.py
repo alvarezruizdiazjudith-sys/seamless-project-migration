@@ -604,7 +604,9 @@ with sync_playwright() as pw:
     assert (
         p.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
     )
-    assert p.locator("main img.botanical").evaluate_all(
+    # Home also mounts the directory's hidden hibiscus. Only three flowers are on screen.
+    assert p.locator("main dialog.directory:not([open]) img.botanical").count() == 1
+    assert p.locator("main img.botanical:visible").evaluate_all(
         """imgs => imgs.length === 3 && imgs.every(img => {
           const css = getComputedStyle(img);
           return css.backgroundImage.includes('image/svg+xml') && !css.filter.includes('invert');
