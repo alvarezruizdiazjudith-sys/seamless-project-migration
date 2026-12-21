@@ -1,6 +1,6 @@
-# ATHENE 2.3.3 para Android
+# ATHENE 2.3.4 para Android
 
-Versión de prueba 20. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
+Versión de prueba 21. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
 
 ## Cómo actualizar
 
@@ -8,7 +8,14 @@ Versión de prueba 20. Usá datos ficticios. La interfaz se inspira en iOS y con
 2. Abrí el APK y elegí «Actualizar». Si Android pide desinstalar, cancelá. Desinstalar o borrar los datos puede hacer que pierdas los registros.
 3. Verificá que se vean los registros anteriores y revisá los permisos de avisos.
 
-## Cambios desde la 2.3.0
+## Novedades de la 2.3.4
+
+- La barra de pestañas ocupa el borde inferior. Salud y Calendario tienen un degradé lavanda y las flores de Hoy y Diario llevan un fondo rosado.
+- En Diario, tocá la fecha para desplegar el selector, retroceder, avanzar o volver a hoy. Tocá una cara para registrar el ánimo. Podés tocar o deslizar sobre los cinco niveles de energía. La cruz quita solo la selección correspondiente.
+- En Salud, tocá los tres puntos de cada control para editarlo o borrarlo. Se sigue pidiendo confirmación antes de eliminar. Los turnos próximos mantienen el acceso a Google Calendar con revisión previa.
+- Se corrigió la duplicación del crisantemo sobre el fondo oscuro. Se conservan las opciones de movimiento y respuesta háptica.
+
+## Cambios anteriores de la serie 2.3
 
 - En la 2.3.3 se alinearon la agenda y las acciones de los turnos. Para eliminar un registro, tocá «Borrar» y confirmá en el diálogo. Si cancelás, el control sigue en la agenda.
 - Se redujeron los títulos de grupo de Perfil, se unificaron las esquinas de las tarjetas y se ajustó el fondo de la barra flotante. Se reparó la silueta de la magnolia en modo oscuro.
@@ -24,4 +31,4 @@ Versión de prueba 20. Usá datos ficticios. La interfaz se inspira en iOS y con
 
 ## Pruebas
 
-Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.2.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
+Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.3.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.

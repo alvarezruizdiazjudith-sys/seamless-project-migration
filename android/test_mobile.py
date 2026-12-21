@@ -412,15 +412,19 @@ with sync_playwright() as pw:
     snap("Diario-con-registros")
     btn("Quitar selección de energía")
     assert state()["entries"]["2026-12-19"]["energy"] is None
-    p.get_by_role("radio", name="Media", exact=True).locator("..").click()
-    assert p.get_by_role("button", name="Día siguiente").is_disabled()
-    p.evaluate("HTMLInputElement.prototype.showPicker=undefined")
+    scale = p.locator('[data-scale="energy"] .diary-scale').bounding_box()
+    p.mouse.move(scale["x"] + 5, scale["y"] + 20)
+    p.mouse.down()
+    p.mouse.move(scale["x"] + scale["width"] / 2, scale["y"] + 20, steps=5)
+    p.mouse.up()
+    assert state()["entries"]["2026-12-19"]["energy"] == 3
+    assert not p.locator("#date-options").is_visible()
     btn("Elegir fecha")
+    assert p.get_by_role("button", name="Día siguiente").is_disabled()
     p.get_by_label("Fecha del diario").fill("2026-12-15")
     assert "15 de diciembre" in p.locator(".diary-nav").inner_text()
     p.get_by_label("Fecha del diario").fill("2026-12-21")
     assert "15 de diciembre" in p.locator(".diary-nav").inner_text()
-    btn("Elegir fecha")
     btn("Hoy")
     btn("Día anterior")
     p.get_by_role("radio", name="Baja", exact=True).locator("..").click()
@@ -485,6 +489,7 @@ with sync_playwright() as pw:
         btn("Agregar a Google Calendar")
         btn("Cerrar")
         assert not p.evaluate("window.calendars")
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_label("Hora local").fill("11:45")
         p.get_by_label("Recordatorio en ATHENE").select_option("30m")
@@ -499,6 +504,7 @@ with sync_playwright() as pw:
             "window.Athene.permitted=()=>true;window.dispatchEvent(new Event('athene-settings'))"
         )
         p.get_by_text("Aviso · 5 de enero a las 11:15").wait_for()
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option("Suspendido")
         btn("Guardar control")
@@ -506,6 +512,7 @@ with sync_playwright() as pw:
             not p.locator(".visit-calendar").count()
             and p.evaluate("window.notices") == ""
         )
+        p.locator(".agenda-options summary").first.click()
         p.get_by_role("button", name="Borrar Consulta ginecológica").click()
         btn("Cancelar")
         assert len(state()["controls"]) == 1
@@ -718,12 +725,14 @@ with sync_playwright() as pw:
         assert before == state()
         assert not p.locator("html[data-look]").count()
         nav("HPV")
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option(
             label="Resultado pendiente"
         )
         btn("Guardar control")
         btn("Ver solo resultados pendientes (1)")
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option(label="Revisado")
         p.get_by_label("Resultado del informe").fill("informe ficticio")

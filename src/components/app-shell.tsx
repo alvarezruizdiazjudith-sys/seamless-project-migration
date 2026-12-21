@@ -1,7 +1,7 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   House,
-  CircleDashed,
+  CalendarDays,
   NotebookPen,
   HeartPulse,
   UserRound,
@@ -21,7 +21,7 @@ import { Botanical } from "./botanical";
 
 const NAV = [
   { href: "/", label: "Hoy", Icon: House },
-  { href: "/ciclo", label: "Calendario", Icon: CircleDashed },
+  { href: "/ciclo", label: "Calendario", Icon: CalendarDays },
   { href: "/diario", label: "Diario", Icon: NotebookPen },
   { href: "/salud", label: "Salud", Icon: HeartPulse },
 ] as const;
@@ -119,7 +119,12 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (recoveryRequired()) return <Recovery />;
   if (!state.profile) return <Welcome />;
   return (
-    <div className="garden" data-detail={detail || undefined}>
+    <div
+      className="garden"
+      data-page={path}
+      data-topic={detail ? hash.replace(/^oms-/, "") : undefined}
+      data-detail={detail || undefined}
+    >
       <a href="#contenido" className="sr-only focus:not-sr-only">
         Saltar al contenido
       </a>
@@ -133,27 +138,32 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Wordmark />
             </Link>
-            <div id="save-slot" role="status" />
-            <button
-              onClick={() => setTheme(dark ? "light" : "dark")}
-              aria-label={dark ? "Tema claro" : "Tema oscuro"}
-            >
-              {dark ? <Sun /> : <Moon />}
-            </button>
-            {profileOpen ? (
-              <button
-                aria-label="Cerrar perfil"
-                onClick={() => {
-                  void navigate({ ...previous.current, replace: true });
-                }}
-              >
-                <X />
-              </button>
-            ) : (
-              <Link to="/perfil" aria-label="Perfil">
-                <UserRound />
-              </Link>
+            {(path === "/salud" || path === "/diario") && (
+              <span className="page-name">{NAV[active]?.label}</span>
             )}
+            <div id="save-slot" role="status" />
+            <div className="top-tools">
+              <button
+                onClick={() => setTheme(dark ? "light" : "dark")}
+                aria-label={dark ? "Tema claro" : "Tema oscuro"}
+              >
+                {dark ? <Sun /> : <Moon />}
+              </button>
+              {profileOpen ? (
+                <button
+                  aria-label="Cerrar perfil"
+                  onClick={() => {
+                    void navigate({ ...previous.current, replace: true });
+                  }}
+                >
+                  <X />
+                </button>
+              ) : (
+                <Link to="/perfil" aria-label="Perfil">
+                  <UserRound />
+                </Link>
+              )}
+            </div>
           </div>
         )}
         {error && (

@@ -9,6 +9,8 @@ import {
   Trash2,
   Bell,
   CalendarPlus,
+  Ellipsis,
+  ChevronRight,
 } from "lucide-react";
 import { device } from "@/lib/device";
 import {
@@ -279,12 +281,6 @@ export function Controls({
           </details>
         )}
       </>
-      {!topic && (
-        <Note>
-          Las fechas las define tu profesional. Los avisos de ATHENE son opcionales y Android puede
-          demorarlos.
-        </Note>
-      )}
     </section>
   );
 }
@@ -311,17 +307,40 @@ function ControlList({
         const alert = alertTime(c, settings);
         const date = formatDayMonth(c.date) + " de " + c.date.slice(0, 4);
         return (
-          <li key={c.id} className="py-3">
+          <li key={c.id} className={showDetails ? "py-3" : "agenda-entry"}>
+            {!showDetails && (
+              <div aria-hidden className="stamp">
+                <span>
+                  {
+                    [
+                      "Ene",
+                      "Feb",
+                      "Mar",
+                      "Abr",
+                      "May",
+                      "Jun",
+                      "Jul",
+                      "Ago",
+                      "Sep",
+                      "Oct",
+                      "Nov",
+                      "Dic",
+                    ][Number(c.date.slice(5, 7)) - 1]
+                  }
+                </span>
+                {Number(c.date.slice(-2))}
+              </div>
+            )}
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="font-medium">{typeLabel(c.type)}</span>
-              <span className="hint">
+              <span className={scheduled && !showDetails ? "sr-only" : "hint"}>
                 {!c.status && c.date < today ? "Sin estado registrado" : (c.status ?? "Agendado")}
               </span>
               <time
                 dateTime={c.time ? c.date + "T" + c.time : c.date}
                 className="text-sm text-primary"
               >
-                {c.date >= today && relative(c.date, today) + " · "}
+                {showDetails && c.date >= today && relative(c.date, today) + " · "}
                 {date}
                 {c.time && " · " + c.time + " h"}
               </time>
@@ -344,40 +363,48 @@ function ControlList({
                 <span className="hint">Datos del informe disponibles al editar</span>
               )}
               {c.note && <p className="text-sm leading-relaxed text-muted-foreground">{c.note}</p>}
-              {scheduled && (
+            </div>
+            <details className="agenda-options">
+              <summary aria-label={"Opciones de " + typeLabel(c.type) + " del " + date}>
+                <Ellipsis aria-hidden />
+              </summary>
+              <div className="visit-actions">
                 <button
                   type="button"
-                  className="visit-calendar"
                   aria-haspopup="dialog"
-                  onClick={() => calendar({ date: c.date, ...(c.time && { time: c.time }) })}
+                  className="text-primary"
+                  onClick={(event) => {
+                    event.currentTarget.closest("details")?.removeAttribute("open");
+                    edit(c);
+                  }}
                 >
-                  <CalendarPlus className="size-5 shrink-0" aria-hidden />
-                  Agregar a Google Calendar
+                  <Pencil aria-hidden className="size-4" /> Editar
                 </button>
-              )}
-            </div>
-            <div className="visit-actions">
+                <ConfirmDelete
+                  title={`Borrar ${typeLabel(c.type)} del ${date}`}
+                  onConfirm={() => removeControl(c.id)}
+                  trigger={
+                    <>
+                      <Trash2 aria-hidden className="size-4" /> Borrar
+                    </>
+                  }
+                >
+                  Se borrará el control con sus notas y resultados de la agenda y del seguimiento.
+                  Si lo copiaste a Google Calendar, borralo allí también.
+                </ConfirmDelete>
+              </div>
+            </details>
+            {scheduled && (
               <button
                 type="button"
+                className="visit-calendar"
                 aria-haspopup="dialog"
-                className="text-primary"
-                onClick={() => edit(c)}
+                onClick={() => calendar({ date: c.date, ...(c.time && { time: c.time }) })}
               >
-                <Pencil aria-hidden className="size-4" /> Editar
+                <CalendarPlus className="size-5 shrink-0" aria-hidden />
+                Agregar a Google Calendar {!showDetails && <ChevronRight size={16} aria-hidden />}
               </button>
-              <ConfirmDelete
-                title={`Borrar ${typeLabel(c.type)} del ${date}`}
-                onConfirm={() => removeControl(c.id)}
-                trigger={
-                  <>
-                    <Trash2 aria-hidden className="size-4" /> Borrar
-                  </>
-                }
-              >
-                Se borrará el control con sus notas y resultados de la agenda y del seguimiento. Si
-                lo copiaste a Google Calendar, borralo allí también.
-              </ConfirmDelete>
-            </div>
+            )}
           </li>
         );
       })}
@@ -538,6 +565,12 @@ function ControlForm({
           ))}
         </select>
       </label>
+      {scheduling && (
+        <Note>
+          Las fechas las define tu profesional. Los avisos de ATHENE son opcionales y Android puede
+          demorarlos.
+        </Note>
+      )}
       {(scheduling || time) && (
         <div className="visit-options">
           <label>
