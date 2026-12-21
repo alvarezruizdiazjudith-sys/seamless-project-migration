@@ -1820,7 +1820,7 @@ html:has(dialog[open]) {
   min-height: 100dvh;
 }
 .garden[data-detail] > main {
-  padding: 16px clamp(16px, 5%, 32px) calc(24px + env(safe-area-inset-bottom));
+  padding: 16px clamp(16px, 5%, 32px) calc(6rem + env(safe-area-inset-bottom));
   max-width: 38rem;
 }
 .care-detail.stack {
@@ -2238,7 +2238,18 @@ html:has(dialog[open]) {
 .garden .dock a {
   gap: 3px;
   min-height: 56px;
-  font-size: 0.72rem;
+  min-width: 44px;
+  flex: 1 0 auto;
+  font-size: clamp(10.5px, 3.12vw, 0.78rem);
+  letter-spacing: -0.015em;
+}
+.garden .dock a span {
+  white-space: nowrap;
+}
+@media (max-width: 350px) {
+  .garden .dock > div {
+    padding-inline: 0;
+  }
 }
 .garden .dock [aria-current] {
   background: none;

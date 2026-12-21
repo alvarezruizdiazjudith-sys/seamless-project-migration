@@ -34,7 +34,6 @@ export function CycleRing({
   state: AppState;
 }) {
   const starts = state.periods;
-  const [grid, setGrid] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
   const [list, setList] = useState(false);
@@ -101,15 +100,8 @@ export function CycleRing({
         </label>
       )}
       <div className="seg">
-        {["Circular", "Grilla", "Lista"].map((t, i) => (
-          <button
-            key={t}
-            aria-pressed={(list ? 2 : grid ? 1 : 0) === i}
-            onClick={() => {
-              setList(i === 2);
-              setGrid(i === 1);
-            }}
-          >
+        {["Circular", "Lista"].map((t, i) => (
+          <button key={t} aria-pressed={list === (i === 1)} onClick={() => setList(i === 1)}>
             {t}
           </button>
         ))}
@@ -135,35 +127,6 @@ export function CycleRing({
                         ? ""
                         : "Anotar"}
               </span>
-            </button>
-          ))}
-        </div>
-      ) : grid ? (
-        <div className="mb-4 grid grid-cols-7 gap-y-1">
-          {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((label) => (
-            <span key={label} className="py-2 text-center text-xs text-muted-foreground">
-              {label}
-            </span>
-          ))}
-          {days.map((d, i) => (
-            <button
-              key={d.iso}
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={
-                fullDate(d.iso) +
-                (d.start ? ", inicio del período" : "") +
-                (state.entries[d.iso] ? ", con registro" : "")
-              }
-              disabled={d.iso > today}
-              onClick={() => setSelected(d.iso)}
-              style={i === 0 ? { gridColumnStart: ((first.getDay() + 6) % 7) + 1 } : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center rounded-xl disabled:opacity-50 ${d.start ? "bg-primary text-primary-foreground" : d.bleeding ? "bg-accent text-accent-foreground" : "hover:bg-muted"} ${d.today ? "ring-2 ring-inset ring-primary" : ""}`}
-            >
-              {d.number}
-              <span
-                className={`size-1.5 rounded-full ${state.entries[d.iso] ? "bg-current" : ""}`}
-              />
             </button>
           ))}
         </div>
@@ -358,16 +321,6 @@ export function CycleRing({
             {recorded.map((d) => formatDayMonth(d.iso)).join(", ")}
           </span>
         )}
-        {grid && offset !== 0 && (
-          <button
-            className="min-h-11 w-full text-primary underline"
-            type="button"
-            onClick={() => changeMonth(0)}
-          >
-            Volver a hoy
-          </button>
-        )}
-        {grid && <span>Fondo intenso · Inicio. Fondo suave · Días registrados.</span>}
         {days.some((d) => state.entries[d.iso]) && (
           <span className="w-full text-center">• Día con datos del diario</span>
         )}

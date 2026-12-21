@@ -175,12 +175,13 @@ with sync_playwright() as pw:
     p.locator("textarea").fill("Texto muy privado")
     btn("Guardar día")
     print(state()["entries"])
-    btn("Grilla")
-    p.get_by_role("button", name="domingo, 13").first.click()
+    assert not p.get_by_role("button", name="Grilla").count()
+    btn("Lista")
+    p.get_by_role("button", name="13 de diciembre Inicio", exact=True).click()
     p.locator("dialog[open] input[type=date]").fill("2026-12-17")
     btn("Guardar día")
     assert state()["ends"] == {"2026-12-13": "2026-12-17"}
-    snap("grilla")
+    snap("lista")
     nav("Diario")
     snap("diario")
     nav("Salud")
@@ -351,7 +352,7 @@ with sync_playwright() as pw:
     assert p.locator(".care-timeline").inner_text().find("PAP") >= 0
     assert "ajena" not in p.locator("main").inner_text()
     assert p.locator("#hello").inner_text() == "HPV"
-    assert not p.locator(".dock").count()
+    assert p.locator(".dock [aria-current]").all_text_contents() == ["HPV"]
     btn("Vacunas")
     assert "ajena" not in p.locator("main").inner_text()
     btn("Agregar vacuna")
@@ -455,6 +456,7 @@ with sync_playwright() as pw:
     nav("Hoy")
     assert p.locator(".care-paths").count() == 0
     assert not p.locator(".support-short").count()
+    assert p.locator(".dock a").count() == 4
     nav("Salud")
     nav("HPV")
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
@@ -739,6 +741,9 @@ with sync_playwright() as pw:
         for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
             nav(t)
             check(t)
+            if t != "Perfil":
+                assert p.locator(".dock [aria-current]").all_text_contents() == [t]
+                assert p.locator(".dock a").count() == 6
             if t == "Perfil":
                 assert not p.locator(".dock").count()
                 btn("Cerrar perfil")
@@ -771,14 +776,16 @@ with sync_playwright() as pw:
                 )
                 btn("Cerrar directorio")
                 for module in ["HPV", "Endometriosis"]:
-                    nav(module)
+                    p.locator(".dock").get_by_role("link", name=module, exact=True).click()
                     check(module)
+                    assert p.locator(".dock [aria-current]").all_text_contents() == [module]
                     if w == 320 or (w == 390 and h == 844):
                         snap("test-" + str(w) + module)
                     nav("Volver a Salud")
             if t == "Calendario":
-                btn("Grilla")
-                check("Grid")
+                assert p.locator("figure .seg button").all_text_contents() == ["Circular", "Lista"]
+                btn("Lista")
+                check("Lista")
                 btn("Circular")
                 p.locator('[data-date="2026-12-13"] path').click()
                 check("Modal")

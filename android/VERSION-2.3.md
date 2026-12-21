@@ -1,12 +1,18 @@
-# ATHENE 2.3.8 para Android
+# ATHENE 2.3.9 para Android
 
-Versión de prueba 25. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
+Versión de prueba 26. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
 
 ## Cómo actualizar
 
 1. En Perfil, elegí «Crear copia cifrada». Guardá el archivo fuera de la aplicación y conservá la contraseña por separado.
 2. Abrí el APK y elegí «Actualizar». Si Android pide desinstalar, cancelá. Desinstalar o borrar los datos puede hacer que pierdas los registros.
 3. Verificá que se vean los registros anteriores y revisá los permisos de avisos.
+
+## Novedades de la 2.3.9
+
+- Calendario conserva Circular y Lista. Se retiró Grilla. Las dos vistas permiten editar fechas pasadas y el día de hoy.
+- HPV y Endometriosis tienen pestañas propias entre Calendario y Diario. La barra sigue disponible dentro de ambos módulos y los accesos de Salud se conservan.
+- Con Portada discreta activada, Hoy mantiene la barra de cuatro opciones para no mostrar nombres sensibles. Podés entrar desde Salud.
 
 ## Novedades de la 2.3.8
 
@@ -59,4 +65,4 @@ Versión de prueba 25. Usá datos ficticios. La interfaz se inspira en iOS y con
 
 ## Pruebas
 
-Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.7.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
+Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.8.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.

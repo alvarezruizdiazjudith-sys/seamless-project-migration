@@ -1,6 +1,8 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import {
   House,
+  ShieldPlus,
+  Flower2,
   CalendarDays,
   NotebookPen,
   HeartPulse,
@@ -21,10 +23,12 @@ import { Backup, Recovery } from "./profile/security";
 import { Botanical } from "./botanical";
 
 const NAV = [
-  { href: "/", label: "Hoy", Icon: House },
-  { href: "/ciclo", label: "Calendario", Icon: CalendarDays },
-  { href: "/diario", label: "Diario", Icon: NotebookPen },
-  { href: "/salud", label: "Salud", Icon: HeartPulse },
+  { href: "/", hash: "", label: "Hoy", Icon: House },
+  { href: "/ciclo", hash: "", label: "Calendario", Icon: CalendarDays },
+  { href: "/salud", hash: "vph", label: "HPV", Icon: ShieldPlus },
+  { href: "/salud", hash: "endometriosis", label: "Endometriosis", Icon: Flower2 },
+  { href: "/diario", hash: "", label: "Diario", Icon: NotebookPen },
+  { href: "/salud", hash: "", label: "Salud", Icon: HeartPulse },
 ] as const;
 export function Wordmark() {
   return <span className="font-serif text-2xl tracking-[.24em] text-primary">ATHENE</span>;
@@ -99,7 +103,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const item = NAV.find((i) => i.href === path);
     if (item) previous.current = { to: item.href, hash };
   }, [profileOpen, path, hash]);
-  const active = NAV.findIndex((i) => i.href === path);
+  const topic = detail ? hash.replace(/^oms-/, "") : "";
+  const active = NAV.find((i) => i.href === path && i.hash === topic);
+  const discreetHome = path === "/" && state?.settings?.discreet;
   useEffect(() => {
     if (!state?.profile) return;
     device()?.reminders?.(
@@ -109,13 +115,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [state?.settings, state?.controls, state?.profile]);
   const loaded = !!state?.profile;
   useEffect(() => {
-    const name = NAV.find((i) => i.href === path)?.label ?? "Perfil";
+    const name = active?.label ?? "Perfil";
     if (loaded) {
       document.title = name + " · ATHENE";
       document.querySelector<HTMLElement>("#contenido")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [path, hash, loaded]);
+  }, [path, hash, loaded, active]);
   if (!state) return <div role="status">Cargando ATHENE…</div>;
   if (recoveryRequired()) return <Recovery />;
   if (!state.profile) return <Welcome />;
@@ -123,7 +129,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     <div
       className="garden"
       data-page={path}
-      data-topic={detail ? hash.replace(/^oms-/, "") : undefined}
+      data-topic={topic || undefined}
       data-detail={detail || undefined}
     >
       <a href="#contenido" className="sr-only focus:not-sr-only">
@@ -140,7 +146,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
               <Wordmark />
             </Link>
             {(path === "/salud" || path === "/diario") && (
-              <span className="page-name">{NAV[active]?.label}</span>
+              <span className="page-name">{active?.label}</span>
             )}
             <div id="save-slot" role="status" />
             <div className="top-tools">
@@ -176,15 +182,24 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       <main id="contenido" key={path + hash} tabIndex={-1}>
         {children}
       </main>
-      {!profileOpen && !detail && (
+      {!profileOpen && (
         <nav className="dock" aria-label="Principal">
           <div>
-            {NAV.map(({ href, Icon, label }, i) => (
-              <Link key={href} to={href} aria-current={active === i ? "page" : undefined}>
-                <Icon aria-hidden />
-                {label}
-              </Link>
-            ))}
+            {NAV.filter((item) => !discreetHome || !item.hash).map(
+              ({ href, hash: target, Icon, label }) => (
+                <Link
+                  key={label}
+                  to={href}
+                  hash={target}
+                  activeOptions={{ exact: true, includeHash: true }}
+                  aria-current={active?.label === label ? "page" : undefined}
+                  aria-label={label}
+                >
+                  <Icon aria-hidden />
+                  <span>{label}</span>
+                </Link>
+              ),
+            )}
           </div>
         </nav>
       )}
