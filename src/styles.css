@@ -49,6 +49,7 @@
 /* Bloom: light */
 :root {
   --radius: 0.625rem;
+  --group-radius: 18px;
   color-scheme: light;
   --background: oklch(0.9628 0.0119 79.78);
   --surface: oklch(0.9801 0.0074 80.72);
@@ -872,7 +873,7 @@ html:has(dialog[open]) {
 .cycle-summary {
   background: var(--surface);
   padding: 0 1rem;
-  border-radius: 18px;
+  border-radius: var(--group-radius);
 }
 .cycle-summary {
   padding-block: 1rem;
@@ -880,8 +881,44 @@ html:has(dialog[open]) {
 .care-timeline li + li {
   border-top: 1px solid var(--border);
 }
-.care-timeline li > button {
-  min-width: 48px;
+.health-page > .garden-hero {
+  grid-template-columns: 62% 38%;
+}
+.health-page > .garden-hero img {
+  max-height: 9rem;
+  object-position: right center;
+}
+.health-page #control-list .care-timeline {
+  padding: 0;
+}
+.visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 6px;
+}
+.visit-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.visit-actions > button:active {
+  background: var(--muted);
+}
+@container (max-width: 17rem) {
+  .health-page > .garden-hero {
+    grid-template-columns: 1fr;
+  }
+  .health-page > .garden-hero img {
+    object-position: center;
+  }
 }
 @container (max-width:22rem) {
   .care-paths a {
@@ -1347,7 +1384,7 @@ html:has(dialog[open]) {
 .directory-card {
   padding: 16px clamp(16px, 4.6cqi, 22px) 6px;
   background: var(--surface);
-  border-radius: 20px;
+  border-radius: var(--group-radius);
   overflow-wrap: anywhere;
 }
 .garden .directory-card h3 {
@@ -1540,7 +1577,7 @@ html:has(dialog[open]) {
 .directory-link,
 .pain-date {
   background: var(--surface);
-  border-radius: 18px;
+  border-radius: var(--group-radius);
   padding: 0 1rem;
 }
 .inset-list > :first-child,
@@ -1766,6 +1803,7 @@ html:has(dialog[open]) {
   line-height: 1.18;
 }
 .garden .garden-hero h1,
+.garden .diary-page h1,
 .garden .stack > h1,
 .welcome h1 {
   font-size: clamp(1.65rem, 8vw, 2.3rem);
@@ -1789,7 +1827,7 @@ html:has(dialog[open]) {
 .garden .inset-list,
 .garden .directory-link {
   background: var(--surface);
-  border-radius: 24px;
+  border-radius: var(--group-radius);
   border: 0;
 }
 .care-paths,
@@ -1930,7 +1968,7 @@ html:has(dialog[open]) {
 }
 .care-empty {
   background: var(--surface);
-  border-radius: 24px;
+  border-radius: var(--group-radius);
   text-align: center;
   padding: 23px 10px;
 }
@@ -2094,8 +2132,41 @@ html:has(dialog[open]) {
 .stack > .care-paths + #control-list {
   gap: 12px;
 }
-.garden .stack > .care-paths + #control-list:not(:has(dialog[open])) {
+.garden .stack > .care-paths + #control-list {
   padding: 6px 16px 16px;
-  border-radius: 24px;
+  border-radius: var(--group-radius);
   background: var(--surface);
+}
+
+/* ATHENE 2.3.3 — pulido visual (solo CSS) */
+/* 1. Encabezados de grupo: tamaño iOS y aire consistente */
+.garden h2.kicker {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin: 1.75rem 1rem 0.5rem;
+}
+.garden .inset-list + p.hint:not(.control-note) {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  margin: 0.5rem 1rem 0;
+}
+/* 2. Atenuar el contenido que asoma por debajo de la barra. */
+body:has(.dock)::after {
+  content: "";
+  position: fixed;
+  inset: auto 0 0;
+  height: calc(40px + env(safe-area-inset-bottom));
+  background: linear-gradient(to top, var(--background) 70%, transparent);
+  pointer-events: none;
+  z-index: 24;
+}
+/* 3. Título de sección y acción alineados al centro */
+#control-list > div:has(> div > h2#controls) {
+  align-items: center;
 }

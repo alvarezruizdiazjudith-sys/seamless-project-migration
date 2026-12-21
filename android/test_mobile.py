@@ -506,6 +506,12 @@ with sync_playwright() as pw:
             not p.locator(".visit-calendar").count()
             and p.evaluate("window.notices") == ""
         )
+        p.get_by_role("button", name="Borrar Consulta ginecológica").click()
+        btn("Cancelar")
+        assert len(state()["controls"]) == 1
+        p.get_by_role("button", name="Borrar Consulta ginecológica").click()
+        btn("Sí, borrar")
+        assert not state()["controls"]
         print(
             "Agenda, consent, private draft, alert, reschedule, blocked permission and cancel OK",
             theme,

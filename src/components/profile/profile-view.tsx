@@ -137,7 +137,7 @@ export function ProfileView() {
           </details>
         </div>
       </section>
-      <p className="hint">ATHENE 2.3.2 · Versión de prueba</p>
+      <p className="hint">ATHENE 2.3.3 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>

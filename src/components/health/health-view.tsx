@@ -17,7 +17,7 @@ export function HealthView() {
   if (topic === "vph" || topic === "endometriosis")
     return <CareDetail key={topic} topic={topic} state={state} today={today} />;
   return (
-    <div className="stack">
+    <div className="stack health-page">
       <Hero title="Salud" flower="crisantemo" />
       <CarePaths profile={state.profile} />
       <Controls state={state} today={today} />

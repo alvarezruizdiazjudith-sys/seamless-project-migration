@@ -1,6 +1,15 @@
 import { typeLabel, belongsTo, type Topic } from "@/lib/follow-up";
 import { useState, useEffect, useRef } from "react";
-import { FolderClosed, Syringe, Stethoscope, Plus, Trash2, Bell, CalendarPlus } from "lucide-react";
+import {
+  FolderClosed,
+  Syringe,
+  Stethoscope,
+  Plus,
+  Pencil,
+  Trash2,
+  Bell,
+  CalendarPlus,
+} from "lucide-react";
 import { device } from "@/lib/device";
 import {
   alertLabels,
@@ -302,7 +311,7 @@ function ControlList({
         const alert = alertTime(c, settings);
         const date = formatDayMonth(c.date) + " de " + c.date.slice(0, 4);
         return (
-          <li key={c.id} className="flex items-start gap-3 py-4">
+          <li key={c.id} className="py-3">
             <div className="flex min-w-0 flex-1 flex-col gap-1">
               <span className="font-medium">{typeLabel(c.type)}</span>
               <span className="hint">
@@ -346,23 +355,29 @@ function ControlList({
                   Agregar a Google Calendar
                 </button>
               )}
-              <button
-                className="text-left text-primary underline"
-                onClick={() => {
-                  edit(c);
-                }}
-              >
-                Editar
-              </button>
             </div>
-            <ConfirmDelete
-              title={`Borrar ${typeLabel(c.type)} del ${date}`}
-              onConfirm={() => removeControl(c.id)}
-              trigger={<Trash2 aria-hidden className="size-5" />}
-            >
-              Se borrará el control con sus notas y resultados de la agenda y del seguimiento. Si lo
-              copiaste a Google Calendar, borralo allí también.
-            </ConfirmDelete>
+            <div className="visit-actions">
+              <button
+                type="button"
+                aria-haspopup="dialog"
+                className="text-primary"
+                onClick={() => edit(c)}
+              >
+                <Pencil aria-hidden className="size-4" /> Editar
+              </button>
+              <ConfirmDelete
+                title={`Borrar ${typeLabel(c.type)} del ${date}`}
+                onConfirm={() => removeControl(c.id)}
+                trigger={
+                  <>
+                    <Trash2 aria-hidden className="size-4" /> Borrar
+                  </>
+                }
+              >
+                Se borrará el control con sus notas y resultados de la agenda y del seguimiento. Si
+                lo copiaste a Google Calendar, borralo allí también.
+              </ConfirmDelete>
+            </div>
           </li>
         );
       })}
