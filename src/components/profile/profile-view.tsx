@@ -2,7 +2,7 @@ import { Security } from "./security";
 import { preferences } from "@/lib/actions";
 import { Hero } from "../garden";
 import { useLayoutEffect, useRef, useState } from "react";
-import { Pencil } from "lucide-react";
+import { Pencil, ClipboardList, ChevronRight } from "lucide-react";
 import { ConfirmDelete } from "../health/confirm-delete";
 import { clearState, exportState, useAppState } from "@/lib/storage";
 import { QUESTIONS } from "@/lib/onboarding";
@@ -70,6 +70,24 @@ export function ProfileView() {
         )}
       </dialog>
       <Hero label="Mi perfil" title={profile.name ?? "Mi espacio"} flower="magnolia" />
+      <div className="inset-list">
+        <button
+          className="row-link"
+          type="button"
+          aria-haspopup="dialog"
+          onClick={() => {
+            setEditField(undefined);
+            setEditing(true);
+          }}
+        >
+          <ClipboardList aria-hidden />
+          <span className="flex-1">
+            <strong>Encuesta inicial</strong>
+            <span className="hint block">Completar o revisar mis respuestas</span>
+          </span>
+          <ChevronRight aria-hidden />
+        </button>
+      </div>
       <Security state={state} />
       <section>
         <h2 className="kicker">Preferencias</h2>
@@ -93,22 +111,7 @@ export function ProfileView() {
           <details className="fold">
             <summary>Mis respuestas personales</summary>
             <section aria-labelledby="answers" className="flex flex-col gap-5">
-              <SectionHeading
-                id="answers"
-                title="Tus respuestas"
-                action={
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditField(undefined);
-                      setEditing(true);
-                    }}
-                    className={buttonStyles.secondary}
-                  >
-                    Editar
-                  </button>
-                }
-              />
+              <SectionHeading id="answers" title="Tus respuestas" />
               <dl className="flex flex-col border-t border-border">
                 {QUESTIONS.filter((q) => !q.when || q.when(profile)).map((q) => (
                   <div

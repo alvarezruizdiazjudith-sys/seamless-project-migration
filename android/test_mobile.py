@@ -87,8 +87,26 @@ with sync_playwright() as pw:
     # Simulated bridge validates UI wiring, not Android authentication or Keystore.
     p = new()
     snap("intro")
+    btn("Comenzar encuesta")
+    btn("Cancelar")
+    btn("Comenzar encuesta")
     p.locator("input[maxlength='40']").fill("Judith")
-    btn("Comenzar")
+    btn("Continuar")
+    btn("Atrás")
+    assert p.locator("input[maxlength='40']").input_value() == "Judith"
+    btn("Continuar")
+    for step in range(2, 14):
+        assert f"{step} de 13" in p.locator("[data-onboarding-page] header").inner_text()
+        if step == 13:
+            p.get_by_text("Registro diario", exact=True).click()
+            p.get_by_text("Prefiero no recibir avisos", exact=True).click()
+            btn("Continuar")
+        else:
+            btn("Omitir")
+    btn("Entrar a ATHENE")
+    assert state()["profile"]["notifications"] == ["ninguno"]
+    assert state()["profile"]["name"] == "Judith"
+    p.reload()
     p.locator("#hello").wait_for()
     print("alta", state()["profile"]["name"])
     put(json.dumps(old))
@@ -742,6 +760,20 @@ with sync_playwright() as pw:
         p.goto(url)
         p.locator(".care-paths").wait_for()
         assert before == state()
+        nav("Perfil")
+        p.get_by_role("button", name="Encuesta inicial").click()
+        assert p.locator("dialog[open] input").input_value() == "Prueba"
+        btn("Continuar")
+        p.get_by_text("25 a 34 años", exact=True).click()
+        btn("Continuar")
+        for _ in range(11):
+            btn("Conservar")
+        btn("Guardar cambios")
+        updated = state()
+        assert updated["profile"]["ageRange"] == "25-34"
+        for k in ("controls", "periods", "entries", "settings"):
+            assert before[k] == updated[k]
+        btn("Cerrar perfil")
         assert not p.locator("html[data-look]").count()
         nav("HPV")
         p.locator(".agenda-options summary").first.click()

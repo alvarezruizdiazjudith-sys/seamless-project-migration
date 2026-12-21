@@ -2579,3 +2579,89 @@ html:has(dialog[open]) {
 .contact-guide p {
   color: var(--muted-foreground);
 }
+
+/* Encuesta inicial y edición desde Perfil */
+[data-onboarding-page] {
+  overflow-wrap: anywhere;
+}
+[data-onboarding-page] h1 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+[data-onboarding-page] button.bg-primary {
+  border-radius: 32px;
+}
+[data-onboarding-page] [data-layout="choices"] ul {
+  border: 0;
+  background: var(--surface);
+  border-radius: 18px;
+  overflow: hidden;
+}
+[data-onboarding-page] li:last-child {
+  border-bottom: 0;
+}
+[data-onboarding-page] [data-layout="choices"] label {
+  padding-inline: 14px;
+}
+[data-onboarding-page] header button {
+  padding-inline: 4px;
+  gap: 3px;
+}
+[data-onboarding-page] header p {
+  text-align: center;
+}
+[data-onboarding-page] [data-layout="choices"] .question-intro h1 {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.42rem, 6.6vw, 2rem);
+}
+[data-onboarding-page] [data-layout="choices"] .question-intro > div {
+  min-width: 0;
+}
+[data-onboarding-page] [data-layout="name"] input {
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+}
+
+.welcome .cta {
+  border-radius: 28px;
+}
+.welcome,
+main[data-onboarding-page] {
+  background: radial-gradient(ellipse min(48vw, 15rem) 13rem at 50% 8rem, var(--wash), transparent);
+}
+[data-onboarding-page]:has([data-layout="name"]) {
+  background:
+    radial-gradient(ellipse min(67vw, 21rem) 36dvh at 50% 32%, var(--wash), transparent),
+    var(--background);
+}
+[data-onboarding-page]:has([data-layout="choices"]) {
+  background:
+    radial-gradient(ellipse min(73vw, 22rem) 14rem at 97% 9rem, var(--wash), transparent),
+    var(--background);
+}
+[data-onboarding-page][data-tone="lavender"] {
+  --wash: #e1dcf3;
+}
+.dark [data-onboarding-page][data-tone="lavender"] {
+  --wash: #484062;
+}
+[data-onboarding-page] ol {
+  background: var(--surface);
+  border-radius: 20px;
+  padding-inline: 16px;
+}
+[data-onboarding-page] ol li:last-child {
+  border: 0;
+}
+[data-onboarding-page] .survey-actions {
+  display: grid;
+  gap: 4px;
+}
+@media (width>=48rem) {
+  [data-onboarding-page]:has([data-layout]),
+  main[data-onboarding-page] {
+    background:
+      radial-gradient(ellipse 25vw 40vh at 30% 50%, var(--wash), transparent), var(--background);
+  }
+}

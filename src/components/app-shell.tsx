@@ -14,6 +14,7 @@ import { useEffect, useState, useRef } from "react";
 import { reminderConfig } from "@/lib/appointments";
 import { device } from "@/lib/device";
 import { useAppState, useStorageError, recoveryRequired } from "@/lib/storage";
+import { OnboardingFlow } from "./onboarding/onboarding-flow";
 import { saveProfile } from "@/lib/actions";
 import { emptyAnswers } from "@/lib/types";
 import { Backup, Recovery } from "./profile/security";
@@ -29,28 +30,45 @@ export function Wordmark() {
   return <span className="font-serif text-2xl tracking-[.24em] text-primary">ATHENE</span>;
 }
 function Welcome() {
-  const [name, setName] = useState("");
+  const [survey, setSurvey] = useState(false);
   const navigate = useNavigate();
   const error = useStorageError();
+  if (survey)
+    return (
+      <OnboardingFlow
+        onClose={() => setSurvey(false)}
+        onComplete={() => void navigate({ to: "/", replace: true })}
+      />
+    );
   return (
     <main className="welcome mx-auto max-w-md px-6 py-7 text-center">
       <Wordmark />
       <Botanical name="magnolia" priority className="mx-auto my-3 h-[clamp(135px,26dvh,245px)]" />
       <h1>Un espacio para vos</h1>
       <p className="hint my-3">
-        Anotá cómo estás, seguí tu ciclo o prepará una consulta. Podés empezar sin responder
-        preguntas de salud.
+        Personalizá ATHENE con hasta 13 preguntas opcionales. Podés omitir cualquiera y cambiar tus
+        respuestas desde Perfil.
       </p>
-      <label>
-        Nombre o apodo (opcional)
-        <input
-          className="text-center"
-          autoComplete="off"
-          value={name}
-          maxLength={40}
-          onChange={(e) => setName(e.target.value)}
-        />
-      </label>
+      <button className="cta" onClick={() => setSurvey(true)}>
+        Comenzar encuesta
+      </button>
+      <button
+        className="mt-2 text-primary"
+        onClick={() => {
+          if (saveProfile(emptyAnswers)) void navigate({ to: "/", replace: true });
+        }}
+      >
+        Omitir encuesta
+      </button>
+      <button
+        className="block mx-auto text-primary"
+        onClick={() => {
+          if (saveProfile({ ...emptyAnswers, cycleRegularity: "none" }))
+            void navigate({ to: "/", replace: true });
+        }}
+      >
+        Empezar sin seguimiento menstrual
+      </button>
       <p className="hint my-3">
         Versión de prueba. Usá datos ficticios.{" "}
         {device()
@@ -58,23 +76,6 @@ function Welcome() {
           : "Guardado sin cifrado en este navegador."}{" "}
         No realiza diagnósticos ni reemplaza la consulta profesional.
       </p>
-      <button
-        className="cta"
-        onClick={() => {
-          if (saveProfile({ ...emptyAnswers, name })) void navigate({ to: "/" });
-        }}
-      >
-        Comenzar
-      </button>
-      <button
-        className="my-2 text-primary"
-        onClick={() => {
-          if (saveProfile({ ...emptyAnswers, name, cycleRegularity: "none" }))
-            void navigate({ to: "/" });
-        }}
-      >
-        Empezar sin seguimiento menstrual
-      </button>
       {error && <p role="alert">{error}</p>}
       <Backup restore />
     </main>
