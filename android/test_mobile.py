@@ -641,6 +641,13 @@ with sync_playwright() as pw:
             if t == "Salud":
                 assert not p.locator(".care-paths[data-compact]").count()
                 p.get_by_role("button", name="Directorio de psicólogos").click()
+                p.locator(".directory-card").first.wait_for()
+                p.evaluate("document.fonts.ready")
+                p.locator("dialog.directory[open]").evaluate(
+                    """el => Promise.all(el.getAnimations({subtree:true})
+                        .filter(a=>a.effect.getTiming().iterations !== Infinity)
+                        .map(a=>a.finished.catch(()=>{})))"""
+                )
                 check("Directorio")
                 assert p.locator(".directory-card").evaluate_all(
                     """items => items.length > 0 && items.every(el => {
