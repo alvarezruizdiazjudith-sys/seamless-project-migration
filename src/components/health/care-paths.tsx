@@ -5,6 +5,7 @@ import type { AppState, Profile } from "@/lib/types";
 import { orderTopics, type Topic } from "@/lib/follow-up";
 import { READINGS } from "@/lib/library";
 import { Botanical } from "../botanical";
+import { PsychologistDirectory } from "./psychologists";
 import { Controls } from "./controls";
 import { ReadingList } from "./reading-list";
 import { PainJournal } from "./pain-journal";
@@ -121,6 +122,7 @@ export function CareDetail({
         </div>
         <Botanical priority name={info.flower} />
       </header>
+      <PsychologistDirectory context={topic} />
       {!vph && <PainJournal state={state} today={today} />}
       <Controls state={state} today={today} topic={topic} />
       <h2 className="guide-title">Para tu consulta</h2>

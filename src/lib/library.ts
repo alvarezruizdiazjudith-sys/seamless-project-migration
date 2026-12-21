@@ -16,6 +16,15 @@ export type Reading = {
  */
 export const READINGS: Reading[] = [
   {
+    id: "nci-resultados-hpv",
+    category: "HPV",
+    title: "Cómo entender el resultado del test de HPV y del PAP",
+    summary: "Qué indica un resultado positivo y qué preguntas podés llevar a la consulta.",
+    source: "Instituto Nacional del Cáncer de Estados Unidos",
+    url: "https://www.cancer.gov/espanol/tipos/cuello-uterino/deteccion/resultados-anormales-pruebas-vph-pap",
+    tags: ["vph"],
+  },
+  {
     id: "oms-vph",
     category: "HPV",
     title: "Papilomavirus humanos y cáncer",

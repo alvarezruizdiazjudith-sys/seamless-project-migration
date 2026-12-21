@@ -2085,10 +2085,10 @@ html:has(dialog[open]) {
 .stack > .care-paths {
   margin-bottom: 0;
 }
-.stack > .care-paths + #control-list {
+.stack > .support-card + #control-list {
   gap: 12px;
 }
-.garden .stack > .care-paths + #control-list {
+.garden .stack > .support-card + #control-list {
   padding: 6px 16px 16px;
   border-radius: var(--group-radius);
   background: var(--surface);
@@ -2255,7 +2255,7 @@ html:has(dialog[open]) {
 .garden .care-paths strong {
   font-size: 1.02rem;
 }
-.garden .stack.health-page > .care-paths + #control-list {
+.garden .stack.health-page > .support-card + #control-list {
   background: none;
   padding: 0;
   gap: 4px;
@@ -2338,19 +2338,12 @@ html:has(dialog[open]) {
   margin-left: auto;
   flex: none;
 }
-.health-tools .fold > summary,
-.health-tools .directory-link {
+.health-tools .fold > summary {
   justify-content: flex-start;
   gap: 12px;
   font-weight: 500;
 }
-.garden .health-tools .directory-link {
-  padding: 0;
-  border-radius: 0;
-  border-top: 1px solid var(--border);
-}
-.health-tools .fold > summary svg,
-.health-tools .directory-link svg {
+.health-tools .fold > summary svg {
   width: 20px;
   color: var(--primary);
 }
@@ -2504,4 +2497,85 @@ html:has(dialog[open]) {
       background-color 0.16s ease-out,
       transform 0.16s ease-out;
   }
+}
+
+/* The same directory opens locally from each entry point. */
+.support-card,
+.support-short {
+  min-width: 0;
+}
+.support-card {
+  padding: 16px 16px 0;
+  border-radius: var(--group-radius);
+  background: linear-gradient(120deg, var(--lilac-tint), transparent 75%), var(--surface);
+}
+.garden .support-card > h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+.support-card > h2 svg {
+  flex: none;
+  color: var(--primary);
+  width: 22px;
+}
+.support-card > p,
+.directory-intro,
+.contact-guide p,
+.contact-guide blockquote {
+  line-height: 1.45;
+  font-size: 0.94rem;
+  letter-spacing: -0.012em;
+  margin: 0 0 10px;
+}
+.garden .support-card > .directory-link,
+.garden .inset-list > .support-short > .directory-link {
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  padding: 10px 0;
+}
+.garden .support-card > .directory-link {
+  color: var(--primary);
+}
+.support-short > .directory-link strong {
+  display: block;
+  font-size: 1rem;
+}
+.garden .support-short > .directory-link {
+  padding-block: 10px;
+}
+.garden .directory-link .hint {
+  font-size: 0.86rem;
+}
+.directory-intro {
+  margin: 0;
+}
+.contact-guide {
+  margin-bottom: 8px;
+}
+.contact-guide summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  list-style: none;
+  color: var(--primary);
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+.contact-guide[open] summary svg {
+  transform: rotate(180deg);
+}
+.contact-guide blockquote {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--lilac-tint);
+}
+.contact-guide p {
+  color: var(--muted-foreground);
 }

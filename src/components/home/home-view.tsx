@@ -13,6 +13,7 @@ import {
 } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { Hero, Row } from "../garden";
+import { PsychologistDirectory } from "../health/psychologists";
 import { CarePaths } from "../health/care-paths";
 import { DayDialog } from "../cycle/day-editor";
 export function HomeView() {
@@ -83,6 +84,7 @@ export function HomeView() {
               </Link>
             )}
             {next && next.date !== today && agenda}
+            <PsychologistDirectory context="home" />
           </div>
           <section className="pt-6">
             <div className="kicker">Últimos siete días</div>

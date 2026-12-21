@@ -259,7 +259,22 @@ with sync_playwright() as pw:
         p.locator(".care-paths a").first.get_attribute("data-topic") == "endometriosis"
     )
     snap("hoy21")
+
+    def check_support(phrase):
+        previous = state()
+        p.get_by_role("button", name="Directorio de psicólogos").click()
+        guide = p.locator(".contact-guide")
+        assert not guide.locator("blockquote").is_visible()
+        guide.locator("summary").click()
+        assert phrase in guide.locator("blockquote").inner_text()
+        assert p.get_by_role("searchbox").input_value() == ""
+        btn("Cerrar directorio")
+        assert previous == state()
+
+    check_support("espacio para hablar")
     nav("HPV")
+    assert "no significa que tengas cáncer" in p.locator(".support-card").inner_text()
+    check_support("personas con HPV")
     p.get_by_role("button", name="Agregar estudio").wait_for()
     assert p.locator(".care-timeline").inner_text().find("PAP") >= 0
     assert "ajena" not in p.locator("main").inner_text()
@@ -311,6 +326,7 @@ with sync_playwright() as pw:
     btn("Cerrar resumen")
     nav("Volver a Salud")
     nav("Endometriosis")
+    check_support("dolor persistente")
     p.get_by_label("Fecha del registro").wait_for()
     snap("endo21")
     p.get_by_label("Fecha del registro").fill("2026-12-13")
@@ -356,6 +372,7 @@ with sync_playwright() as pw:
     p.get_by_role("switch", name="Portada discreta").click()
     nav("Hoy")
     assert p.locator(".care-paths").count() == 0
+    assert not p.locator(".support-short").count()
     nav("Salud")
     nav("HPV")
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()

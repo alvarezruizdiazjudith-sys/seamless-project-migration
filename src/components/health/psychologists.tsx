@@ -9,7 +9,7 @@ import {
   Info,
   Search,
   MapPin,
-  UsersRound,
+  HeartHandshake,
   X,
 } from "lucide-react";
 import { directoryBase, findPsychologists, psychologists } from "@/lib/psychologists";
@@ -20,8 +20,46 @@ const regions = [...new Set(psychologists.map((p) => p.region))].sort((a, b) =>
   a.localeCompare(b, "es"),
 );
 
-export function PsychologistDirectory() {
+type Context = "home" | "diary" | "health" | "vph" | "endometriosis";
+
+const introductions = {
+  health:
+    "Esperar un resultado o convivir con dolor puede ser difícil. Si querés hablar de lo que te pasa, en ATHENE reunimos opciones de atención psicológica en Argentina.",
+  vph: "Un resultado positivo de HPV de alto riesgo no significa que tengas cáncer. Consultá con tu equipo de salud cómo seguir.",
+  endometriosis:
+    "Cuando el dolor cambia tus planes, también puede afectar tu ánimo y tus vínculos. Si te sirve, podés buscar apoyo psicológico mientras seguís con tu atención médica.",
+};
+
+function FirstContact({ context }: { context: Context }) {
+  const question =
+    context === "vph"
+      ? "¿Tenés experiencia acompañando a personas con HPV que sienten ansiedad por los controles o tienen dudas sobre cómo hablarlo en pareja?"
+      : context === "endometriosis"
+        ? "¿Trabajás con personas que viven con endometriosis o dolor persistente? Me gustaría hablar de cómo afecta mi día a día."
+        : "Estoy buscando un espacio para hablar de cómo me siento. ¿Cómo trabajás y qué opciones de atención ofrecés?";
+  return (
+    <details className="contact-guide">
+      <summary>
+        ¿Cómo pedir una primera consulta?
+        <ChevronDown aria-hidden />
+      </summary>
+      <p>
+        No hace falta que cuentes toda tu historia al pedir turno. Podés empezar con una pregunta
+        como esta.
+      </p>
+      <blockquote>«{question}»</blockquote>
+      <p>
+        Antes de elegir, confirmá la matrícula, los honorarios y si atiende por tu obra social o
+        prepaga.
+      </p>
+    </details>
+  );
+}
+
+export function PsychologistDirectory({ context }: { context: Context }) {
+  const compact = context === "home" || context === "diary";
   const favorites = useAppState()?.settings?.favorites ?? [];
+  const [opened, setOpened] = useState(0);
   const [only, filter] = useState(false);
   const modal = useRef<HTMLDialogElement>(null);
   const heading = useRef<HTMLDivElement>(null);
@@ -43,7 +81,22 @@ export function PsychologistDirectory() {
     return () => window.removeEventListener("athene-back", back);
   }, []);
   return (
-    <div className="min-w-0">
+    <div className={compact ? "support-short" : "support-card"}>
+      {!compact && (
+        <>
+          <h2>
+            <HeartHandshake aria-hidden />
+            Bienestar emocional
+          </h2>
+          <p>{introductions[context]}</p>
+          {context === "vph" && (
+            <p>
+              Sabemos que la espera puede generar ansiedad o dudas sobre tu intimidad. Por eso en
+              ATHENE reunimos opciones de apoyo psicológico.
+            </p>
+          )}
+        </>
+      )}
       <button
         type="button"
         aria-haspopup="dialog"
@@ -53,16 +106,20 @@ export function PsychologistDirectory() {
         }}
         className="directory-link row-link"
       >
-        <UsersRound className="size-6 shrink-0 text-primary" aria-hidden />
+        {compact && <HeartHandshake aria-hidden />}
         <span className="flex-1">
-          <span className="block font-medium">Directorio de psicólogos</span>
-          <span className="sr-only">Argentina · Presencial y online</span>
+          {compact && <strong>Bienestar emocional</strong>}
+          <span className={compact ? "hint block" : "block font-medium"}>
+            Directorio de psicólogos
+          </span>
+          {!compact && <span className="hint block">Presencial y online</span>}
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-primary" />
       </button>
       <dialog
         ref={modal}
         onClose={() => {
+          setOpened((n) => n + 1);
           setQuery("");
           setRegion("");
           filter(false);
@@ -90,6 +147,14 @@ export function PsychologistDirectory() {
             <Botanical name="hibisco" />
           </div>
 
+          <p className="directory-intro">
+            {context === "vph"
+              ? "La espera entre controles o la idea de contárselo a alguien pueden pesar. Un espacio de escucha puede ayudarte a pensar qué necesitás y qué querés compartir."
+              : context === "endometriosis"
+                ? "Podés buscar un espacio para hablar del cansancio, la intimidad o lo que cambia cuando aparece el dolor."
+                : "En ATHENE sabemos que cuidar tu salud también incluye cómo te sentís. Si querés hablar de un resultado, del dolor o de algo que te preocupa, acá podés buscar apoyo en Argentina."}
+          </p>
+          <FirstContact key={opened} context={context} />
           <div className="directory-search" role="search">
             <div>
               <Search aria-hidden />
@@ -166,15 +231,15 @@ export function PsychologistDirectory() {
           <details className="directory-info">
             <summary>
               <Info aria-hidden />
-              <span className="flex-1">Matrícula y modalidad sin verificar</span>
+              <span className="flex-1">Fichas externas sin verificar</span>
               <ChevronDown aria-hidden />
             </summary>
             <div className="pb-3">
               <p>
-                Las fichas de MundoPsicologos se abren en el navegador y requieren conexión. Antes
-                de pedir turno, verificá la matrícula con el colegio o la autoridad de la
-                jurisdicción. Confirmá especialidad, orientación, modalidad, disponibilidad,
-                honorarios y cobertura.
+                ATHENE no verifica matrículas, especialidades ni modalidades. Las fichas de
+                MundoPsicologos se abren en el navegador y requieren conexión. Antes de pedir turno,
+                verificá la matrícula con el colegio o la autoridad de la jurisdicción. Confirmá
+                especialidad, orientación, modalidad, disponibilidad, honorarios y cobertura.
               </p>
               <a
                 className="inline-flex min-h-12 items-center gap-1 text-primary underline"

@@ -167,8 +167,8 @@ export function DiaryView() {
           close={() => setOpen(undefined)}
         />
       )}
+      <PsychologistDirectory context="diary" />
       <Reflection state={state} today={today} edit={(d) => setOpen({ date: d, part: "all" })} />
-      <PsychologistDirectory />
       <p className="hint">
         ATHENE no monitorea tus respuestas. Si necesitás ayuda urgente, acudí a una guardia o
         contactá a emergencias locales.

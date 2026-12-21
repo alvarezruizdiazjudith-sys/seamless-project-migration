@@ -1,12 +1,19 @@
-# ATHENE 2.3.4 para Android
+# ATHENE 2.3.5 para Android
 
-Versión de prueba 21. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
+Versión de prueba 22. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
 
 ## Cómo actualizar
 
 1. En Perfil, elegí «Crear copia cifrada». Guardá el archivo fuera de la aplicación y conservá la contraseña por separado.
 2. Abrí el APK y elegí «Actualizar». Si Android pide desinstalar, cancelá. Desinstalar o borrar los datos puede hacer que pierdas los registros.
 3. Verificá que se vean los registros anteriores y revisá los permisos de avisos.
+
+## Novedades de la 2.3.5
+
+- Bienestar emocional tiene accesos desde Hoy, Diario, Salud, HPV y Endometriosis. La portada discreta oculta el acceso de Hoy.
+- La guía para pedir una primera consulta cambia según la pantalla desde la que se abre. No analiza registros, interpreta resultados ni envía mensajes. El ejemplo se puede leer sin conexión.
+- Las fichas provienen de MundoPsicologos. ATHENE no acredita especialidades, matrículas ni modalidades. Consultá la experiencia del profesional y verificá su matrícula antes de pedir turno.
+- El texto de HPV es informativo. Se agregó a las lecturas una [guía del Instituto Nacional del Cáncer de Estados Unidos](https://www.cancer.gov/espanol/tipos/cuello-uterino/deteccion/resultados-anormales-pruebas-vph-pap) sobre los resultados del test y el PAP. El contenido no cuenta con validación clínica independiente.
 
 ## Novedades de la 2.3.4
 
@@ -31,4 +38,4 @@ Versión de prueba 21. Usá datos ficticios. La interfaz se inspira en iOS y con
 
 ## Pruebas
 
-Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.3.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
+Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.4.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.

@@ -21,6 +21,7 @@ export function HealthView() {
     <div className="stack health-page">
       <Hero title="Mis seguimientos" caption="Estudios, síntomas y consultas" flower="crisantemo" />
       <CarePaths profile={state.profile} />
+      <PsychologistDirectory context="health" />
       <Controls state={state} today={today} />
       <div className="inset-list health-tools">
         <details className="fold">
@@ -30,7 +31,6 @@ export function HealthView() {
           </summary>
           <Consultation state={state} today={today} />
         </details>
-        <PsychologistDirectory />
         <details className="fold">
           <summary>
             <BookOpen aria-hidden />
