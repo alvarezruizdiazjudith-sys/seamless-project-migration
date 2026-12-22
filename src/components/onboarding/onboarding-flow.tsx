@@ -6,23 +6,24 @@ import { saveProfile } from "@/lib/actions";
 import { emptyAnswers, type Answers } from "@/lib/types";
 import { cn } from "@/lib/cn";
 import { Botanical } from "../botanical";
-import { Wordmark } from "../app-shell";
-import { buttonStyles, Eyebrow, Note } from "../primitives";
+import { buttonStyles, Eyebrow } from "../primitives";
 
-type Stage = "intro" | "questions" | "summary";
+type Stage = "questions" | "summary";
 
 export function OnboardingFlow({
   initial,
   onClose,
+  onComplete,
   editField,
 }: {
   initial?: Answers;
-  onClose?: () => void;
+  onClose: () => void;
+  onComplete?: () => void;
   editField?: keyof Answers | undefined;
 }) {
   const [failed, setFailed] = useState(false);
   const [baseline] = useState(initial);
-  const [stage, setStage] = useState<Stage>(initial ? "questions" : "intro");
+  const [stage, setStage] = useState<Stage>("questions");
   const [answers, setAnswers] = useState<Answers>(initial ?? emptyAnswers);
   const [index, setIndex] = useState(0);
   const headingRef = useRef<HTMLHeadingElement>(null);
@@ -63,12 +64,10 @@ export function OnboardingFlow({
   const back = () => {
     setReverse(true);
     if (index === 0) {
-      if (onClose) onClose();
-      else setStage("intro");
+      onClose();
     } else setIndex(index - 1);
   };
   useLayoutEffect(() => {
-    if (stage === "intro") return;
     const handleBack = (event: Event) => {
       event.preventDefault();
       setReverse(true);
@@ -97,12 +96,8 @@ export function OnboardingFlow({
       return;
     }
     if (!initial) window.scrollTo(0, 0);
-    onClose?.();
+    (onComplete ?? onClose)();
   };
-
-  if (stage === "intro") {
-    return <Intro headingRef={headingRef} onStart={() => setStage("questions")} />;
-  }
 
   if (stage === "summary" && failed)
     return (
@@ -132,7 +127,22 @@ export function OnboardingFlow({
 
   const isName = question.kind === "text";
   return (
-    <div data-onboarding-page className="flex h-dvh flex-col bg-background">
+    <div
+      data-onboarding-page
+      data-tone={
+        [
+          "cycleRegularity",
+          "cycleLength",
+          "contraception",
+          "endometriosis",
+          "emotional",
+          "notifications",
+        ].includes(question.id)
+          ? "lavender"
+          : "rose"
+      }
+      className="flex h-dvh flex-col bg-background"
+    >
       {failed && <p role="alert">No pudimos guardar. Volvé a intentarlo.</p>}
       <header className="mx-auto grid w-full max-w-5xl grid-cols-[1fr_auto_1fr] items-center gap-1 px-2 pt-2 md:px-8 md:pt-5">
         <button
@@ -141,7 +151,7 @@ export function OnboardingFlow({
           className={cn(buttonStyles.ghost, "justify-self-start")}
         >
           <ArrowLeft aria-hidden className="size-4" />
-          {index === 0 && onClose ? "Cancelar" : "Atrás"}
+          {index === 0 ? "Cancelar" : "Atrás"}
         </button>
         <p className="text-xs text-muted-foreground" aria-live="polite">
           <span className="sr-only">Pregunta </span>
@@ -277,7 +287,7 @@ function QuestionInput({
         <span className="sr-only">{question.title}</span>
         <input
           type="text"
-          autoComplete="given-name"
+          autoComplete="off"
           enterKeyHint="next"
           maxLength={40}
           value={typeof value === "string" ? value : ""}
@@ -301,7 +311,7 @@ function QuestionInput({
   };
 
   return (
-    <ul className="flex flex-col border-t border-border">
+    <ul className="flex flex-col">
       {question.options?.map((o) => {
         const checked = selected.includes(o.value);
         return (
@@ -349,58 +359,6 @@ function QuestionInput({
   );
 }
 
-function Intro({
-  headingRef,
-  onStart,
-}: {
-  headingRef: React.RefObject<HTMLHeadingElement | null>;
-  onStart: () => void;
-}) {
-  return (
-    <main
-      data-onboarding-page
-      className="mx-auto grid min-h-dvh grid-cols-1 w-full max-w-5xl items-center gap-4 px-5 py-5 md:grid-cols-2 md:gap-14 md:px-8"
-    >
-      <div className="mx-auto w-full max-w-xs md:order-2 md:max-w-sm">
-        <Botanical
-          name="mujer"
-          className="max-h-[28dvh] md:max-h-none"
-          priority
-          decorative={false}
-        />
-      </div>
-      <div className="flex flex-col gap-6">
-        <Wordmark />
-        <h1
-          ref={headingRef}
-          tabIndex={-1}
-          className="font-serif text-4xl font-medium leading-[1.05] text-balance outline-none md:text-6xl"
-        >
-          Tu salud ginecológica, <em className="text-primary">en un solo lugar.</em>
-        </h1>
-        <p className="max-w-md leading-relaxed text-muted-foreground text-pretty">
-          Unas preguntas breves para ordenar tu inicio según lo que te importa. Todas son opcionales
-          y podés cambiarlas cuando quieras.
-        </p>
-        <div className="flex flex-col gap-3">
-          <button
-            type="button"
-            onClick={onStart}
-            className={cn(buttonStyles.primary, "w-full min-h-12 md:w-auto md:self-start")}
-          >
-            Comenzar
-          </button>
-          <Note>
-            Versión de prueba. Tus respuestas se guardan en este dispositivo sin cifrado propio.
-            Evitá usar datos médicos reales. ATHENE no realiza diagnósticos ni reemplaza la consulta
-            con una profesional de la salud.
-          </Note>
-        </div>
-      </div>
-    </main>
-  );
-}
-
 function Summary({
   headingRef,
   answers,
@@ -423,27 +381,27 @@ function Summary({
       <div className="mx-auto w-full max-w-sm">
         <Botanical name="camelia" className="max-md:h-36" priority />
       </div>
-      <div className="flex flex-col gap-8">
+      <div className="flex min-w-0 flex-col gap-5">
         <div className="flex flex-col gap-3">
           <Eyebrow>Listo</Eyebrow>
           <h1
             ref={headingRef}
             tabIndex={-1}
-            className="font-serif text-4xl md:text-5xl font-medium leading-tight text-balance outline-none"
+            className="text-3xl md:text-4xl leading-tight text-balance outline-none"
           >
             {answers.name ? `Gracias, ${answers.name}.` : "Gracias."} Estos son tus temas
             destacados.
           </h1>
         </div>
-        <ol className="flex flex-col border-t border-border">
+        <ol className="flex flex-col">
           {top.map((m) => (
             <li key={m.id} className="flex flex-col gap-1 border-b border-border py-4">
-              <span className="font-serif text-2xl">{m.title}</span>
+              <span className="font-semibold">{m.title}</span>
               <span className="text-sm text-muted-foreground">{m.reason ?? m.description}</span>
             </li>
           ))}
         </ol>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="survey-actions">
           <button type="button" onClick={onFinish} className={buttonStyles.primary}>
             {editing ? "Guardar cambios" : "Entrar a ATHENE"}
           </button>

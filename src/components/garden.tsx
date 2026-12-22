@@ -1,13 +1,13 @@
 import { Botanical } from "./botanical";
 import type { Illustration } from "@/lib/illustrations";
-import { ArrowRight } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 export function Hero({
   label,
   title,
   caption,
   flower,
 }: {
-  label: string;
+  label?: string;
   title: string;
   caption?: string;
   flower: Illustration;
@@ -15,7 +15,7 @@ export function Hero({
   return (
     <header className="garden-hero">
       <div>
-        <div className="kicker">{label}</div>
+        {label && <div className="kicker">{label}</div>}
         <h1 id="hello">{title}</h1>
         {caption && <p className="hint">{caption}</p>}
       </div>
@@ -39,7 +39,7 @@ export function Row({
         <strong>{title}</strong>
         <span className="hint block">{caption}</span>
       </span>
-      <ArrowRight aria-hidden />
+      <ChevronRight aria-hidden />
     </>
   );
 }

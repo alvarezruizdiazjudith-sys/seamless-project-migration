@@ -49,6 +49,7 @@
 /* Bloom: light */
 :root {
   --radius: 0.625rem;
+  --group-radius: 18px;
   color-scheme: light;
   --background: oklch(0.9628 0.0119 79.78);
   --surface: oklch(0.9801 0.0074 80.72);
@@ -86,18 +87,18 @@
   --foreground: #f5eadf;
   --muted: #3b2e33;
   --muted-foreground: #cbbbc0;
-  --primary: #e9aeb6;
-  --primary-foreground: #391322;
+  --primary: #dfbf97;
+  --primary-foreground: #2a1f12;
   --accent: #4b303f;
   --accent-foreground: #fae7e5;
   --sage: #b4cdbd;
   --sage-soft: #303b37;
   --border: #49393e;
   --ring: #f2c5b0;
-  --action: #a24a64;
+  --action: #a13f5d;
   --action-edge: #bd6d84;
-  --selected: #422b36;
-  --selected-text: #f5c3cb;
+  --selected: #4a3c35;
+  --selected-text: #dfbf97;
   --phase-menstrual: oklch(0.5499 0.1426 9.55);
   --phase-folicular: oklch(0.6364 0.0457 137.61);
   --phase-ovulatoria: oklch(0.7756 0.0728 4.57);
@@ -492,7 +493,7 @@ button:disabled {
 .garden > main {
   max-width: 40rem;
   margin: auto;
-  padding: 1.4rem clamp(16px, 5%, 32px) calc(8rem + env(safe-area-inset-bottom));
+  padding: 0.5rem clamp(16px, 5.5%, 32px) calc(8rem + env(safe-area-inset-bottom));
   outline: none;
 }
 .garden-hero {
@@ -542,7 +543,7 @@ button:disabled {
   align-items: center;
   gap: 0.6rem;
   min-height: 52px;
-  border-radius: 28px;
+  border-radius: 15px;
   padding: 0.85rem 1.15rem;
   width: 100%;
   font-weight: 500;
@@ -590,24 +591,69 @@ button:disabled {
   border-radius: 15px;
   min-width: 0;
 }
-.week [data-saved="true"] {
-  background: var(--accent);
-  font-weight: 600;
-  text-decoration: underline;
+
+.week button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  padding: 4px 0;
+  font-size: 0.78rem;
+  color: var(--muted-foreground);
 }
-.week [aria-current="date"] {
-  outline: 1px solid var(--primary);
+.week b {
+  display: grid;
+  place-items: center;
+  width: min(100%, 2.15rem);
+  min-height: 2.15rem;
+  border-radius: 50%;
+  color: var(--foreground);
+  font-size: 0.92rem;
+  font-weight: 500;
+}
+.week [data-saved="true"] b {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.week [aria-current="date"] b {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
 .seg {
+  padding: 3px;
+  background: var(--muted);
+  border-radius: 14px;
+  margin: 0.75rem 0;
+}
+.garden .seg button {
+  min-height: 48px;
   padding: 4px;
-  background: var(--accent);
-  border-radius: 17px;
-  margin: 1rem 0;
+  border: 0;
+  border-radius: 11px;
+  color: var(--muted-foreground);
+  background: transparent;
+  font-size: 0.87rem;
 }
-.seg [aria-pressed="true"] {
-  background: var(--background);
+.garden .seg button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--foreground);
   font-weight: 600;
+  box-shadow: 0 1px 4px #17091326;
 }
+.dark .seg button[aria-pressed="true"] {
+  color: var(--primary);
+  box-shadow: inset 0 0 0 1px var(--input);
+}
+.blood-key {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--primary);
+}
+.dark .blood-key {
+  background: #e9a0b0;
+}
+
 .fold {
   border-top: 1px solid var(--border);
   padding: 0.45rem 0;
@@ -711,8 +757,16 @@ html:has(dialog[open]) {
   .garden main h1 {
     font-size: 1.5rem;
   }
+  .month-nav {
+    flex-wrap: wrap;
+    justify-content: space-between;
+  }
+  .month-nav button:first-child {
+    flex-basis: 100%;
+    font-size: 1.25rem;
+  }
   .garden .dock a {
-    font-size: 0.65rem;
+    font-size: clamp(11px, 0.65rem, 14px);
   }
   .seg {
     flex-wrap: wrap;
@@ -738,7 +792,7 @@ html:has(dialog[open]) {
 
 .care-paths {
   display: grid;
-  gap: 0.6rem;
+  gap: 0;
   margin-bottom: 1rem;
 }
 [data-topic="vph"] {
@@ -752,8 +806,8 @@ html:has(dialog[open]) {
   display: flex;
   align-items: center;
   gap: 0.8rem;
-  padding: 0.5rem 1rem 0.5rem 0.55rem;
-  background: var(--petal);
+  padding: 0.6rem 0;
+  background: transparent;
   color: var(--foreground);
   border-radius: 1.2rem;
 }
@@ -774,22 +828,22 @@ html:has(dialog[open]) {
   letter-spacing: -0.025em;
 }
 .care-paths .botanical {
-  width: 21%;
-  height: 4.8rem;
+  width: 17%;
+  height: 4.2rem;
 }
 .care-paths svg {
   color: var(--primary);
   flex: none;
 }
 .care-head {
-  padding: 1rem 0.5rem 1rem 1rem;
+  padding: 0;
 }
 .care-head h1 {
   font-size: clamp(1.8rem, 8vw, 2.85rem);
 }
 .care-head .botanical {
-  width: 32%;
-  height: 7.5rem;
+  width: 38%;
+  height: 9rem;
 }
 .pain-scale {
   display: grid;
@@ -815,23 +869,56 @@ html:has(dialog[open]) {
   display: block;
   font: 600 1.85rem/1.25 var(--font-serif);
 }
-.care-timeline {
-  margin-left: 0.55rem;
-  border-left: 1px solid var(--border);
+.care-timeline,
+.cycle-summary {
+  background: var(--surface);
+  padding: 0 1rem;
+  border-radius: var(--group-radius);
 }
-.care-timeline li {
-  position: relative;
-  padding-left: 1.15rem;
+.cycle-summary {
+  padding-block: 1rem;
 }
-.care-timeline li:before {
-  content: "";
-  position: absolute;
-  left: -0.35rem;
-  top: 1.4rem;
-  width: 0.65rem;
-  height: 0.65rem;
-  border-radius: 50%;
-  background: var(--primary);
+.care-timeline li + li {
+  border-top: 1px solid var(--border);
+}
+.health-page > .garden-hero {
+  grid-template-columns: 62% 38%;
+}
+.health-page > .garden-hero img {
+  max-height: 9rem;
+  object-position: center;
+}
+.health-page #control-list .care-timeline {
+  padding: 0;
+}
+.visit-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 12px;
+  margin-top: 6px;
+}
+.visit-actions > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 48px;
+  padding: 0 8px;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 500;
+}
+.visit-actions > button:active {
+  background: var(--muted);
+}
+@container (max-width: 17rem) {
+  .health-page > .garden-hero {
+    grid-template-columns: 1fr;
+  }
+  .health-page > .garden-hero img {
+    object-position: center;
+  }
 }
 @container (max-width:22rem) {
   .care-paths a {
@@ -904,9 +991,7 @@ html:has(dialog[open]) {
   background-size: contain;
   filter: saturate(0.88) brightness(0.92);
 }
-.dark [data-topic="endometriosis"] img.botanical {
-  filter: sepia(0.58) hue-rotate(106deg) saturate(0.56) brightness(0.9);
-}
+
 .dark img.botanical:is([src$="/mujer-sentada.webp"], [src$="/silueta.webp"]) {
   filter: brightness(0) invert(0.84) sepia(0.3);
 }
@@ -916,31 +1001,7 @@ html:has(dialog[open]) {
   color: #fff5ed;
   box-shadow: inset 0 0 0 1px var(--action-edge);
 }
-.dark .dock {
-  background-color: #251e21;
-}
-.dark :is(.dock a, .mast a:last-child)[aria-current] {
-  background-color: var(--selected);
-  color: var(--selected-text);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--selected-text) 17%, transparent);
-}
-.dark [data-topic="vph"] {
-  background: linear-gradient(108deg, #392731, #2b2125 76%);
-  box-shadow: inset 0 0 0 1px #503840;
-}
-.dark [data-topic="endometriosis"] {
-  background: linear-gradient(108deg, #303931, #242928 76%);
-  box-shadow: inset 0 0 0 1px #3d4941;
-}
-.dark [data-topic="endometriosis"] :is(svg, .kicker) {
-  color: var(--sage);
-}
-.dark [data-topic="vph"] :is(svg, .kicker) {
-  color: #e9aeb6;
-}
-.dark .care-paths a > span > span {
-  color: var(--muted-foreground);
-}
+
 .dark .sheet::backdrop {
   background: #0d080cbb;
 }
@@ -969,16 +1030,9 @@ html:has(dialog[open]) {
 .dark :is(input, textarea, select):focus-visible {
   outline-color: var(--ring);
 }
-.dark .seg {
-  background-color: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-.dark .seg button[aria-pressed="true"] {
-  color: var(--primary-foreground);
-  background-color: var(--primary);
-}
+
 .dark .month-segment[stroke="var(--border)"] {
-  stroke: #79666f;
+  stroke: #86726f;
 }
 .dark .month-segment[stroke="var(--primary)"] {
   stroke: #e9a0b0;
@@ -986,7 +1040,7 @@ html:has(dialog[open]) {
 /* The calendar keeps the same meaning across palette choices. Preserve
    the existing ring for today even when it is also a recorded start. */
 .dark figure button[aria-haspopup="dialog"].bg-primary {
-  background-color: #a24a64;
+  background-color: #a13f5d;
   color: #fff5ed;
 }
 .dark figure button[aria-haspopup="dialog"].bg-accent {
@@ -1013,15 +1067,6 @@ html:has(dialog[open]) {
   flex-direction: column;
   gap: 1rem;
   min-width: 0;
-}
-.diary-nav {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 4px;
-  border-block: 1px solid var(--border);
-  margin-top: 0.5rem;
 }
 .diary-nav button {
   min-width: 44px;
@@ -1063,40 +1108,39 @@ html:has(dialog[open]) {
   grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(3px, 1.5cqi, 10px);
 }
+
 .diary-scale label {
-  display: flex;
-  position: relative;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 0.4rem;
+  display: grid;
+  place-items: center;
   min-width: 0;
-  min-height: 4.5rem;
-  border-radius: 1rem;
+  min-height: 52px;
   cursor: pointer;
-  text-align: center;
-  font-size: 0.8rem;
-  line-height: 1.18;
-  color: var(--foreground);
-  padding: 0.5rem 0.125rem;
-  background-color: var(--surface);
-  box-shadow: inset 0 0 0 1px var(--border);
-}
-.diary-scale svg {
+  border-radius: 26px;
+  position: relative;
   color: var(--primary);
 }
-[data-scale="energy"] .diary-scale svg {
+.diary-scale svg {
+  width: min(100%, 50px);
+  height: auto;
+  padding: 9px;
+  border-radius: 50%;
+}
+[data-scale="energy"] .diary-scale label {
   color: var(--sage);
 }
-.diary-scale label[data-chosen="true"] {
-  font-weight: 600;
-  background-color: var(--accent);
-  box-shadow: inset 0 0 0 2px var(--primary);
+.diary-scale [data-chosen="true"] svg {
+  background: var(--primary);
+  color: var(--primary-foreground);
 }
-[data-scale="energy"] label[data-chosen="true"] {
-  background-color: var(--sage-soft);
-  box-shadow: inset 0 0 0 2px var(--sage);
+.scale-ends {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--muted-foreground);
+  font-size: 0.84rem;
+  margin: 6px 0 10px;
 }
+
 .diary-page .row-link {
   padding-block: 0.7rem;
 }
@@ -1127,69 +1171,13 @@ html:has(dialog[open]) {
 .diary-tools .seg {
   margin: 0;
 }
-@container (max-width:20rem) {
-  .diary-scale label {
-    font-size: 0.75rem;
-  }
-}
-@container (max-width:17rem) {
-  .diary-scale {
-    grid-template-columns: repeat(auto-fit, minmax(min(100%, 4.4rem), 1fr));
-  }
-}
+
 @container (max-width:21rem) {
   .diary-page h1 {
     font-size: 1.95rem;
   }
   .diary-nav button {
     font-size: 0.88rem;
-  }
-}
-
-/* Inicio: dos destinos, una sola tarjeta. */
-.care-paths[data-compact] {
-  gap: 0;
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  background: var(--surface);
-}
-.care-paths[data-compact] a {
-  background: transparent;
-  box-shadow: none;
-  border-radius: 0;
-  padding: 10px 14px;
-  gap: 12px;
-}
-.care-paths[data-compact] a:first-child {
-  border-radius: 19px 19px 0 0;
-}
-.care-paths[data-compact] a:last-child {
-  border-radius: 0 0 19px 19px;
-}
-.care-paths[data-compact] a + a {
-  border-top: 1px solid var(--border);
-}
-.care-paths[data-compact] a:active {
-  background: var(--petal);
-}
-.care-paths[data-compact] strong {
-  font: 600 1.16rem/1.28 var(--font-sans);
-  letter-spacing: -0.02em;
-}
-.care-paths[data-compact] .botanical {
-  width: clamp(52px, 18%, 72px);
-  height: 62px;
-}
-.care-paths[data-compact] a > span > span {
-  color: var(--muted-foreground);
-}
-@container (max-width: 23rem) {
-  .care-paths[data-compact] a {
-    padding-inline: 9px;
-    gap: 7px;
-  }
-  .care-paths[data-compact] strong {
-    font-size: 1.08rem;
   }
 }
 
@@ -1240,8 +1228,8 @@ html:has(dialog[open]) {
 .directory-heading {
   margin: 0 0 10px;
 }
-.directory-heading h2 {
-  font-size: clamp(2.15rem, 11.6cqi, 3.2rem);
+.garden .directory-heading h2 {
+  font-size: clamp(1.55rem, 7.6cqi, 2rem);
   line-height: 1.1;
   letter-spacing: -0.035em;
 }
@@ -1249,10 +1237,98 @@ html:has(dialog[open]) {
   width: 32%;
   height: clamp(86px, 26cqi, 128px);
 }
-.directory-actions {
+.directory-search {
+  position: sticky;
+  top: 52px;
+  z-index: 1;
+  padding: 5px 0 8px;
+  background: var(--background);
+}
+.directory-search > div {
+  display: flex;
+  align-items: center;
+  background: var(--muted);
+  color: var(--muted-foreground);
+  border-radius: 15px;
+  padding-left: 13px;
+}
+.directory-search > div:focus-within {
+  box-shadow: 0 0 0 2px var(--primary);
+  background: var(--surface);
+  color: var(--primary);
+}
+.directory .directory-search input[type="search"] {
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  border: 0;
+  padding: 0 8px;
+  margin: 0;
+  min-height: 48px;
+  outline: 0;
+  box-shadow: none;
+  font-size: 1rem;
+  letter-spacing: -0.02em;
+}
+.directory-search input::placeholder {
+  color: var(--muted-foreground);
+  opacity: 1;
+}
+.directory-search input::-webkit-search-cancel-button {
+  display: none;
+}
+.directory-search button {
   display: grid;
-  grid-template-columns: 1.15fr 1fr;
-  gap: 10px;
+  place-items: center;
+  width: 48px;
+  flex: none;
+}
+.directory-search button svg {
+  background: var(--muted-foreground);
+  color: var(--surface);
+  border-radius: 100%;
+  padding: 3px;
+  stroke-width: 2.6;
+}
+.directory-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  margin-top: 4px;
+}
+.directory-mode {
+  margin-top: 4px;
+}
+.directory-actions label {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  max-width: 100%;
+  min-height: 48px;
+  color: var(--primary);
+  font-size: 0.94rem;
+  font-weight: 500;
+}
+.directory-actions label:focus-within {
+  outline: 2px solid var(--primary);
+  border-radius: 10px;
+}
+.directory .directory-actions select {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  margin: 0;
+  cursor: pointer;
+}
+.directory-actions button {
+  margin-left: auto;
+  padding-inline: 8px;
 }
 .directory-actions button,
 .directory-card-actions a {
@@ -1261,7 +1337,7 @@ html:has(dialog[open]) {
   justify-content: center;
   gap: 7px;
   border-radius: 10px;
-  border: 1px solid color-mix(in srgb, var(--primary) 55%, var(--surface));
+
   color: var(--primary);
   font-size: 0.94rem;
   font-weight: 500;
@@ -1270,26 +1346,14 @@ html:has(dialog[open]) {
 .directory-icon:active,
 .directory-card-actions a:active,
 .directory-actions button:active,
-.directory-actions [aria-pressed="true"],
-.directory-top [aria-expanded="true"] {
+.directory-actions [aria-pressed="true"] {
   background: var(--accent);
 }
-.directory-actions [aria-expanded="true"] svg:last-child,
 .directory-info[open] summary svg:last-child {
   transform: rotate(180deg);
 }
-.directory-filters {
-  margin-top: 12px;
-  text-align: center;
-}
-.directory-filters .seg {
-  margin: 0 0 12px;
-}
-.directory-filters label {
-  text-align: left;
-}
 .directory-info {
-  margin-top: 4px;
+  margin-top: 0;
   border-bottom: 1px solid var(--border);
   font-size: 0.88rem;
   color: var(--muted-foreground);
@@ -1309,80 +1373,59 @@ html:has(dialog[open]) {
   color: var(--primary);
 }
 .directory-card {
-  padding: 14px 16px 10px;
+  padding: 16px clamp(16px, 4.6cqi, 22px) 6px;
   background: var(--surface);
-  border: 1px solid var(--directory-line);
-  border-radius: 17px;
+  border-radius: var(--group-radius);
+  overflow-wrap: anywhere;
 }
-.directory-card h3 {
-  font-size: 1.55rem;
-  letter-spacing: -0.015em;
-  line-height: 1.12;
+.garden .directory-card h3 {
+  font: 600 1.075rem/1.28 var(--font-sans);
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
 }
 .directory-card .directory-icon {
-  margin: -10px -11px 0 0;
+  margin: -12px -10px 0 0;
 }
 .directory-card-actions {
   flex-wrap: wrap;
-  gap: 6px;
-  margin-top: 8px;
+  gap: 0 8px;
+  margin-top: 2px;
 }
 .directory-card-actions > span {
-  color: #34492f;
-  font-size: 0.82rem;
-  font-weight: 500;
-  background: var(--sage-soft);
-  padding: 4px 9px;
-  border-radius: 7px;
-}
-.dark .directory-card-actions > span {
   color: var(--sage);
+  font-size: 0.85rem;
+  line-height: 1.35;
+  font-weight: 500;
 }
 .directory-card-actions a {
-  border-color: var(--primary);
-  gap: 4px;
+  gap: 3px;
   margin-left: auto;
   font-size: 0.9rem;
-  padding: 0 12px;
+  font-weight: 600;
+}
+.directory-card-actions a svg {
+  width: 16px;
+  height: 16px;
 }
 @container (max-width: 22rem) {
-  .directory-card {
-    padding-inline: 12px;
-  }
   .directory-actions button {
     gap: 4px;
     font-size: 0.875rem;
   }
-  .directory-card-actions a {
-    padding-inline: 8px;
-  }
-  .directory-card-actions > span {
-    padding-inline: 6px;
-  }
 }
 @container (max-width: 19rem) {
   .directory-heading .botanical {
-    display: none;
+    width: 27%;
   }
-  .directory-heading h2 {
+  .garden .directory-heading h2 {
     font-size: 1.52rem;
   }
-  .directory-actions,
-  .directory-filters .seg {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .directory-filters .seg {
+  .directory-mode {
     flex-direction: column;
   }
-  .directory-filters .seg button {
-    width: 100%;
-    flex: none;
-  }
+  .directory-search,
   .directory-top {
     position: static;
-  }
-  .directory-card h3 {
-    font-size: 1.08rem;
   }
 }
 
@@ -1435,4 +1478,1226 @@ html:has(dialog[open]) {
   font-size: 0.9rem;
   font-weight: 500;
   width: fit-content;
+}
+
+.mast {
+  border: 0;
+}
+.dock {
+  backdrop-filter: blur(16px) saturate(125%);
+}
+.dock > div {
+  align-items: stretch;
+}
+.dock a {
+  overflow-wrap: anywhere;
+}
+.dock [aria-current] svg {
+  stroke-width: 2.15;
+}
+@media (max-height: 460px) {
+  .dock {
+    bottom: env(safe-area-inset-bottom);
+  }
+  .dock a {
+    min-height: 48px;
+  }
+}
+.garden-hero h1,
+.diary-page h1 {
+  font-weight: 600;
+  letter-spacing: -0.03em;
+  font-size: clamp(2rem, 10.6vw, 2.85rem);
+}
+.garden .kicker {
+  font: 500 0.73rem/1.45 var(--font-sans);
+  letter-spacing: 0.12em;
+  color: var(--muted-foreground);
+}
+.care-paths a + a {
+  position: relative;
+}
+.care-paths a + a:before {
+  content: "";
+  height: 1px;
+  position: absolute;
+  inset: 0 0 auto 21%;
+  background: var(--border);
+}
+.care-paths strong {
+  font-size: clamp(1.28rem, 6.1vw, 1.6rem);
+}
+.care-paths a > span > span,
+.care-paths svg {
+  color: var(--muted-foreground);
+}
+.care-head[data-topic="vph"] h1 {
+  font-size: clamp(2rem, 10vw, 2.8rem);
+}
+.inset-list,
+.directory-link,
+.pain-date {
+  background: var(--surface);
+  border-radius: var(--group-radius);
+  padding: 0 1rem;
+}
+.inset-list > :first-child,
+.directory-link {
+  border-top: 0;
+}
+.inset-list > .fold {
+  padding: 0;
+}
+.inset-list > .fold[open] {
+  padding-bottom: 1rem;
+}
+.inset-list > .setting,
+.inset-list > .row-link,
+.directory-link,
+.fold > summary {
+  min-height: 56px;
+  color: var(--foreground);
+  font-size: 0.95rem;
+}
+.inset-list > .row-link strong {
+  font: 500 0.95rem/1.35 var(--font-sans);
+}
+.inset-list > .row-link {
+  padding: 0.6rem 0;
+}
+.row-link > svg:first-child {
+  color: var(--primary);
+}
+.fold > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.6rem;
+  list-style: none;
+}
+.fold > summary::-webkit-details-marker {
+  display: none;
+}
+.fold > summary:not(:has(svg))::after {
+  content: "";
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted-foreground);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  margin-right: 5px;
+}
+.fold[open] > summary::after {
+  transform: rotate(135deg);
+}
+.setting[role="switch"] strong {
+  display: none;
+}
+.setting[role="switch"]::after {
+  content: "";
+  width: 48px;
+  height: 29px;
+  flex: none;
+  border-radius: 16px;
+  background: radial-gradient(circle 11.5px at center, white 96%, transparent) 0 center / 29px 29px
+    no-repeat #897e80;
+  transition:
+    background-position 200ms cubic-bezier(0.2, 0.75, 0.2, 1),
+    background-color 180ms;
+}
+.setting[role="switch"][aria-checked="true"]::after {
+  background-color: #48785b;
+  background-position: 100% center;
+}
+.diary-nav button {
+  min-width: 48px;
+  min-height: 48px;
+}
+.diary-nav span::first-letter {
+  text-transform: uppercase;
+}
+.diary-nav span {
+  min-width: 0;
+}
+.directory-heading h2 {
+  color: var(--foreground);
+}
+.directory-count {
+  font-weight: 500;
+  font-size: 0.88rem;
+  margin: 8px 0;
+}
+.pain-date {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 12px;
+  padding-block: 4px;
+}
+.stack .pain-date input[type="date"] {
+  width: auto;
+  max-width: 100%;
+  margin: 0;
+  color: var(--primary);
+  background: none;
+  border: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .diary-scale svg,
+  .dock a,
+  .seg button {
+    transition:
+      background-color 0.18s,
+      color 0.16s,
+      scale 0.18s cubic-bezier(0.2, 0.85, 0.32, 1.18);
+  }
+  .setting[role="switch"]:active::after {
+    scale: 0.94;
+  }
+}
+
+/* The save action occupies the header instead of covering form fields. */
+#save-slot {
+  min-width: 0;
+}
+.mast #save-slot .save-check {
+  color: var(--sage);
+  background: none;
+  box-shadow: none;
+  padding: 0;
+  gap: 4px;
+  font-size: 0.82rem;
+}
+#save-slot button {
+  padding: 0 6px;
+  text-underline-offset: 3px;
+}
+@container (max-width:28rem) {
+  .mast:has(.save-check) a:first-child span {
+    display: none;
+  }
+  .mast:has(.save-check) a:first-child::before {
+    content: "A";
+    font: 600 26px var(--font-serif);
+  }
+  .mast:has(.save-check) a:first-child {
+    justify-items: start;
+  }
+}
+@container (max-width:23rem) {
+  #save-slot .save-check:has(button) span {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+}
+@container (max-width:18rem) {
+  .mast:has(.save-check) > div {
+    flex-wrap: wrap;
+  }
+  #save-slot:not(:empty) {
+    order: 3;
+    width: 100%;
+    display: grid;
+    justify-content: center;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .dock a[aria-current] svg,
+  .diary-scale [data-chosen="true"] svg {
+    animation: settle 0.22s ease-out;
+  }
+}
+
+/* ATHENE 2.3 — grouped surfaces and compact navigation */
+:root:not(.dark) {
+  --background: #f6f4f4;
+  --surface: white;
+  --foreground: #221e21;
+  --muted-foreground: #655e63;
+  --border: #dedadd;
+  --primary: #882749;
+  --primary-foreground: white;
+  --muted: #ebe8ea;
+  --accent: #f9eaf0;
+  --wash: #f0d5da;
+  --selected: white;
+}
+:root.dark {
+  --background: #141316;
+  --surface: #242327;
+  --foreground: #faf6f6;
+  --muted-foreground: #beb8be;
+  --primary: #f2adbf;
+  --primary-foreground: #30131d;
+  --accent: #442d36;
+  --border: #403e41;
+  --muted: #302d31;
+  --wash: #502832;
+  --selected: #575356;
+}
+.garden {
+  letter-spacing: -0.018em;
+}
+.garden .mast > div {
+  justify-content: flex-end;
+}
+.mast #save-slot:not(:empty) {
+  margin-right: auto;
+}
+.garden
+  :is(h1, h2, h3, main .font-serif, .care-paths strong, .directory-link strong, .row-link strong),
+.welcome h1 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.18;
+}
+.garden .garden-hero h1,
+.garden .diary-page h1,
+.garden .stack > h1,
+.welcome h1 {
+  font-size: clamp(1.65rem, 8vw, 2.3rem);
+  overflow-wrap: anywhere;
+}
+.garden .garden-hero:has(+ .cta) h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(2rem, 10vw, 2.8rem);
+}
+.garden h2:not(.sr-only),
+.garden h3 {
+  font-size: 1.3rem;
+  margin-bottom: 0;
+}
+.garden .care-paths strong,
+.garden .directory-link strong {
+  font-size: 1.075rem;
+}
+.garden .care-paths,
+.care-timeline,
+.garden .inset-list,
+.garden .directory-link {
+  background: var(--surface);
+  border-radius: var(--group-radius);
+  border: 0;
+}
+.care-paths,
+.care-timeline {
+  padding: 4px 14px;
+}
+.garden .care-paths a {
+  border-radius: 0;
+  min-height: 80px;
+}
+.garden .care-paths a + a:before {
+  background: var(--border);
+}
+.garden .care-paths + .inset-list {
+  margin-top: 14px;
+}
+.garden :is(.cta, .secondary, button[type="submit"]) {
+  border-radius: 40px;
+  letter-spacing: -0.02em;
+  font-weight: 600;
+}
+.garden .cta,
+.dark .garden button[type="submit"].bg-primary {
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: none;
+}
+.garden[data-detail] {
+  background: radial-gradient(
+    ellipse min(85vw, 32rem) 300px at calc(50% + min(44vw, 18rem)) 60px,
+    var(--wash),
+    transparent
+  );
+  min-height: 100dvh;
+}
+.garden[data-detail] > main {
+  padding: 16px clamp(16px, 5%, 32px) calc(6rem + env(safe-area-inset-bottom));
+  max-width: 38rem;
+}
+.care-detail.stack {
+  gap: 0;
+}
+.care-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 5px;
+  flex-wrap: wrap;
+  position: relative;
+  z-index: 1;
+}
+.care-bar > a,
+.care-bar > button {
+  background: var(--surface);
+  background: color-mix(in srgb, var(--surface) 78%, transparent);
+  border-radius: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  box-shadow:
+    0 2px 9px #23041509,
+    inset 0 0 0 1px #ffffff30;
+  backdrop-filter: blur(14px);
+}
+.care-bar a {
+  padding: 0 16px 0 9px;
+  gap: 4px;
+  font-weight: 500;
+}
+.care-bar svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.8;
+}
+.care-bar .save-check {
+  font-size: 0.8rem;
+  padding: 0 6px;
+  background: transparent;
+  color: var(--sage);
+  box-shadow: none;
+  flex-wrap: wrap;
+}
+#care-info {
+  padding: 1rem 0;
+}
+.care-head {
+  min-height: clamp(134px, 42vw, 190px);
+  padding-left: 5px;
+  gap: 0;
+}
+.care-head .botanical {
+  width: 44%;
+  height: clamp(145px, 48vw, 210px);
+  margin: -18px 0 -6px;
+  transform: rotate(4deg);
+}
+.garden .care-head h1 {
+  font-size: clamp(1.8rem, 9.2vw, 2.4rem);
+  letter-spacing: -0.05em;
+  overflow-wrap: anywhere;
+  margin-bottom: 5px;
+}
+.garden .care-head[data-topic="endometriosis"] h1 {
+  font-size: clamp(1.2rem, 5.5vw, 2rem);
+}
+.care-head[data-topic="endometriosis"] img {
+  width: 37%;
+}
+.care-detail > *:not(.care-bar, .care-head, .guide, .guide-title, .control-note, #care-info) {
+  margin-bottom: 1rem;
+}
+.care-detail #control-list {
+  gap: 16px;
+}
+.care-segments {
+  display: flex;
+  padding: 3px;
+  border-radius: 26px;
+  background: var(--muted);
+}
+.care-segments button {
+  flex: 1;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  min-height: 40px;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: -0.025em;
+  border-radius: 24px;
+  color: var(--foreground);
+}
+.care-segments button[aria-pressed="true"] {
+  background: var(--selected);
+  font-weight: 600;
+  box-shadow: 0 1px 5px #0002;
+}
+.care-empty {
+  background: var(--surface);
+  border-radius: var(--group-radius);
+  text-align: center;
+  padding: 23px 10px;
+}
+.care-empty > span {
+  display: grid;
+  place-items: center;
+  margin: auto;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--accent);
+}
+.care-empty svg {
+  width: 26px;
+  height: 26px;
+}
+.garden .care-empty h2 {
+  margin: 12px 0 6px;
+  font-size: 1.25rem;
+}
+.care-empty p {
+  font-size: 0.94rem;
+  line-height: 1.4;
+  max-width: 275px;
+  text-wrap: balance;
+  margin: auto;
+}
+.care-empty .cta,
+.care-add .cta {
+  margin: 18px auto 0;
+  width: fit-content;
+  min-height: 46px;
+  padding: 0.65rem 1.25rem;
+  gap: 6px;
+}
+.care-add .cta {
+  margin-top: 0;
+}
+.garden .guide-title {
+  margin: 12px 6px 11px;
+}
+.guide .fold > summary {
+  justify-content: flex-start;
+  min-height: 57px;
+  font-weight: 400;
+  gap: 12px;
+}
+.guide summary svg {
+  color: var(--primary);
+  flex: none;
+  width: 21px;
+}
+.guide .fold > summary:after {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border: solid var(--muted-foreground);
+  border-width: 2px 2px 0 0;
+  transform: rotate(45deg);
+  margin: 0 5px 0 auto;
+  flex: none;
+}
+.guide .fold[open] > summary:after {
+  transform: rotate(135deg);
+}
+.control-note {
+  margin: 14px 7px;
+  font-size: 0.82rem;
+  line-height: 1.4;
+}
+.sheet.control-sheet {
+  padding: 0 0 1rem;
+  background: var(--surface);
+}
+.control-sheet form {
+  background: transparent;
+}
+.control-sheet h2 {
+  text-align: center;
+}
+.sheet-grip {
+  position: sticky;
+  top: 0;
+  z-index: 12;
+  background: var(--surface);
+}
+.sheet-grip button {
+  display: grid;
+  place-items: center;
+  margin: 0 auto;
+  width: 112px;
+  height: 44px;
+  touch-action: none;
+  user-select: none;
+  cursor: grab;
+  border-radius: 16px;
+}
+.sheet-grip button::before {
+  content: "";
+  width: 36px;
+  height: 5px;
+  background: var(--muted-foreground);
+  opacity: .58;
+  border-radius: 5px;
+}
+.sheet-grip button:active {
+  cursor: grabbing;
+}
+.sheet-grip button:active::before {
+  opacity: 1;
+}
+.sheet-grip + .stack {
+  padding-top: 0;
+}
+@media (max-width: 600px) {
+  dialog.sheet {
+    margin: auto auto 0;
+    max-height: 94dvh;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 26px 26px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+@container (max-width:19rem) {
+  .care-segments {
+    flex-wrap: wrap;
+    border-radius: 17px;
+  }
+  .care-segments button {
+    flex-basis: 100%;
+  }
+  .care-head {
+    flex-direction: column-reverse;
+    align-items: start;
+    padding-block: 1rem;
+  }
+  .care-head .botanical {
+    margin: 0 auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .garden[data-detail] .care-detail {
+    animation: open-care 0.22s cubic-bezier(0.22, 0.78, 0.24, 1);
+  }
+  dialog.sheet[open] {
+    animation: open-sheet 0.23s cubic-bezier(0.22, 0.78, 0.24, 1);
+  }
+  .care-segments button {
+    transition:
+      background-color 0.16s,
+      box-shadow 0.16s;
+  }
+}
+@keyframes open-care {
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+}
+@keyframes open-sheet {
+  from {
+    opacity: 0;
+    transform: translateY(32px);
+  }
+}
+
+.garden .month-nav button:first-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: clamp(1.05rem, 5.3vw, 1.32rem);
+  overflow-wrap: anywhere;
+}
+.month-nav button:first-child svg {
+  flex: none;
+  color: var(--primary);
+}
+.month-nav [aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+.stack > .care-paths {
+  margin-bottom: 0;
+}
+.stack > .support-card + #control-list {
+  gap: 12px;
+}
+.garden .stack > .support-card + #control-list {
+  padding: 6px 16px 16px;
+  border-radius: var(--group-radius);
+  background: var(--surface);
+}
+
+/* ATHENE 2.3.3 — pulido visual (solo CSS) */
+/* 1. Encabezados de grupo: tamaño iOS y aire consistente */
+.garden h2.kicker {
+  font-family: var(--font-sans);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--muted-foreground);
+  margin: 1.75rem 1rem 0.5rem;
+}
+.garden .inset-list + p.hint:not(.control-note) {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted-foreground);
+  margin: 0.5rem 1rem 0;
+}
+/* 3. Título de sección y acción alineados al centro */
+#control-list > div:has(> div > h2#controls) {
+  align-items: center;
+}
+
+/* Section washes stay behind the artwork, including in dark mode. */
+.garden {
+  --lavender: #e1dcf3;
+  --petal: #f1ccd4;
+  --lilac-tint: #eeebf9;
+  --rose-tint: #f8e7eb;
+}
+.dark .garden {
+  --lavender: #484062;
+  --petal: #613242;
+  --lilac-tint: #363148;
+  --rose-tint: #4c2937;
+}
+.garden[data-page="/salud"],
+.garden[data-page="/ciclo"] {
+  --wash: var(--lavender);
+}
+.garden[data-topic="vph"],
+.garden[data-page="/diario"],
+.garden[data-page="/"] {
+  --wash: var(--petal);
+}
+.garden:not([data-detail], [data-page="/perfil"]) {
+  background: radial-gradient(
+    ellipse min(86vw, 32rem) 245px at calc(50% + min(48vw, 17rem)) 105px,
+    var(--wash),
+    transparent
+  );
+}
+.garden:not([data-detail]) .mast {
+  position: static;
+  background: none;
+  backdrop-filter: none;
+}
+.garden .mast > div {
+  padding: 12px 5% 0;
+  gap: 6px;
+  flex-wrap: wrap;
+  max-width: 46rem;
+}
+.page-name {
+  margin-right: auto;
+  font-size: clamp(1.8rem, 8.6vw, 2.2rem);
+  font-weight: 700;
+  letter-spacing: -0.05em;
+}
+.top-tools {
+  display: flex;
+  background: color-mix(in srgb, var(--surface) 62%, transparent);
+  border-radius: 40px;
+  border: 1px solid color-mix(in srgb, var(--foreground) 12%, transparent);
+  backdrop-filter: blur(12px);
+}
+.mast .top-tools :is(button, a) {
+  min-width: 45px;
+  min-height: 44px;
+  color: var(--foreground);
+}
+.mast .top-tools svg {
+  width: 20px;
+  height: 20px;
+}
+.mast #save-slot:not(:empty) {
+  position: fixed;
+  bottom: calc(76px + env(safe-area-inset-bottom));
+  pointer-events: none;
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  max-width: 94vw;
+  background: var(--surface);
+  border-radius: 28px;
+  padding: 0 14px;
+  box-shadow: 0 3px 16px #0002;
+  z-index: 28;
+}
+.mast #save-slot .save-check {
+  min-height: 44px;
+}
+.garden .dock {
+  inset: auto 0 0;
+  width: 100%;
+  max-width: none;
+  box-shadow: none;
+  border: 0;
+  border-top: 1px solid var(--border);
+  border-radius: 0;
+  padding-bottom: env(safe-area-inset-bottom);
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+}
+.garden .dock > div {
+  padding: 4px;
+}
+.garden .dock a {
+  gap: 3px;
+  min-height: 56px;
+  min-width: 44px;
+  flex: 1 0 auto;
+  font-size: clamp(10.5px, 3.12vw, 0.78rem);
+  letter-spacing: -0.015em;
+}
+.garden .dock a span {
+  white-space: nowrap;
+}
+@media (max-width: 350px) {
+  .garden .dock > div {
+    padding-inline: 0;
+  }
+}
+.garden .dock [aria-current] {
+  background: none;
+}
+.garden > main {
+  padding: 0 5% calc(6rem + env(safe-area-inset-bottom));
+}
+.garden .health-page > .garden-hero img {
+  max-height: 8.25rem;
+}
+.garden .health-page > .garden-hero {
+  min-height: 8.5rem;
+}
+.garden .health-page .garden-hero h1 {
+  font-size: 1.31rem;
+}
+.health-page .garden-hero p {
+  margin-top: 0.5rem;
+  max-width: 18ch;
+  font-size: 0.9rem;
+}
+.garden .care-paths {
+  padding: 0;
+  overflow: hidden;
+}
+.garden .care-paths a {
+  padding: 8px 14px;
+  min-height: 76px;
+}
+.garden .care-paths a[data-topic="vph"] {
+  background: linear-gradient(100deg, var(--rose-tint), transparent 58%);
+}
+.garden .care-paths a[data-topic="endometriosis"] {
+  background: linear-gradient(100deg, var(--lilac-tint), transparent 58%);
+}
+.garden .care-paths img.botanical {
+  height: 3.7rem;
+}
+.garden .care-paths strong {
+  font-size: 1.02rem;
+}
+.garden .stack.health-page > .support-card + #control-list {
+  background: none;
+  padding: 0;
+  gap: 4px;
+}
+.health-page #controls {
+  font-size: 1.32rem;
+}
+.health-page #control-list button:has(.lucide-plus) {
+  color: var(--primary);
+}
+.health-page #control-list > p {
+  padding: 16px;
+  border-radius: var(--group-radius);
+  background: var(--surface);
+}
+.agenda-entry {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) 44px;
+  gap: 10px;
+  align-items: start;
+  padding: 14px 10px 14px 14px;
+  position: relative;
+}
+.stamp {
+  display: grid;
+  justify-items: center;
+  line-height: 1.2;
+  font-size: 1.8rem;
+  padding-right: 12px;
+  border-right: 1px solid var(--border);
+  font-weight: 500;
+}
+.stamp span {
+  font-size: 0.77rem;
+  text-transform: uppercase;
+  color: var(--primary);
+  font-weight: 600;
+}
+.agenda-entry time {
+  color: var(--muted-foreground);
+}
+.agenda-options summary {
+  list-style: none;
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 44px;
+  margin-left: auto;
+  color: var(--primary);
+  cursor: pointer;
+}
+.agenda-options summary::-webkit-details-marker {
+  display: none;
+}
+.agenda-entry .agenda-options {
+  grid-column: 1/-1;
+}
+.agenda-entry .agenda-options summary {
+  position: absolute;
+  right: 6px;
+  top: 14px;
+}
+.agenda-entry .agenda-options:not([open]) {
+  height: 0;
+  margin-top: -10px;
+}
+.agenda-entry .visit-calendar {
+  grid-column: 1/-1;
+  margin: 0 -10px -14px -14px;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  width: auto;
+  justify-content: flex-start;
+  text-align: left;
+  min-height: 48px;
+}
+.agenda-entry .visit-calendar svg:last-child {
+  margin-left: auto;
+  flex: none;
+}
+.health-tools .fold > summary {
+  justify-content: flex-start;
+  gap: 12px;
+  font-weight: 500;
+}
+.health-tools .fold > summary svg {
+  width: 20px;
+  color: var(--primary);
+}
+.health-tools .fold > summary::after {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border: solid var(--muted-foreground);
+  border-width: 1.5px 1.5px 0 0;
+  transform: rotate(45deg);
+  margin-left: auto;
+  margin-right: 6px;
+}
+.health-tools .fold[open] > summary::after {
+  transform: rotate(135deg);
+}
+.garden .diary-page h1 {
+  font-size: clamp(1.42rem, 6.6vw, 1.75rem);
+  margin: 0;
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.diary-page > header img {
+  max-height: 9rem;
+}
+
+.diary-nav > div:first-child {
+  min-height: 9.25rem;
+}
+.diary-nav .date-toggle {
+  min-height: 44px;
+  font-size: 0.92rem;
+  gap: 3px;
+  text-align: left;
+}
+.diary-nav .date-toggle svg {
+  width: 15px;
+}
+.diary-nav .date-toggle[aria-expanded="true"] svg {
+  transform: rotate(180deg);
+}
+#date-options:not([hidden]) {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  background: var(--surface);
+  border-radius: var(--group-radius);
+  padding: 6px;
+}
+#date-options .diary-date {
+  margin: 0;
+  min-width: 8rem;
+  flex: 1;
+}
+#date-options button {
+  min-width: 44px;
+}
+.diary-check,
+.diary-tools {
+  border-radius: var(--group-radius);
+  background: var(--surface);
+  padding: 0 clamp(12px, 4vw, 18px);
+  margin: 0;
+}
+.diary-check fieldset + fieldset {
+  border-top: 1px solid var(--border);
+}
+.diary-check fieldset > div:first-of-type > span {
+  font-weight: 600;
+}
+.diary-check .scale-clear {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  color: var(--primary);
+  font-size: 0.9rem;
+  min-height: 44px;
+}
+.diary-check [data-scale="energy"] .scale-clear {
+  color: var(--sage);
+}
+.diary-check .scale-ends {
+  font-size: 0.78rem;
+  margin: 3px 0 12px;
+}
+.diary-check [data-scale="mood"] .diary-scale {
+  display: flex;
+  justify-content: space-between;
+  gap: 0;
+}
+.diary-check [data-scale="mood"] label {
+  width: clamp(44px, 15cqi, 48px);
+}
+.diary-check .diary-scale svg {
+  width: 44px;
+  background: var(--rose-tint);
+}
+.diary-check .diary-scale [data-chosen="true"] svg {
+  background: var(--primary);
+  outline: 1.5px solid var(--primary);
+  outline-offset: 3px;
+}
+.diary-check [data-scale="energy"] .diary-scale {
+  touch-action: pan-y;
+  gap: 4px;
+}
+.diary-check [data-scale="energy"] label {
+  min-height: 44px;
+  cursor: ew-resize;
+}
+.energy-step {
+  background: var(--border);
+  width: 100%;
+  height: 11px;
+  border-radius: 8px;
+}
+[data-filled="true"] .energy-step {
+  background: var(--sage);
+}
+[data-chosen="true"] .energy-step:after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: 25px;
+  height: 25px;
+  background: var(--surface);
+  box-shadow: 0 1px 6px #0003;
+  border-radius: 50%;
+  border: 3px solid var(--sage);
+}
+.diary-scale label:has(:focus-visible) {
+  outline: 2px solid var(--primary);
+}
+.diary-tools details:first-child {
+  border: 0;
+}
+.diary-tools summary {
+  min-height: 56px;
+  color: var(--foreground);
+  font-size: 0.96rem;
+}
+.diary-tools summary svg:first-child {
+  color: var(--primary);
+}
+@media (prefers-reduced-motion: no-preference) {
+  html:not([data-no-motion], [data-system-reduce])
+    :is(.energy-step, .diary-scale svg, .top-tools button) {
+    transition:
+      background-color 0.16s ease-out,
+      transform 0.16s ease-out;
+  }
+}
+
+/* The same directory opens locally from each entry point. */
+.support-card,
+.support-short {
+  min-width: 0;
+}
+.support-card {
+  padding: 16px 16px 0;
+  border-radius: var(--group-radius);
+  background: linear-gradient(120deg, var(--lilac-tint), transparent 75%), var(--surface);
+}
+.garden .support-card > h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 1.08rem;
+  line-height: 1.3;
+  margin: 0 0 8px;
+}
+.support-card > h2 svg {
+  flex: none;
+  color: var(--primary);
+  width: 22px;
+}
+.support-card > p,
+.directory-intro,
+.contact-guide p,
+.contact-guide blockquote {
+  line-height: 1.45;
+  font-size: 0.94rem;
+  letter-spacing: -0.012em;
+  margin: 0 0 10px;
+}
+.garden .support-card > .directory-link,
+.garden .inset-list > .support-short > .directory-link {
+  border-radius: 0;
+  border-top: 1px solid var(--border);
+  background: none;
+  padding: 10px 0;
+}
+.garden .support-card > .directory-link {
+  color: var(--primary);
+}
+.support-short > .directory-link strong {
+  display: block;
+  font-size: 1rem;
+}
+.garden .support-short > .directory-link {
+  padding-block: 10px;
+}
+.garden .directory-link .hint {
+  font-size: 0.86rem;
+}
+.directory-intro {
+  margin: 0;
+}
+.contact-guide {
+  margin-bottom: 8px;
+}
+.contact-guide summary {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  min-height: 46px;
+  list-style: none;
+  color: var(--primary);
+  font-weight: 500;
+  font-size: 0.94rem;
+}
+.contact-guide[open] summary svg {
+  transform: rotate(180deg);
+}
+.contact-guide blockquote {
+  padding: 12px;
+  border-radius: 14px;
+  background: var(--lilac-tint);
+}
+.contact-guide p {
+  color: var(--muted-foreground);
+}
+
+/* Encuesta inicial y edición desde Perfil */
+[data-onboarding-page] {
+  overflow-wrap: anywhere;
+}
+[data-onboarding-page] h1 {
+  font-family: var(--font-sans);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+}
+[data-onboarding-page] button.bg-primary {
+  border-radius: 32px;
+}
+[data-onboarding-page] [data-layout="choices"] ul {
+  border: 0;
+  background: var(--surface);
+  border-radius: 18px;
+  overflow: hidden;
+}
+[data-onboarding-page] li:last-child {
+  border-bottom: 0;
+}
+[data-onboarding-page] [data-layout="choices"] label {
+  padding-inline: 14px;
+}
+[data-onboarding-page] header button {
+  padding-inline: 4px;
+  gap: 3px;
+}
+[data-onboarding-page] header p {
+  text-align: center;
+}
+[data-onboarding-page] [data-layout="choices"] .question-intro h1 {
+  overflow-wrap: anywhere;
+  font-size: clamp(1.42rem, 6.6vw, 2rem);
+}
+[data-onboarding-page] [data-layout="choices"] .question-intro > div {
+  min-width: 0;
+}
+[data-onboarding-page] [data-layout="name"] input {
+  font-family: var(--font-sans);
+  font-size: 1.35rem;
+}
+
+.welcome .cta {
+  border-radius: 28px;
+}
+.welcome,
+main[data-onboarding-page] {
+  background: radial-gradient(ellipse min(48vw, 15rem) 13rem at 50% 8rem, var(--wash), transparent);
+}
+[data-onboarding-page]:has([data-layout="name"]) {
+  background:
+    radial-gradient(ellipse min(67vw, 21rem) 36dvh at 50% 32%, var(--wash), transparent),
+    var(--background);
+}
+[data-onboarding-page]:has([data-layout="choices"]) {
+  background:
+    radial-gradient(ellipse min(73vw, 22rem) 14rem at 97% 9rem, var(--wash), transparent),
+    var(--background);
+}
+[data-onboarding-page][data-tone="lavender"] {
+  --wash: #e1dcf3;
+}
+.dark [data-onboarding-page][data-tone="lavender"] {
+  --wash: #484062;
+}
+[data-onboarding-page] ol {
+  background: var(--surface);
+  border-radius: 20px;
+  padding-inline: 16px;
+}
+[data-onboarding-page] ol li:last-child {
+  border: 0;
+}
+[data-onboarding-page] .survey-actions {
+  display: grid;
+  gap: 4px;
+}
+@media (width>=48rem) {
+  [data-onboarding-page]:has([data-layout]),
+  main[data-onboarding-page] {
+    background:
+      radial-gradient(ellipse 25vw 40vh at 30% 50%, var(--wash), transparent), var(--background);
+  }
 }

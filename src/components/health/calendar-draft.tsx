@@ -1,3 +1,4 @@
+import { SheetHandle } from "../sheet-handle";
 import { useEffect, useRef } from "react";
 import { CalendarPlus } from "lucide-react";
 import { calendarDates, googleDraft, type Appointment } from "@/lib/appointments";
@@ -34,6 +35,7 @@ export function CalendarDraft({
   );
   return (
     <dialog ref={ref} className="sheet" aria-labelledby="draft-title" onClose={close}>
+      <SheetHandle />
       <div className="stack p-5">
         <div className="kicker mb-0">Google Calendar</div>
         <h2 id="draft-title" className="font-serif text-3xl">

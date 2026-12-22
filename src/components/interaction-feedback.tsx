@@ -1,3 +1,4 @@
+import { createPortal } from "react-dom";
 import { canUndo, undoChange } from "@/lib/storage";
 import { useEffect, useLayoutEffect, useState } from "react";
 import { Check } from "lucide-react";
@@ -92,29 +93,34 @@ export function InteractionFeedback() {
       window.removeEventListener("athene-save-error", reset);
     };
   }, []);
-  return (
+  if (!saved) return null;
+  const slot = document.getElementById("save-slot");
+  const notice = (
+    <span
+      key={saved}
+      className="save-check flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background shadow-md"
+    >
+      <Check className="size-4" aria-hidden />
+      <span>Guardado</span>
+      {canUndo() && (
+        <button
+          type="button"
+          className="pointer-events-auto min-h-12 px-2 underline"
+          onClick={() => undoChange()}
+        >
+          Deshacer
+        </button>
+      )}
+    </span>
+  );
+  return slot ? (
+    createPortal(notice, slot)
+  ) : (
     <div
       role="status"
-      className="pointer-events-none fixed inset-x-0 bottom-[calc(5rem+env(safe-area-inset-bottom))] z-50 flex justify-center lg:bottom-6"
+      className="pointer-events-none fixed inset-x-0 bottom-[calc(6rem+env(safe-area-inset-bottom))] z-50 flex justify-center"
     >
-      {saved > 0 && (
-        <span
-          key={saved}
-          className="save-check flex items-center gap-2 rounded-full bg-foreground px-4 py-2 text-sm font-medium text-background shadow-md"
-        >
-          <Check className="size-4" aria-hidden />
-          Guardado
-          {canUndo() && (
-            <button
-              type="button"
-              className="pointer-events-auto min-h-10 px-2 underline"
-              onClick={() => undoChange()}
-            >
-              Deshacer
-            </button>
-          )}
-        </span>
-      )}
+      {notice}
     </div>
   );
 }

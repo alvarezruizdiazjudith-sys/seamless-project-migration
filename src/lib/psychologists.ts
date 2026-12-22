@@ -188,17 +188,20 @@ function normalize(value: string) {
 }
 
 export function findPsychologists(query: string, region: string, online: boolean) {
-  const term = normalize(query);
-  return psychologists.filter(
-    (p) =>
-      (online ? p.online : !region || p.region === region) &&
-      normalize(
-        [
-          p.name,
-          p.city,
-          p.region,
-          p.region === "CABA" ? "Capital Federal Ciudad Autónoma de Buenos Aires" : "",
-        ].join(" "),
-      ).includes(term),
-  );
+  const terms = normalize(query)
+    .split(/[^a-z0-9]+/)
+    .filter(Boolean);
+  if (query.trim() && !terms.length) return [];
+  return psychologists.filter((p) => {
+    if (online ? !p.online : region && p.region !== region) return false;
+    const text = normalize(
+      [
+        p.name,
+        p.city,
+        p.region,
+        p.region === "CABA" ? "Capital Federal Ciudad Autónoma de Buenos Aires" : "",
+      ].join(" "),
+    );
+    return terms.every((term) => text.includes(term));
+  });
 }

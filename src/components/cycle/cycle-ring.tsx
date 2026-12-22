@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight } from "lucide-react";
 import { type CycleInsight } from "@/lib/cycle";
 import { monthRing } from "@/lib/month-ring";
 import { DayDialog } from "./day-editor";
@@ -10,7 +10,7 @@ import { formatDayMonth, formatLongDate, parseISO } from "@/lib/dates";
 const title = new Intl.DateTimeFormat("es-AR", { month: "long", year: "numeric" });
 const center = 170;
 const radius = 122;
-const arrow = "grid size-11 place-items-center rounded-full text-primary hover:bg-accent";
+const arrow = "grid size-12 place-items-center rounded-full text-primary hover:bg-accent";
 
 // Each hit area spans the date and its colored segment without overlapping adjacent days.
 function hitArea(angle: number, step: number) {
@@ -34,7 +34,6 @@ export function CycleRing({
   state: AppState;
 }) {
   const starts = state.periods;
-  const [grid, setGrid] = useState(false);
   const [selected, setSelected] = useState<string | null>(null);
   const [offset, setOffset] = useState(0);
   const [list, setList] = useState(false);
@@ -52,7 +51,17 @@ export function CycleRing({
   const recorded = days.filter((day) => day.start);
   return (
     <figure aria-label="Calendario del ciclo" className="mx-auto w-full max-w-[22rem]">
-      <div className="flex items-center justify-between">
+      <div className="month-nav flex items-center">
+        <button
+          type="button"
+          aria-expanded={picker}
+          onClick={() => showPicker(!picker)}
+          aria-live="polite"
+          className="mr-auto min-w-0 text-left font-serif text-[1.75rem] leading-tight font-semibold first-letter:uppercase"
+        >
+          <span className="first-letter:uppercase">{month}</span>
+          <ChevronDown aria-hidden size={17} />
+        </button>
         <button
           type="button"
           aria-label="Mes anterior"
@@ -60,15 +69,6 @@ export function CycleRing({
           onClick={() => changeMonth(offset - 1)}
         >
           <ChevronLeft className="size-5" />
-        </button>
-        <button
-          type="button"
-          aria-expanded={picker}
-          onClick={() => showPicker(!picker)}
-          aria-live="polite"
-          className="font-serif text-2xl font-medium first-letter:uppercase"
-        >
-          {month} ⌄
         </button>
         <button
           type="button"
@@ -100,15 +100,8 @@ export function CycleRing({
         </label>
       )}
       <div className="seg">
-        {["Circular", "Grilla", "Lista"].map((t, i) => (
-          <button
-            key={t}
-            aria-pressed={(list ? 2 : grid ? 1 : 0) === i}
-            onClick={() => {
-              setList(i === 2);
-              setGrid(i === 1);
-            }}
-          >
+        {["Circular", "Lista"].map((t, i) => (
+          <button key={t} aria-pressed={list === (i === 1)} onClick={() => setList(i === 1)}>
             {t}
           </button>
         ))}
@@ -134,35 +127,6 @@ export function CycleRing({
                         ? ""
                         : "Anotar"}
               </span>
-            </button>
-          ))}
-        </div>
-      ) : grid ? (
-        <div className="mb-4 grid grid-cols-7 gap-y-1">
-          {["Lu", "Ma", "Mi", "Ju", "Vi", "Sá", "Do"].map((label) => (
-            <span key={label} className="py-2 text-center text-xs text-muted-foreground">
-              {label}
-            </span>
-          ))}
-          {days.map((d, i) => (
-            <button
-              key={d.iso}
-              type="button"
-              aria-haspopup="dialog"
-              aria-label={
-                fullDate(d.iso) +
-                (d.start ? ", inicio del período" : "") +
-                (state.entries[d.iso] ? ", con registro" : "")
-              }
-              disabled={d.iso > today}
-              onClick={() => setSelected(d.iso)}
-              style={i === 0 ? { gridColumnStart: ((first.getDay() + 6) % 7) + 1 } : undefined}
-              className={`flex min-h-12 flex-col items-center justify-center rounded-xl disabled:opacity-50 ${d.start ? "bg-primary text-primary-foreground" : d.bleeding ? "bg-accent text-accent-foreground" : "hover:bg-muted"} ${d.today ? "ring-2 ring-inset ring-primary" : ""}`}
-            >
-              {d.number}
-              <span
-                className={`size-1.5 rounded-full ${state.entries[d.iso] ? "bg-current" : ""}`}
-              />
             </button>
           ))}
         </div>
@@ -318,10 +282,8 @@ export function CycleRing({
                 <span className="text-sm font-medium text-primary">
                   Hoy, {formatDayMonth(today)}
                 </span>
-                <span className="mt-2 text-xs uppercase tracking-widest text-muted-foreground">
-                  Día del ciclo
-                </span>
-                <strong className="text-5xl font-normal leading-none tabular-nums">
+                <span className="order-last mt-1 text-sm text-muted-foreground">Día del ciclo</span>
+                <strong className="mt-1 text-5xl font-medium leading-none tabular-nums">
                   {insight.day}
                 </strong>
               </>
@@ -342,9 +304,15 @@ export function CycleRing({
         </div>
       )}
       <figcaption className="mt-1 flex flex-wrap justify-center gap-x-3 gap-y-2 text-xs text-muted-foreground">
-        <span className="w-full text-center text-sm font-medium text-primary">
+        <span
+          className={
+            recorded.length && days.some((d) => d.iso <= today)
+              ? "sr-only"
+              : "w-full text-center text-sm font-medium text-primary"
+          }
+        >
           {days.some((d) => d.iso <= today)
-            ? "Tocá un día para registrar o editar tu día."
+            ? "Tocá una fecha para registrar o editar."
             : "No se pueden registrar fechas futuras."}
         </span>
         {recorded.length > 0 && (
@@ -353,21 +321,11 @@ export function CycleRing({
             {recorded.map((d) => formatDayMonth(d.iso)).join(", ")}
           </span>
         )}
-        {grid && offset !== 0 && (
-          <button
-            className="min-h-11 w-full text-primary underline"
-            type="button"
-            onClick={() => changeMonth(0)}
-          >
-            Volver a hoy
-          </button>
-        )}
-        {grid && <span>Fondo intenso · Inicio. Fondo suave · Días registrados.</span>}
         {days.some((d) => state.entries[d.iso]) && (
           <span className="w-full text-center">• Día con datos del diario</span>
         )}
         <span className="w-full text-center">
-          Borgoña · Sangrado registrado. Usá Lista para fechas más grandes.
+          <span className="blood-key" aria-hidden /> Sangrado registrado
         </span>
         {list && offset !== 0 && <button onClick={() => changeMonth(0)}>Volver a hoy</button>}
       </figcaption>

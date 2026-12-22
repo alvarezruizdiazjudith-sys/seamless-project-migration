@@ -84,11 +84,83 @@ with sync_playwright() as pw:
             folder.mkdir(exist_ok=True, parents=True)
             p.screenshot(path=folder / (n + ".png"))
 
+    def swipe_handle(distance, cancel=False):
+        sheet = p.locator("dialog.sheet[open]")
+        grip = sheet.get_by_role("button", name="Cerrar panel", exact=True)
+        grip.wait_for()
+        p.wait_for_timeout(270)
+        box = grip.bounding_box()
+        assert box["height"] >= 44
+        x, y = box["x"] + box["width"]/2, box["y"] + box["height"]/2
+        session = p.context.new_cdp_session(p)
+        for step in range(6):
+            session.send("Input.dispatchTouchEvent", {
+                "type": "touchMove" if step else "touchStart",
+                "touchPoints": [{"x": x, "y": y + distance * step / 5}],
+            })
+        session.send("Input.dispatchTouchEvent", {
+            "type": "touchCancel" if cancel else "touchEnd", "touchPoints": []
+        })
+        session.detach()
+        if distance >= 56 and not cancel:
+            sheet.wait_for(state="hidden")
+        else:
+            p.wait_for_timeout(250)
+            assert sheet.is_visible()
+            assert abs(grip.bounding_box()["y"] - box["y"]) < 2
+
+    p = new(320, 568)
+    put(json.dumps(old))
+    p.locator("#hello").wait_for()
+    before_swipe = state()
+    btn("Registrar mi día")
+    swipe_handle(95)
+    nav("HPV")
+    btn("Vacunas")
+    btn("Agregar vacuna")
+    panel = p.locator("dialog.sheet[open]")
+    panel.get_by_label("Vacuna contra el HPV").select_option(label="Gardasil")
+    panel.evaluate("d=>d.scrollTop=250")
+    assert panel.evaluate("d=>d.scrollTop>0")
+    swipe_handle(26)
+    swipe_handle(85, cancel=True)
+    assert panel.locator("select").first.input_value() == "Gardasil"
+    swipe_handle(96)
+    assert state() == before_swipe
+    btn("Agregar vacuna")
+    panel.get_by_role("button", name="Cerrar panel", exact=True).tap()
+    panel.wait_for(state="hidden")
+    btn("Consultas")
+    btn("Agregar consulta")
+    panel.get_by_role("button", name="Cerrar panel", exact=True).press("Enter")
+    panel.wait_for(state="hidden")
+    assert state() == before_swipe
+    print("Sheet handles: drag, cancel, snap back, tap, keyboard, no writes OK")
+    p.close()
+
     # Simulated bridge validates UI wiring, not Android authentication or Keystore.
     p = new()
     snap("intro")
+    btn("Comenzar encuesta")
+    btn("Cancelar")
+    btn("Comenzar encuesta")
     p.locator("input[maxlength='40']").fill("Judith")
-    btn("Comenzar")
+    btn("Continuar")
+    btn("Atrás")
+    assert p.locator("input[maxlength='40']").input_value() == "Judith"
+    btn("Continuar")
+    for step in range(2, 14):
+        assert f"{step} de 13" in p.locator("[data-onboarding-page] header").inner_text()
+        if step == 13:
+            p.get_by_text("Registro diario", exact=True).click()
+            p.get_by_text("Prefiero no recibir avisos", exact=True).click()
+            btn("Continuar")
+        else:
+            btn("Omitir")
+    btn("Entrar a ATHENE")
+    assert state()["profile"]["notifications"] == ["ninguno"]
+    assert state()["profile"]["name"] == "Judith"
+    p.reload()
     p.locator("#hello").wait_for()
     print("alta", state()["profile"]["name"])
     put(json.dumps(old))
@@ -103,12 +175,13 @@ with sync_playwright() as pw:
     p.locator("textarea").fill("Texto muy privado")
     btn("Guardar día")
     print(state()["entries"])
-    btn("Grilla")
-    p.get_by_role("button", name="domingo, 13").first.click()
+    assert not p.get_by_role("button", name="Grilla").count()
+    btn("Lista")
+    p.get_by_role("button", name="13 de diciembre Inicio", exact=True).click()
     p.locator("dialog[open] input[type=date]").fill("2026-12-17")
     btn("Guardar día")
     assert state()["ends"] == {"2026-12-13": "2026-12-17"}
-    snap("grilla")
+    snap("lista")
     nav("Diario")
     snap("diario")
     nav("Salud")
@@ -203,7 +276,7 @@ with sync_playwright() as pw:
     p.get_by_label("Provincia o zona").select_option(label="Santa Fe")
     assert cards.count() > 0 and all("Santa Fe" in c for c in cards.all_inner_texts())
     btn("Online")
-    btn("Ver resultados")
+    assert not p.get_by_label("Provincia o zona").count()
     assert cards.count() == 11
     cards.first.get_by_role("button").click()
     assert cards.first.get_by_role("button").get_attribute("aria-pressed") == "true"
@@ -221,8 +294,12 @@ with sync_playwright() as pw:
     cards.first.get_by_role("button").click()
     assert cards.count() == 0
     btn("Limpiar filtros")
-    btn("Buscar en el directorio")
-    p.get_by_label("Nombre o localidad").fill("ailen")
+    search = p.get_by_role("searchbox")
+    search.fill("formosa, AILEN")
+    assert cards.count() == 1 and "Werning" in cards.inner_text()
+    btn("Borrar búsqueda")
+    assert cards.count() == 25 and search.input_value() == ""
+    search.fill("ailen")
     assert cards.count() == 1 and "Werning" in cards.inner_text()
     p.locator(".directory-info summary").click()
     assert p.get_by_role("link", name="Consultar el buscador oficial").is_visible()
@@ -255,12 +332,57 @@ with sync_playwright() as pw:
         p.locator(".care-paths a").first.get_attribute("data-topic") == "endometriosis"
     )
     snap("hoy21")
-    nav("VPH (HPV)")
-    p.get_by_role("button", name="Agregar estudio o control").wait_for()
+
+    def check_support(phrase):
+        previous = state()
+        p.get_by_role("button", name="Directorio de psicólogos").click()
+        guide = p.locator(".contact-guide")
+        assert not guide.locator("blockquote").is_visible()
+        guide.locator("summary").click()
+        assert phrase in guide.locator("blockquote").inner_text()
+        assert p.get_by_role("searchbox").input_value() == ""
+        btn("Cerrar directorio")
+        assert previous == state()
+
+    check_support("espacio para hablar")
+    nav("HPV")
+    assert "no significa que tengas cáncer" in p.locator(".support-card").inner_text()
+    check_support("personas con HPV")
+    p.get_by_role("button", name="Agregar estudio").wait_for()
     assert p.locator(".care-timeline").inner_text().find("PAP") >= 0
     assert "ajena" not in p.locator("main").inner_text()
+    assert p.locator("#hello").inner_text() == "HPV"
+    assert p.locator(".dock [aria-current]").all_text_contents() == ["HPV"]
+    btn("Vacunas")
+    assert "ajena" not in p.locator("main").inner_text()
+    btn("Agregar vacuna")
+    form = p.locator("dialog[open]")
+    assert not form.locator("textarea").count()
+    form.get_by_label("Vacuna contra el HPV").select_option(label="Gardasil 9")
+    form.get_by_role("combobox", name="Dosis", exact=True).select_option(label="2.ª dosis")
+    form.get_by_label("Estado").select_option(label="Aplicada")
+    p.locator("dialog[open] input[type=date]").fill("2026-12-14")
+    btn("Guardar control")
+    assert any(
+        c.get("topic") == "vph" and c["type"] == "Vacunación" and c["hpvDose"] == "2.ª dosis" and c["hpvVaccine"] == "Gardasil 9" for c in state()["controls"]
+    )
+    btn("Consultas")
+    btn("Agregar consulta")
+    assert not form.locator("textarea").count()
+    form.get_by_label("Motivo de la consulta").select_option(label="Revisión del test de HPV o PAP")
+    form.locator("input[type=date]").fill("2026-12-14")
+    btn("Guardar control")
+    assert any(c.get("hpvReason") == "Revisión del test de HPV o PAP" for c in state()["controls"])
+    btn("Agregar consulta")
+    p.evaluate("window.dispatchEvent(new Event('athene-back',{cancelable:true}))")
+    p.locator("dialog[open]").wait_for(state="hidden")
+    btn("Estudios")
+    assert "Vacunación" not in p.locator(".care-timeline").inner_text()
+    put(json.dumps(fixture))
+    p.get_by_role("button", name="Agregar estudio").wait_for()
     snap("vph21")
-    btn("Agregar estudio o control")
+    btn("Agregar estudio")
+    assert form.locator("select").first.locator("option").all_text_contents() == ["Test de HPV","PAP","Colposcopía","Biopsia cervical"]
     p.locator("main form input[type=date]").fill("2026-12-15")
     p.get_by_role("combobox", name="Estado").select_option(label="Realizado")
     p.get_by_label("Resultado del informe").fill("informe de prueba")
@@ -269,24 +391,25 @@ with sync_playwright() as pw:
     assert len(state()["controls"]) == 3
     p.reload()
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
-    p.get_by_text("Preparar mi consulta", exact=True).click()
+    p.get_by_text("Preparar mis preguntas", exact=True).click()
     btn("Controles")
     btn("Mostrar resumen")
     report = p.locator("dialog[open]").inner_text()
     assert (
         "PAP" in report
-        and "Test de VPH" in report
+        and "Test de HPV" in report
         and "mi nota" not in report
         and "informe de prueba" not in report
         and "Vacunación" not in report
     )
-    btn("Cerrar resumen")
+    swipe_handle(94)
     btn("Resultados y próximos pasos")
     btn("Mostrar resumen")
     assert "informe de prueba" in p.locator("dialog[open]").inner_text()
     btn("Cerrar resumen")
-    nav("Salud")
+    nav("Volver a Salud")
     nav("Endometriosis")
+    check_support("dolor persistente")
     p.get_by_label("Fecha del registro").wait_for()
     snap("endo21")
     p.get_by_label("Fecha del registro").fill("2026-12-13")
@@ -313,7 +436,7 @@ with sync_playwright() as pw:
     btn("Guardar día")
     assert p.locator(".pain-summary strong").first.inner_text() == "1 de 2"
     snap("endo-data21")
-    p.get_by_text("Preparar mi consulta", exact=True).click()
+    p.get_by_text("Preparar mis preguntas", exact=True).click()
     btn("Dolor e impacto")
     btn("Síntomas")
     btn("Mostrar resumen")
@@ -332,8 +455,10 @@ with sync_playwright() as pw:
     p.get_by_role("switch", name="Portada discreta").click()
     nav("Hoy")
     assert p.locator(".care-paths").count() == 0
+    assert not p.locator(".support-short").count()
+    assert p.locator(".dock a").count() == 4
     nav("Salud")
-    nav("VPH (HPV)")
+    nav("HPV")
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
     p.close()
     print(
@@ -363,8 +488,10 @@ with sync_playwright() as pw:
     snap("Diario-claro")
     btn("Tema oscuro")
     snap("Diario-oscuro")
-    p.get_by_text("Bien", exact=True).click()
-    p.get_by_text("Media", exact=True).click()
+    p.get_by_role("radio", name="Bien", exact=True).locator("..").click()
+    p.get_by_role("radio", name="Media", exact=True).locator("..").click()
+    p.locator("#save-slot .save-check").wait_for()
+    assert p.locator(".mast").evaluate("el => el.scrollWidth <= el.clientWidth")
     assert state()["entries"]["2026-12-19"]["energy"] == 3
     assert state()["entries"]["2026-12-19"]["mood"] == 4
     p.get_by_role("button", name="Escribir una nota").click()
@@ -386,18 +513,22 @@ with sync_playwright() as pw:
     snap("Diario-con-registros")
     btn("Quitar selección de energía")
     assert state()["entries"]["2026-12-19"]["energy"] is None
-    p.get_by_text("Media", exact=True).click()
+    scale = p.locator('[data-scale="energy"] .diary-scale').bounding_box()
+    p.mouse.move(scale["x"] + 5, scale["y"] + 20)
+    p.mouse.down()
+    p.mouse.move(scale["x"] + scale["width"] / 2, scale["y"] + 20, steps=5)
+    p.mouse.up()
+    assert state()["entries"]["2026-12-19"]["energy"] == 3
+    assert not p.locator("#date-options").is_visible()
+    btn("Elegir fecha")
     assert p.get_by_role("button", name="Día siguiente").is_disabled()
-    p.evaluate("HTMLInputElement.prototype.showPicker=undefined")
-    btn("Elegir fecha")
     p.get_by_label("Fecha del diario").fill("2026-12-15")
-    assert "15 de diciembre" in p.locator("main h1").inner_text()
+    assert "15 de diciembre" in p.locator(".diary-nav").inner_text()
     p.get_by_label("Fecha del diario").fill("2026-12-21")
-    assert "15 de diciembre" in p.locator("main h1").inner_text()
-    btn("Elegir fecha")
+    assert "15 de diciembre" in p.locator(".diary-nav").inner_text()
     btn("Hoy")
     btn("Día anterior")
-    p.get_by_text("Baja", exact=True).click()
+    p.get_by_role("radio", name="Baja", exact=True).locator("..").click()
     assert (
         state()["entries"]["2026-12-18"]["energy"] == 2
         and state()["entries"]["2026-12-19"]["energy"] == 3
@@ -457,8 +588,9 @@ with sync_playwright() as pw:
         )
         assert "13:30" in p.locator(".care-timeline").inner_text()
         btn("Agregar a Google Calendar")
-        btn("Cerrar")
+        swipe_handle(98)
         assert not p.evaluate("window.calendars")
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_label("Hora local").fill("11:45")
         p.get_by_label("Recordatorio en ATHENE").select_option("30m")
@@ -473,6 +605,7 @@ with sync_playwright() as pw:
             "window.Athene.permitted=()=>true;window.dispatchEvent(new Event('athene-settings'))"
         )
         p.get_by_text("Aviso · 5 de enero a las 11:15").wait_for()
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option("Suspendido")
         btn("Guardar control")
@@ -480,6 +613,13 @@ with sync_playwright() as pw:
             not p.locator(".visit-calendar").count()
             and p.evaluate("window.notices") == ""
         )
+        p.locator(".agenda-options summary").first.click()
+        p.get_by_role("button", name="Borrar Consulta ginecológica").click()
+        btn("Cancelar")
+        assert len(state()["controls"]) == 1
+        p.get_by_role("button", name="Borrar Consulta ginecológica").click()
+        btn("Sí, borrar")
+        assert not state()["controls"]
         print(
             "Agenda, consent, private draft, alert, reschedule, blocked permission and cancel OK",
             theme,
@@ -548,7 +688,9 @@ with sync_playwright() as pw:
     assert (
         p.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
     )
-    assert p.locator("main img.botanical").evaluate_all(
+    # Home also mounts the directory's hidden hibiscus. Only three flowers are on screen.
+    assert p.locator("main dialog.directory:not([open]) img.botanical").count() == 1
+    assert p.locator("main img.botanical:visible").evaluate_all(
         """imgs => imgs.length === 3 && imgs.every(img => {
           const css = getComputedStyle(img);
           return css.backgroundImage.includes('image/svg+xml') && !css.filter.includes('invert');
@@ -599,25 +741,51 @@ with sync_playwright() as pw:
         for t in ["Hoy", "Calendario", "Diario", "Salud", "Perfil"]:
             nav(t)
             check(t)
+            if t != "Perfil":
+                assert p.locator(".dock [aria-current]").all_text_contents() == [t]
+                assert p.locator(".dock a").count() == 6
+            if t == "Perfil":
+                assert not p.locator(".dock").count()
+                btn("Cerrar perfil")
+                p.locator("#control-list").wait_for()
+                nav("Perfil")
             if t == "Hoy":
                 assert p.locator(".care-paths[data-compact] a").count() == 2
             if t == "Salud":
                 assert not p.locator(".care-paths[data-compact]").count()
                 p.get_by_role("button", name="Directorio de psicólogos").click()
+                p.locator(".directory-card").first.wait_for()
+                p.evaluate("document.fonts.ready")
+                p.locator("dialog.directory[open]").evaluate(
+                    """el => Promise.all(el.getAnimations({subtree:true})
+                        .filter(a=>a.effect.getTiming().iterations !== Infinity)
+                        .map(a=>a.finished.catch(()=>{})))"""
+                )
                 check("Directorio")
                 assert p.locator(".directory-card").evaluate_all(
-                    """items => items.every(el => el.scrollWidth <= el.clientWidth+1 && el.querySelector('button').offsetHeight >= 48 && el.querySelector('a').offsetHeight >= 48)"""
+                    """items => items.length > 0 && items.every(el => {
+                        const card = el.getBoundingClientRect()
+                        const title = el.querySelector('h3').getBoundingClientRect()
+                        const favorite = el.querySelector('button').getBoundingClientRect()
+                        const link = el.querySelector('a').getBoundingClientRect()
+                        return el.scrollWidth <= el.clientWidth + 1 &&
+                          title.left - card.left >= 15 && title.right <= favorite.left &&
+                          favorite.right <= card.right && card.right - link.right >= 15 &&
+                          favorite.height >= 48 && link.height >= 48
+                    })"""
                 )
                 btn("Cerrar directorio")
-                for module in ["VPH (HPV)", "Endometriosis"]:
-                    nav(module)
+                for module in ["HPV", "Endometriosis"]:
+                    p.locator(".dock").get_by_role("link", name=module, exact=True).click()
                     check(module)
+                    assert p.locator(".dock [aria-current]").all_text_contents() == [module]
                     if w == 320 or (w == 390 and h == 844):
                         snap("test-" + str(w) + module)
                     nav("Volver a Salud")
             if t == "Calendario":
-                btn("Grilla")
-                check("Grid")
+                assert p.locator("figure .seg button").all_text_contents() == ["Circular", "Lista"]
+                btn("Lista")
+                check("Lista")
                 btn("Circular")
                 p.locator('[data-date="2026-12-13"] path').click()
                 check("Modal")
@@ -629,7 +797,7 @@ with sync_playwright() as pw:
                 check("200% " + t)
                 snap("large-" + t)
                 if t == "Salud":
-                    for module in ["VPH (HPV)", "Endometriosis"]:
+                    for module in ["HPV", "Endometriosis"]:
                         nav(module)
                         check("200% " + module)
                         nav("Volver a Salud")
@@ -639,8 +807,17 @@ with sync_playwright() as pw:
         new_apk = z
         with zipfile.ZipFile(os.environ["ATHENE_PREVIOUS_APK"]) as z:
             p = new(360, 800)
-            p.locator("input[maxlength='40']").fill("Prueba")
-            btn("Comenzar")
+            p.locator("main").first.wait_for()
+            if p.get_by_role("button", name="Comenzar encuesta").count():
+                btn("Comenzar encuesta")
+                p.locator("input[maxlength='40']").fill("Prueba")
+                btn("Continuar")
+                for _ in range(12):
+                    btn("Omitir")
+                btn("Entrar a ATHENE")
+            else:
+                p.locator("input[maxlength='40']").fill("Prueba")
+                btn("Comenzar")
             btn("Registrar mi día")
             btn("Cólicos")
             p.locator("dialog[open] textarea").fill("dato anterior")
@@ -663,20 +840,37 @@ with sync_playwright() as pw:
         p.goto(url)
         p.locator(".care-paths").wait_for()
         assert before == state()
+        nav("Perfil")
+        p.get_by_role("button", name="Encuesta inicial").click()
+        assert p.locator("dialog[open] input").input_value() == "Prueba"
+        btn("Continuar")
+        p.get_by_text("25 a 34 años", exact=True).click()
+        btn("Continuar")
+        for _ in range(11):
+            btn("Conservar")
+        btn("Guardar cambios")
+        updated = state()
+        assert updated["profile"]["ageRange"] == "25-34"
+        for k in ("controls", "periods", "entries", "settings"):
+            assert before[k] == updated[k]
+        btn("Cerrar perfil")
         assert not p.locator("html[data-look]").count()
-        nav("VPH (HPV)")
+        nav("HPV")
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option(
             label="Resultado pendiente"
         )
         btn("Guardar control")
         btn("Ver solo resultados pendientes (1)")
+        p.locator(".agenda-options summary").first.click()
         btn("Editar")
         p.get_by_role("combobox", name="Estado").select_option(label="Revisado")
         p.get_by_label("Resultado del informe").fill("informe ficticio")
         btn("Guardar control")
         assert state()["controls"][0]["id"] == before["controls"][0]["id"]
         assert len(state()["controls"]) == 1
+        nav("Volver a Salud")
         nav("Hoy")
         nav("Endometriosis")
         btn("Registrar dolor y síntomas")
@@ -687,6 +881,7 @@ with sync_playwright() as pw:
         assert after["entries"]["2026-12-19"]["note"] == "dato anterior"
         assert after["entries"]["2026-12-19"]["symptoms"] == ["Cólicos"]
         assert after["entries"]["2026-12-19"]["relief"] == "descanso"
+        nav("Volver a Salud")
         nav("Perfil")
         p.get_by_text("Crear copia cifrada", exact=True).click()
         p.locator("input[type=password]:visible").first.fill("pruebas-locales-2026")
