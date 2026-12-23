@@ -6,6 +6,7 @@ param (
     [string]$PrivateDirectory = (Join-Path $env:LOCALAPPDATA "ATHENE-Beta-Signing")
 )
 $ErrorActionPreference = "Stop"
+if ($Repo -notmatch "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$") { throw "Repositorio inválido." }
 foreach ($command in @("gh", "keytool")) {
     if (-not (Get-Command $command -ErrorAction SilentlyContinue)) {
         throw "Falta instalar $command. Consultá android/BETA.md."
@@ -29,8 +30,26 @@ Write-Host "Se va a crear una clave EXCLUSIVA para ATHENE Beta, en $work"
 Write-Host "Elegí una contraseña larga y guardala en tu gestor de contraseñas; no la compartas."
 $securePassword = Read-Host "Contraseña de la nueva clave Beta" -AsSecureString
 $plainPassword = [System.Net.NetworkCredential]::new("", $securePassword).Password
-if ($plainPassword.Length -lt 16 -or $plainPassword.Contains("`n") -or $plainPassword.Contains("`r")) {
-    throw "Usá al menos 16 caracteres y sin saltos de línea."
+if ($plainPassword -notmatch "^[!-~]{16,}$") {
+    throw "Usá al menos 16 caracteres ASCII imprimibles, sin espacios (un gestor de contraseñas puede generarla)."
+}
+function Set-AtheneSecret([string]$Name, [string]$Value) {
+    $start = New-Object System.Diagnostics.ProcessStartInfo
+    $start.FileName = (Get-Command gh).Source
+    $start.Arguments = "secret set $Name --repo $Repo"
+    $start.UseShellExecute = $false
+    $start.RedirectStandardInput = $true
+    $process = [System.Diagnostics.Process]::Start($start)
+    try {
+        $process.StandardInput.Write($Value)
+        $process.StandardInput.Close()
+        $process.WaitForExit()
+        if ($process.ExitCode -ne 0) {
+            throw "No se pudo configurar $Name. Conservá la clave local; no generes otra."
+        }
+    } finally {
+        $process.Dispose()
+    }
 }
 try {
     $env:ATHENE_BETA_SETUP_PASSWORD = $plainPassword
@@ -38,10 +57,9 @@ try {
     if ($LASTEXITCODE -ne 0) { throw "No se pudo generar la clave Beta." }
     # gh encrypts repository secrets before uploading them. Input goes through stdin;
     # neither the password nor base64 key is printed or passed as a command argument.
-    [Convert]::ToBase64String([IO.File]::ReadAllBytes($keystore)) | gh secret set ATHENE_BETA_KEYSTORE_B64 --repo $Repo
-    if ($LASTEXITCODE -ne 0) { throw "No se pudo guardar el secreto de la clave; conservá el archivo local." }
-    $plainPassword | gh secret set ATHENE_BETA_KEYSTORE_PASSWORD --repo $Repo
-    if ($LASTEXITCODE -ne 0) { throw "No se pudo guardar la contraseña. Agregala en la configuración privada de GitHub; no crees otra clave." }
+    Remove-Item Env:ATHENE_BETA_SETUP_PASSWORD -ErrorAction SilentlyContinue
+    Set-AtheneSecret "ATHENE_BETA_KEYSTORE_B64" ([Convert]::ToBase64String([IO.File]::ReadAllBytes($keystore)))
+    Set-AtheneSecret "ATHENE_BETA_KEYSTORE_PASSWORD" $plainPassword
     Write-Host "Clave Beta configurada. Guardá una copia privada de $keystore y su contraseña por separado."
 } finally {
     Remove-Item Env:ATHENE_BETA_SETUP_PASSWORD -ErrorAction SilentlyContinue
