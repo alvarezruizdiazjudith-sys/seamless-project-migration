@@ -789,6 +789,15 @@ with sync_playwright() as pw:
             if t == "Hoy":
                 assert not p.locator(".care-paths").count()
                 assert p.get_by_role("link", name="Ver agenda").is_visible()
+                week = p.locator(".home-week-section")
+                assert week.get_by_role("link", name="Ver diario").is_visible()
+                dates = week.locator(".home-week button")
+                assert dates.count() == 7
+                assert len(set(week.locator(".home-week-day").all_text_contents())) == 7
+                assert week.locator('button[aria-current="date"]').count() == 1
+                assert dates.evaluate_all("items => Math.max(...items.map(el=>el.getBoundingClientRect().top)) - Math.min(...items.map(el=>el.getBoundingClientRect().top)) < 2")
+                assert week.locator('button[data-saved="true"] .home-week-dot').evaluate_all("dots=>dots.every(el=>getComputedStyle(el).visibility==='visible')")
+                assert week.locator('button[data-saved="false"] .home-week-dot').evaluate_all("dots=>dots.every(el=>getComputedStyle(el).visibility==='hidden')")
                 p.get_by_role("button", name="Directorio de psicólogos").click()
                 p.locator(".directory-card").first.wait_for()
                 p.evaluate("document.fonts.ready")

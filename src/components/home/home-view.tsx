@@ -117,32 +117,37 @@ export function HomeView() {
               </Link>
             )}
           </div>
-          <section className="pt-5 home-week-section">
-            <h2 className="home-week-heading">Últimos siete días</h2>
-            <h2 className="sr-only">
-              {days.length === 0
-                ? "Tu semana"
-                : days.length === 1
-                  ? "Un día con registros"
-                  : days.length + " días con registros"}
-            </h2>
+          <section className="home-week-section" aria-labelledby="home-week-title">
+            <div className="home-week-top">
+              <h2 id="home-week-title" className="home-week-heading">Últimos 7 días</h2>
+              <Link className="home-week-link" to="/diario">
+                Ver diario <ChevronRight size={16} aria-hidden />
+              </Link>
+            </div>
             <div className="week home-week">
               {Array.from({ length: 7 }, (_, i) => addDays(today, i - 6)).map((d) => (
                 <button
                   key={d}
+                  type="button"
                   aria-label={formatLongDate(d) + (days.includes(d) ? ", con registro" : "")}
                   aria-current={d === today ? "date" : undefined}
                   data-saved={days.includes(d)}
                   onClick={() => set(d)}
                 >
-                  <span aria-hidden>{formatWeekdayShort(d).charAt(0).toUpperCase()}</span>
+                  <span className="home-week-day" aria-hidden>{formatWeekdayShort(d)}</span>
                   <b>{Number(d.slice(-2))}</b>
+                  <span className="home-week-dot" aria-hidden />
                 </button>
               ))}
             </div>
-            <Link className="inline-flex min-h-12 items-center text-primary" to="/diario">
-              Revisar mi semana →
-            </Link>
+            <p className="home-week-summary hint">
+              {days.length > 0 && <span className="home-week-key" aria-hidden />}
+              {days.length === 0
+                ? "Sin registros en estos días"
+                : days.length === 1
+                  ? "1 día con registro"
+                  : days.length + " días con registros"}
+            </p>
           </section>
           <div className="inset-list home-support">
             <PsychologistDirectory context="home" />

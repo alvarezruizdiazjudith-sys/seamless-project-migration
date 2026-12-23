@@ -2886,3 +2886,85 @@ main[data-onboarding-page] {
 .garden .care-detail #care-info[hidden] {
   display: none;
 }
+
+/* Week strip: all seven dates stay together; dots mark saved dates and
+   the filled date denotes today independently of whether it has a record. */
+.garden .home-week-section {
+  margin-top: 18px;
+  padding: 10px 8px 12px;
+  background: var(--surface);
+  border-radius: var(--group-radius);
+}
+.home-week-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0 8px;
+  padding-inline: 6px;
+}
+.garden .home-week-heading {
+  margin: 0;
+  font-size: 1.04rem;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.home-week-link {
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  color: var(--primary);
+  font-size: 0.85rem;
+}
+.garden .home-week {
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  background: transparent;
+  border-radius: 0;
+  padding: 0;
+}
+.garden .home-week button {
+  min-height: 62px;
+  padding: 4px 0;
+  gap: 3px;
+  align-content: center;
+  width: 100%;
+}
+.home-week-day {
+  display: block;
+  width: 100%;
+  text-transform: capitalize;
+  font-size: 0.76rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.garden .home-week b {
+  width: min(100%, 2rem);
+  min-height: 2rem;
+  font-size: 0.94rem;
+  font-weight: 600;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.garden .home-week-dot,
+.home-week-key {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--primary);
+  flex: none;
+}
+.garden .home-week-dot {
+  visibility: hidden;
+}
+.garden .home-week button[data-saved="true"] .home-week-dot {
+  visibility: visible;
+}
+.garden .home-week-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 7px 6px 0;
+  font-size: 0.8rem;
+}
