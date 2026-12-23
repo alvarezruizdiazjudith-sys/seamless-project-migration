@@ -80,27 +80,29 @@ export function CareDetail({
   const [showInfo, setShowInfo] = useState(false);
   return (
     <div className="stack care-detail">
-      <div className="care-bar care-info-bar">
-        <button
-          aria-label="Información del seguimiento"
-          aria-expanded={showInfo}
-          aria-controls="care-info"
-          onClick={() => setShowInfo(!showInfo)}
-        >
-          <Info aria-hidden />
-        </button>
-      </div>
+      <header className="care-head care-head-compact" data-topic={topic}>
+        <div className="care-head-copy">
+          <h1 id="hello">{info.title}</h1>
+          <div className="care-head-meta">
+            <p className="hint">Mi seguimiento</p>
+            <button
+              type="button"
+              className="care-info-button"
+              aria-label="Información del seguimiento"
+              aria-expanded={showInfo}
+              aria-controls="care-info"
+              onClick={() => setShowInfo(!showInfo)}
+            >
+              <Info aria-hidden />
+            </button>
+          </div>
+        </div>
+        <Botanical priority name={info.flower} />
+      </header>
       <p id="care-info" className="hint" hidden={!showInfo}>
         {info.intro} Registrar datos no implica un diagnóstico. Los avisos son opcionales y Android
         puede demorarlos.
       </p>
-      <header className="care-head" data-topic={topic}>
-        <div>
-          <h1 id="hello">{info.title}</h1>
-          <p className="hint">{"Mi seguimiento"}</p>
-        </div>
-        <Botanical priority name={info.flower} />
-      </header>
       {!vph && <PainJournal state={state} today={today} />}
       <Controls state={state} today={today} topic={topic} />
       {vph && (

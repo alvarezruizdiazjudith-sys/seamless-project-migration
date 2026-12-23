@@ -814,6 +814,15 @@ with sync_playwright() as pw:
                 for module in ["VPH", "Endometriosis"]:
                     p.locator(".dock").get_by_role("link", name=module, exact=True).click()
                     check(module)
+                    header = p.locator(".care-head.care-head-compact")
+                    assert header.bounding_box()["height"] <= 145, (w, module, header.bounding_box())
+                    detail_info = header.get_by_role("button", name="Información del seguimiento")
+                    assert detail_info.bounding_box()["height"] >= 44
+                    assert not p.locator("#care-info").is_visible()
+                    detail_info.click()
+                    assert p.locator("#care-info").is_visible()
+                    detail_info.click()
+                    assert not p.locator("#care-info").is_visible()
                     assert p.locator(".dock [aria-current]").all_text_contents() == [module]
                     if w == 320 or (w == 390 and h == 844):
                         snap("test-" + str(w) + module)

@@ -2824,3 +2824,65 @@ main[data-onboarding-page] {
 .garden .mast .top-tools {
   margin-left: auto;
 }
+
+/* Compact follow-up header: keep the original botanical and radial wash,
+   but make studies and daily records reachable without a decorative tall hero. */
+.garden .care-head.care-head-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(70px, 25vw, 108px);
+  align-items: center;
+  gap: 10px;
+  min-height: 0;
+  padding: 3px 4px 10px;
+  text-align: left;
+}
+.garden .care-head.care-head-compact .botanical {
+  width: 100%;
+  height: clamp(76px, 26vw, 112px);
+  margin: 0;
+  transform: none;
+  object-fit: contain;
+}
+.garden .care-head.care-head-compact h1 {
+  font-size: clamp(1.65rem, 7vw, 2.1rem);
+  margin: 0;
+  line-height: 1.1;
+}
+.garden .care-head.care-head-compact[data-topic="endometriosis"] h1 {
+  font-size: clamp(1.15rem, 5.4vw, 1.75rem);
+}
+.care-head-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 3px;
+}
+.care-head-meta p {
+  margin: 0;
+}
+.care-info-button {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--primary);
+}
+.care-info-button svg {
+  width: 20px;
+  height: 20px;
+}
+.care-info-button[aria-expanded="true"] {
+  background: var(--surface);
+}
+.garden .care-detail #care-info:not([hidden]) {
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  background: var(--surface);
+  border-radius: var(--group-radius);
+}
+.garden .care-detail #care-info[hidden] {
+  display: none;
+}
