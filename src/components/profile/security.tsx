@@ -205,10 +205,15 @@ export function Security({ state }: { state: AppState }) {
           className="setting"
           role="switch"
           aria-checked={!!s?.discreet}
+          aria-describedby="discreet-help"
           onClick={() => preferences({ discreet: !s?.discreet })}
         >
           Portada discreta <strong>{s?.discreet ? "Activa" : "Activar"}</strong>
         </button>
+        <p id="discreet-help" className="hint px-3 pb-3">
+          Oculta el resumen de Hoy y agrupa los seguimientos bajo Salud en el menú.
+          Si abrís un seguimiento, su contenido sigue visible.
+        </p>
         {bridge?.reminders && (
           <details className="fold">
             <summary>Avisos discretos</summary>

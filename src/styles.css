@@ -1719,7 +1719,7 @@ html:has(dialog[open]) {
   --background: #f6f4f4;
   --surface: white;
   --foreground: #221e21;
-  --muted-foreground: #655e63;
+  --muted-foreground: #5d555b;
   --border: #dedadd;
   --primary: #882749;
   --primary-foreground: white;
@@ -2967,4 +2967,61 @@ main[data-onboarding-page] {
   gap: 6px;
   margin: 7px 6px 0;
   font-size: 0.8rem;
+}
+
+/* 2.3.13 — allow the existing gradients and original botanical illustrations
+   to remain visible without a tall hero or an ambiguous active menu. */
+.garden[data-page="/"] .garden-hero {
+  grid-template-columns: minmax(0, 1fr) clamp(76px, 28vw, 128px);
+  min-height: 0;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.garden[data-page="/"] .garden-hero > div {
+  grid-column: 1;
+  grid-row: 1;
+  min-width: 0;
+}
+.garden[data-page="/"] .garden-hero img {
+  grid-column: 2;
+  grid-row: 1;
+  width: 100%;
+  height: clamp(88px, 31vw, 135px);
+  object-fit: contain;
+}
+.garden[data-page="/"] .garden-hero h1 {
+  font-family: var(--font-serif);
+  font-size: clamp(1.75rem, 8.5vw, 2.6rem);
+  margin-bottom: 0;
+  overflow-wrap: anywhere;
+}
+.garden .home-log {
+  margin-block: 16px 4px;
+}
+.garden .dock a {
+  min-height: 60px;
+  padding: 4px 1px;
+  border-radius: 12px;
+}
+.garden .dock a span {
+  max-width: 100%;
+  font-size: 0.78rem;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.garden .dock a[aria-current="page"] {
+  color: var(--primary);
+  background: var(--accent);
+  font-weight: 600;
+}
+.garden .dock a:focus-visible,
+.garden .home-week button:focus-visible {
+  outline-offset: -2px;
+}
+.garden .home-week-day {
+  font-weight: 500;
+}
+.garden .home-week button[aria-current="date"] .home-week-day {
+  color: var(--primary);
+  font-weight: 600;
 }

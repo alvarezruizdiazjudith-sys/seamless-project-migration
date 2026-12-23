@@ -111,11 +111,14 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [profileOpen, path, hash]);
   const topic = detail ? hash.replace(/^oms-/, "") : "";
   const activeTopic = detail ? topic : hash;
-  const active = NAV.find((i) => i.href === path && i.hash === activeTopic);
   const selected = state?.profile ? selectedTopics(state.profile) : [];
-  const discreetNav =
-    !!state?.settings?.discreet &&
-    (path === "/" || (path === "/salud" && hash === "seguimientos"));
+  // The discreet dock remains generic across every page. An explicitly opened
+  // follow-up still works, but its label is not repeated in the permanent dock.
+  const discreetNav = !!state?.settings?.discreet;
+  const active =
+    discreetNav && path === "/salud"
+      ? DISCREET_NAV
+      : NAV.find((i) => i.href === path && i.hash === activeTopic);
   const visibleNav = discreetNav
     ? [...BASE_NAV, DISCREET_NAV]
     : [...BASE_NAV, ...FOLLOWUP_NAV.filter((item) => selected.includes(item.hash))];

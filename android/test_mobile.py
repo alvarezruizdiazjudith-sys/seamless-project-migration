@@ -491,10 +491,30 @@ with sync_playwright() as pw:
     nav("Hoy")
     assert p.locator(".care-paths").count() == 0
     assert not p.locator(".support-short").count()
-    assert p.locator(".dock a").count() == 4
+    expected_discreet = ["Hoy", "Calendario", "Diario", "Salud"]
+    def check_discreet_dock():
+        assert p.locator(".dock a").evaluate_all("links => links.map(a => a.getAttribute('aria-label'))") == expected_discreet
+
+    check_discreet_dock()
+    nav("Calendario")
+    check_discreet_dock()
+    nav("Diario")
+    check_discreet_dock()
     nav("Salud")
+    check_discreet_dock()
     nav("VPH")
     p.get_by_text("Resultado · informe de prueba", exact=True).wait_for()
+    check_discreet_dock()
+    assert p.locator(".dock [aria-current]").all_text_contents() == ["Salud"]
+    assert p.title() == "Salud · ATHENE"
+    nav("Salud")
+    nav("Endometriosis")
+    check_discreet_dock()
+    assert p.locator(".dock [aria-current]").all_text_contents() == ["Salud"]
+    nav("Perfil")
+    p.get_by_role("switch", name="Portada discreta").click()
+    btn("Cerrar perfil")
+    assert p.locator(".dock a").evaluate_all("links => links.map(a => a.getAttribute('aria-label'))") == ["Hoy", "Calendario", "Diario", "VPH", "Endometriosis"]
     p.close()
     print(
         "VPH + endometriosis: old data, filtering, reload, private summaries, discreet cover OK"
@@ -789,6 +809,8 @@ with sync_playwright() as pw:
             if t == "Hoy":
                 assert not p.locator(".care-paths").count()
                 assert p.get_by_role("link", name="Ver agenda").is_visible()
+                assert p.locator(".home-agenda").bounding_box()["y"] < p.locator(".home-log").bounding_box()["y"]
+                assert p.locator(".dock a").evaluate_all("links => links.every(el => el.getBoundingClientRect().height >= 48 && el.getBoundingClientRect().width >= 44)")
                 week = p.locator(".home-week-section")
                 assert week.get_by_role("link", name="Ver diario").is_visible()
                 dates = week.locator(".home-week button")

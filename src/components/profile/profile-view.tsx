@@ -113,7 +113,8 @@ export function ProfileView() {
           })}
         </div>
         <p className="hint mt-2" id="followup-help">
-          Elegí qué pestañas querés ver. Ocultarlas no borra tus registros; podés volver a activarlas cuando quieras.
+          Elegí qué seguimientos querés ver. Ocultarlos no borra tus registros; podés volver a activarlos cuando quieras.
+          {state.settings?.discreet && " En la portada discreta se agrupan bajo Salud."}
         </p>
       </section>
       <section>
@@ -167,7 +168,7 @@ export function ProfileView() {
           </details>
         </div>
       </section>
-      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.3.12 · Versión de prueba</p>
+      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.3.13 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>

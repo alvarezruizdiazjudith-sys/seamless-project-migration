@@ -35,6 +35,12 @@ export function HomeView() {
   const start = state.periods.filter((k) => k <= today).at(-1);
   const done = days.includes(today);
   const paused = settings?.paused ?? profile.cycleRegularity === "none";
+  const logButton = (
+    <button type="button" className="cta home-log" onClick={() => set(todayISO())}>
+      <Plus aria-hidden />
+      {!hidden && done ? "Editar mi día" : "Registrar mi día"}
+    </button>
+  );
   return (
     <>
       <Hero
@@ -42,12 +48,11 @@ export function HomeView() {
         title={greeting + (!hidden && profile.name ? ", " + profile.name : "")}
         flower="camelia"
       />
-      <button className="cta my-5" onClick={() => set(todayISO())}>
-        <Plus />
-        {!hidden && done ? "Editar mi día" : "Registrar mi día"}
-      </button>
       {hidden ? (
-        <p className="hint">Portada discreta · Podés cambiarla desde Perfil.</p>
+        <>
+          {logButton}
+          <p className="hint">Portada discreta · Podés cambiarla desde Perfil.</p>
+        </>
       ) : (
         <>
           <section className="home-agenda" aria-labelledby="home-agenda-heading">
@@ -95,6 +100,7 @@ export function HomeView() {
               </button>
             </div>
           </section>
+          {logButton}
           <div className="inset-list home-cycle">
             {!paused ? (
               <Link className="row-link" to="/ciclo">
@@ -129,7 +135,7 @@ export function HomeView() {
                 <button
                   key={d}
                   type="button"
-                  aria-label={formatLongDate(d) + (days.includes(d) ? ", con registro" : "")}
+                  aria-label={formatLongDate(d) + (d === today ? ", hoy" : "") + (days.includes(d) ? ", con registro" : ", sin registro")}
                   aria-current={d === today ? "date" : undefined}
                   data-saved={days.includes(d)}
                   onClick={() => set(d)}
