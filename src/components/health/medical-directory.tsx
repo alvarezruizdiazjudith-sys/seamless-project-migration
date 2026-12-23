@@ -85,7 +85,7 @@ export function MedicalDirectory({ context }: { context: Context }) {
       <span className="hint block">{context === "vph" ? "Tracto genital inferior y VPH" : context === "endometriosis" ? "Endometriosis y dolor pélvico" : "Ginecología y equipos médicos"}</span></span>
       <ChevronRight aria-hidden className="size-5 shrink-0 text-primary" />
     </button>
-    <dialog ref={modal} onClose={() => { setOpened(false); setSelected(undefined); }} aria-label="Directorio de especialistas"
+    <dialog ref={modal} onClose={(event) => { if (event.target === event.currentTarget) { setOpened(false); setSelected(undefined); } }} aria-label="Directorio de especialistas"
       className="directory medical-directory m-auto h-dvh max-h-none w-full max-w-xl overflow-y-auto overscroll-contain bg-background text-foreground backdrop:bg-black/50 sm:h-[90dvh] sm:rounded-xl">
       {opened && <>
         <header className="medical-top">
