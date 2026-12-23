@@ -57,7 +57,7 @@ export function MedicalDirectory({ context }: { context: Context }) {
       detailTitle.current?.focus({preventScroll:true});
     } else if (opened && cardTrigger.current) {
       modal.current?.scrollTo(0,listScroll.current);
-      const id = cardTrigger.current.dataset.entry;
+      const id = cardTrigger.current.dataset["entry"];
       if (id) modal.current?.querySelector<HTMLButtonElement>('[data-entry="' + id + '"]')?.focus({preventScroll:true});
       cardTrigger.current = null;
     }
