@@ -19,17 +19,23 @@ import { useAppState, useStorageError, recoveryRequired } from "@/lib/storage";
 import { OnboardingFlow } from "./onboarding/onboarding-flow";
 import { saveProfile } from "@/lib/actions";
 import { emptyAnswers } from "@/lib/types";
+import { selectedTopics, topics } from "@/lib/follow-up";
 import { Backup, Recovery } from "./profile/security";
 import { Botanical } from "./botanical";
 
-const NAV = [
+const BASE_NAV = [
   { href: "/", hash: "", label: "Hoy", Icon: House },
   { href: "/ciclo", hash: "", label: "Calendario", Icon: CalendarDays },
-  { href: "/salud", hash: "vph", label: "HPV", Icon: ShieldPlus },
-  { href: "/salud", hash: "endometriosis", label: "Endometriosis", Icon: Flower2 },
   { href: "/diario", hash: "", label: "Diario", Icon: NotebookPen },
-  { href: "/salud", hash: "", label: "Salud", Icon: HeartPulse },
 ] as const;
+const FOLLOWUP_NAV = [
+  { href: "/salud", hash: "vph", label: "VPH", Icon: ShieldPlus },
+  { href: "/salud", hash: "endometriosis", label: "Endometriosis", Icon: Flower2 },
+] as const;
+const DISCREET_NAV = {
+  href: "/salud", hash: "seguimientos", label: "Salud", Icon: HeartPulse,
+} as const;
+const NAV = [...BASE_NAV, ...FOLLOWUP_NAV, DISCREET_NAV] as const;
 export function Wordmark() {
   return <span className="font-serif text-2xl tracking-[.24em] text-primary">ATHENE</span>;
 }
@@ -101,11 +107,19 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const profileOpen = path === "/perfil";
   useEffect(() => {
     const item = NAV.find((i) => i.href === path);
-    if (item) previous.current = { to: item.href, hash };
+    if (item && !profileOpen) previous.current = { to: item.href, hash };
   }, [profileOpen, path, hash]);
   const topic = detail ? hash.replace(/^oms-/, "") : "";
-  const active = NAV.find((i) => i.href === path && i.hash === topic);
-  const discreetHome = path === "/" && state?.settings?.discreet;
+  const activeTopic = detail ? topic : hash;
+  const active = NAV.find((i) => i.href === path && i.hash === activeTopic);
+  const selected = state?.profile ? selectedTopics(state.profile) : [];
+  const discreetNav =
+    !!state?.settings?.discreet &&
+    (path === "/" || (path === "/salud" && hash === "seguimientos"));
+  const visibleNav = discreetNav
+    ? [...BASE_NAV, DISCREET_NAV]
+    : [...BASE_NAV, ...FOLLOWUP_NAV.filter((item) => selected.includes(item.hash))];
+  const pageTitle = active?.label ?? (path === "/salud" ? "Mi agenda" : "Perfil");
   useEffect(() => {
     if (!state?.profile) return;
     device()?.reminders?.(
@@ -115,13 +129,13 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   }, [state?.settings, state?.controls, state?.profile]);
   const loaded = !!state?.profile;
   useEffect(() => {
-    const name = active?.label ?? "Perfil";
+    const name = pageTitle;
     if (loaded) {
       document.title = name + " · ATHENE";
       document.querySelector<HTMLElement>("#contenido")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [path, hash, loaded, active]);
+  }, [path, hash, loaded, pageTitle]);
   if (!state) return <div role="status">Cargando ATHENE…</div>;
   if (recoveryRequired()) return <Recovery />;
   if (!state.profile) return <Welcome />;
@@ -136,8 +150,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         Saltar al contenido
       </a>
       <header className="mast">
-        {!detail && (
-          <div>
+        <div>
             <Link
               className={path !== "/" && !profileOpen ? "sr-only focus:not-sr-only" : undefined}
               to="/"
@@ -145,9 +158,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             >
               <Wordmark />
             </Link>
-            {(path === "/salud" || path === "/diario") && (
-              <span className="page-name">{active?.label}</span>
-            )}
+            {path === "/diario" && <span className="page-name">{pageTitle}</span>}
             <div id="save-slot" role="status" />
             <div className="top-tools">
               <button
@@ -160,7 +171,17 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 <button
                   aria-label="Cerrar perfil"
                   onClick={() => {
-                    void navigate({ ...previous.current, replace: true });
+                    const previousTopic = topics.find(
+                      (t) => previous.current.hash.replace(/^oms-/, "") === t,
+                    );
+                    if (
+                      (previousTopic && !selected.includes(previousTopic)) ||
+                      (previous.current.hash === "seguimientos" && !state.settings?.discreet)
+                    ) {
+                      void navigate({ to: "/", replace: true });
+                    } else {
+                      void navigate({ ...previous.current, replace: true });
+                    }
                   }}
                 >
                   <X />
@@ -171,8 +192,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               )}
             </div>
-          </div>
-        )}
+        </div>
         {error && (
           <p role="alert" className="mx-auto max-w-lg p-2 text-sm text-destructive">
             {error}
@@ -183,9 +203,9 @@ export function AppShell({ children }: { children: React.ReactNode }) {
         {children}
       </main>
       {!profileOpen && (
-        <nav className="dock" aria-label="Principal">
+        <nav className="dock" aria-label="Principal" data-count={visibleNav.length}>
           <div>
-            {NAV.filter((item) => !discreetHome || !item.hash).map(
+            {visibleNav.map(
               ({ href, hash: target, Icon, label }) => (
                 <Link
                   key={label}
@@ -196,7 +216,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
                   aria-label={label}
                 >
                   <Icon aria-hidden />
-                  <span>{label}</span>
+                  <span>{label === "Endometriosis" ? <>Endo<wbr />metriosis</> : label}</span>
                 </Link>
               ),
             )}

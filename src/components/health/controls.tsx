@@ -45,7 +45,7 @@ const groups = {
     action: "Agregar estudio",
     icon: FolderClosed,
     empty: "Todavía no hay estudios",
-    help: "Acá podés registrar test de HPV, PAP, colposcopías y biopsias cervicales.",
+    help: "Acá podés registrar test de VPH, PAP, colposcopías y biopsias cervicales.",
   },
   Vacunas: {
     type: "Vacunación",
@@ -59,7 +59,7 @@ const groups = {
     action: "Agregar consulta",
     icon: Stethoscope,
     empty: "Todavía no hay consultas",
-    help: "Agendá una consulta por HPV o anotá cómo te fue.",
+    help: "Agendá una consulta por VPH o anotá cómo te fue.",
   },
 } as const;
 type Group = keyof typeof groups;
@@ -106,7 +106,7 @@ function HpvChoice<T extends string>({
           Elegí una opción
         </option>
         {options.map((x) => (
-          <option key={x}>{x}</option>
+          <option key={x} value={x}>{x.replace(/HPV/g, "VPH")}</option>
         ))}
       </select>
     </label>
@@ -160,6 +160,37 @@ function relative(date: string, today: string) {
   if (d < 0) return "Pasado";
   if (d < 60) return `En ${d} días`;
   return `En ${Math.round(d / 30)} meses`;
+}
+
+/** Reuse the real agenda editor from Hoy without introducing a new data format or form. */
+export function AgendaControlDialog({
+  state,
+  today,
+  original,
+  close,
+}: {
+  state: AppState;
+  today: string;
+  original: Control | undefined;
+  close: () => void;
+}) {
+  const [draft, setDraft] = useState<Appointment>();
+  if (draft) return <CalendarDraft appointment={draft} close={close} />;
+  return (
+    <ControlSheet title={original ? "Editar control" : "Agregar consulta"} cancel={close}>
+      <ControlForm
+        defaultType="Consulta ginecológica"
+        original={original}
+        topic={undefined}
+        today={today}
+        settings={state.settings}
+        onDone={(appointment) => {
+          if (appointment) setDraft(appointment);
+          else close();
+        }}
+      />
+    </ControlSheet>
+  );
 }
 
 export function Controls({
@@ -235,7 +266,7 @@ export function Controls({
         </>
       )}
       {hpv && state.controls.some((c) => c.topic === "vph" && !groupFor(c.type)) && (
-        <p className="hint">Los registros anteriores de otros tipos siguen en Salud → Mi agenda.</p>
+        <p className="hint">Los registros anteriores de otros tipos siguen en Hoy → Mi agenda.</p>
       )}
       {topic && !hpv && (
         <button className="secondary" onClick={() => setAdding(true)}>
@@ -250,7 +281,7 @@ export function Controls({
       ) : (
         <SectionHeading
           id="controls"
-          title={topic ? "Consultas y tratamientos" : "Mi agenda"}
+          title={topic ? "Consultas y tratamientos" : "Turnos y controles"}
           action={
             !topic && (
               <button type="button" onClick={() => setAdding(true)} className={buttonStyles.ghost}>
@@ -583,7 +614,7 @@ function ControlForm({
         {group === "Vacunas" ? (
           <>
             <HpvChoice
-              label="Vacuna contra el HPV"
+              label="Vacuna contra el VPH"
               options={HPV_VACCINES}
               value={hpvVaccine}
               onChange={setVaccine}
@@ -777,7 +808,7 @@ function ControlForm({
             onChange={(e) => setArea((e.target.value || undefined) as Control["topic"])}
           >
             <option value="">Según el tipo de estudio</option>
-            {(groupFor(type) || area === "vph") && <option value="vph">HPV</option>}
+            {(groupFor(type) || area === "vph") && <option value="vph">VPH</option>}
             <option value="endometriosis">Endometriosis</option>
             <option value="general">Solo agenda general</option>
           </select>

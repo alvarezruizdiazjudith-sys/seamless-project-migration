@@ -1,5 +1,6 @@
 import { Security } from "./security";
-import { preferences } from "@/lib/actions";
+import { preferences, setFollowup } from "@/lib/actions";
+import { selectedTopics, topics } from "@/lib/follow-up";
 import { Hero } from "../garden";
 import { useLayoutEffect, useRef, useState } from "react";
 import { Pencil, ClipboardList, ChevronRight } from "lucide-react";
@@ -36,6 +37,7 @@ export function ProfileView() {
   if (!state?.profile) return null;
   const profile = state.profile;
   const paused = state.settings?.paused ?? profile.cycleRegularity === "none";
+  const selected = selectedTopics(profile);
 
   const answers = Object.fromEntries(
     Object.entries(profile).filter(([k]) => k !== "completedAt"),
@@ -89,6 +91,31 @@ export function ProfileView() {
         </button>
       </div>
       <Security state={state} />
+      <section aria-labelledby="followup-settings">
+        <h2 className="kicker" id="followup-settings">Mis seguimientos</h2>
+        <div className="inset-list">
+          {topics.map((topic) => {
+            const active = selected.includes(topic);
+            return (
+              <button
+                key={topic}
+                type="button"
+                className="setting followup-switch"
+                role="switch"
+                aria-checked={active}
+                aria-describedby="followup-help"
+                onClick={() => setFollowup(topic, !active)}
+              >
+                {topic === "vph" ? "VPH" : "Endometriosis"}
+                <strong aria-hidden>{active ? "Activo" : "Oculto"}</strong>
+              </button>
+            );
+          })}
+        </div>
+        <p className="hint mt-2" id="followup-help">
+          Elegí qué pestañas querés ver. Ocultarlas no borra tus registros; podés volver a activarlas cuando quieras.
+        </p>
+      </section>
       <section>
         <h2 className="kicker">Preferencias</h2>
         <div className="inset-list">
@@ -140,7 +167,7 @@ export function ProfileView() {
           </details>
         </div>
       </section>
-      <p className="hint">ATHENE 2.3.3 · Versión de prueba</p>
+      <p className="hint">ATHENE 2.3.10 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>

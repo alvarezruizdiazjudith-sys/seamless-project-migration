@@ -2701,3 +2701,126 @@ main[data-onboarding-page] {
       radial-gradient(ellipse 25vw 40vh at 30% 50%, var(--wash), transparent), var(--background);
   }
 }
+
+/* Agenda protagonista y barra de seguimientos elegidos. Se conservan los
+   lavados radiales, degradados y las ilustraciones de los temas existentes. */
+.garden .dock > div {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+.garden .dock[data-count="3"] > div {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.garden .dock[data-count="4"] > div {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.garden .dock a {
+  min-width: 0;
+  min-height: 56px;
+  font-size: clamp(0.72rem, 3.25vw, 0.78rem);
+}
+.garden .dock a span {
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.14;
+  text-align: center;
+}
+.garden .mast .top-tools :is(button, a) {
+  min-width: 48px;
+  min-height: 48px;
+}
+.garden[data-detail] .mast {
+  position: static;
+  background: none;
+  backdrop-filter: none;
+  border: 0;
+}
+.garden[data-detail] > main {
+  padding-top: 4px;
+}
+.care-info-bar {
+  justify-content: flex-end;
+}
+.care-info-bar button,
+.garden .care-segments button,
+.followup-switch {
+  min-height: 48px;
+}
+.home-section-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+.home-section-link,
+.agenda-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 48px;
+  color: var(--primary);
+}
+.home-agenda-empty {
+  padding: 14px 0;
+}
+.home-stamp {
+  flex: none;
+  min-width: 44px;
+  display: grid;
+  justify-items: center;
+  color: var(--primary);
+  line-height: 1.15;
+}
+.home-stamp b {
+  font-size: 1.5rem;
+}
+.home-stamp span {
+  font-size: 0.78rem;
+  text-transform: uppercase;
+}
+.home-cycle {
+  margin-top: 14px;
+}
+.home-week-heading {
+  margin-bottom: 8px;
+}
+.home-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0;
+  padding: 4px;
+  border-radius: var(--group-radius);
+  background: var(--surface);
+}
+.garden .home-week button {
+  min-width: 0;
+  min-height: 48px;
+}
+@media (max-width: 384px) {
+  .home-week {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.garden .home-support {
+  margin-top: 4px;
+  background: linear-gradient(120deg, var(--lilac-tint), transparent 75%), var(--surface);
+}
+.support-botanical img.botanical {
+  width: 50px;
+  height: 50px;
+  flex: none;
+}
+.garden .inset-list > .support-short:first-child > .directory-link {
+  border-top: 0;
+}
+.agenda-back {
+  align-self: flex-start;
+}
+.garden .health-page .garden-hero h1 {
+  font-size: clamp(1.7rem, 8vw, 2.2rem);
+}
+.garden .mast .top-tools {
+  margin-left: auto;
+}

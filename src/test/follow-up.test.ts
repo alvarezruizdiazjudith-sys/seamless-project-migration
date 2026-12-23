@@ -1,11 +1,22 @@
 import { describe, expect, it } from "vitest";
-import { belongsTo, orderTopics, painHistory } from "@/lib/follow-up";
+import { belongsTo, orderTopics, painHistory, selectedTopics } from "@/lib/follow-up";
 import { emptyAnswers, type Control } from "@/lib/types";
 import { parseState } from "@/lib/schema";
 const base = { ...emptyAnswers, completedAt: "2024-01-01" };
 const record: Control = { id: "pap", type: "PAP", date: "2024-02-29", note: "" };
 const day = { symptoms: [], mood: null, energy: null };
 describe("Seguimientos de salud", () => {
+  it("shows only explicitly selected goals, independent of other medical answers", () => {
+    expect(selectedTopics(base)).toEqual([]);
+    const diagnosed = { ...base, hpv: "antecedente", endometriosis: "sospecha" };
+    expect(selectedTopics(diagnosed)).toEqual([]);
+    expect(selectedTopics({ ...base, goals: ["vph"] })).toEqual(["vph"]);
+    expect(selectedTopics({ ...base, goals: ["endometriosis"] })).toEqual(["endometriosis"]);
+    expect(selectedTopics({ ...base, goals: ["endometriosis", "vph", "vph", "ciclo"] })).toEqual([
+      "vph",
+      "endometriosis",
+    ]);
+  });
   it("keeps both topics discoverable, including without a diagnosis", () => {
     expect(orderTopics(base)).toEqual(["vph", "endometriosis"]);
     expect(orderTopics({ ...base, goals: ["endometriosis"] })).toEqual(["endometriosis", "vph"]);

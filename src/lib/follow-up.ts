@@ -6,6 +6,11 @@ import { rankModules } from "./personalization";
 export const topics = ["vph", "endometriosis"] as const;
 export type Topic = (typeof topics)[number];
 
+/** Only explicit goals activate tabs. Answers about diagnoses or symptoms are not consent. */
+export function selectedTopics(profile: Pick<Profile, "goals">): Topic[] {
+  return topics.filter((topic) => profile.goals.includes(topic));
+}
+
 export function orderTopics(profile: Profile): Topic[] {
   const first = rankModules(profile).find((m) => m.id === "vph" || m.id === "endometriosis");
   return first?.id === "endometriosis" ? ["endometriosis", "vph"] : [...topics];
@@ -54,11 +59,11 @@ export function painHistory(entries: AppState["entries"], today: string, days: n
 
 export function controlLabel(c: Control) {
   if (c.type === "Vacunación" && c.hpvVaccine)
-    return ["Vacuna HPV", c.hpvVaccine, c.hpvDose].filter(Boolean).join(" · ");
-  if (c.type === "Consulta ginecológica" && c.hpvReason) return "Consulta · " + c.hpvReason;
+    return ["Vacuna VPH", c.hpvVaccine, c.hpvDose].filter(Boolean).join(" · ");
+  if (c.type === "Consulta ginecológica" && c.hpvReason) return "Consulta · " + c.hpvReason.replace(/HPV/g, "VPH");
   return typeLabel(c.type);
 }
 
 export function typeLabel(type: Control["type"]) {
-  return type === "Test de VPH" ? "Test de HPV" : type;
+  return type;
 }

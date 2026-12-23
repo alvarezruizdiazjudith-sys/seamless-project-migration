@@ -2,6 +2,7 @@ import { useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Check, Lock } from "lucide-react";
 import { QUESTIONS, type Question } from "@/lib/onboarding";
 import { rankModules } from "@/lib/personalization";
+import { selectedTopics } from "@/lib/follow-up";
 import { saveProfile } from "@/lib/actions";
 import { emptyAnswers, type Answers } from "@/lib/types";
 import { cn } from "@/lib/cn";
@@ -372,7 +373,10 @@ function Summary({
   onFinish: () => void;
   editing: boolean;
 }) {
-  const top = rankModules({ ...answers, completedAt: "" }).slice(0, 3);
+  const selected = selectedTopics(answers);
+  const top = rankModules({ ...answers, completedAt: "" })
+    .filter((m) => (m.id === "vph" || m.id === "endometriosis" ? selected.includes(m.id) : true))
+    .slice(0, 3);
   return (
     <main
       data-onboarding-page
@@ -401,6 +405,11 @@ function Summary({
             </li>
           ))}
         </ol>
+        <p className="hint">
+          Pestañas: Hoy, Calendario y Diario
+          {selected.map((topic) => topic === "vph" ? ", VPH" : ", Endometriosis").join("")}.
+          Podés cambiar tus seguimientos desde Perfil.
+        </p>
         <div className="survey-actions">
           <button type="button" onClick={onFinish} className={buttonStyles.primary}>
             {editing ? "Guardar cambios" : "Entrar a ATHENE"}
