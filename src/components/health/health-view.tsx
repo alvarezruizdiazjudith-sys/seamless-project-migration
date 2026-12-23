@@ -1,6 +1,7 @@
 import { useAppState } from "@/lib/storage";
 import { useToday } from "@/lib/use-today";
-import { READINGS } from "@/lib/library";
+import { PersonalHealth } from "./personal-health";
+import { READINGS, readingsFor } from "@/lib/library";
 import { Link, useLocation } from "@tanstack/react-router";
 import { CarePaths, CareDetail } from "./care-paths";
 import { ClipboardList, BookOpen, CalendarDays, ChevronLeft } from "lucide-react";
@@ -15,6 +16,7 @@ export function HealthView() {
     today = useToday();
   const hash = useLocation({ select: (l) => l.hash });
   if (!state?.profile) return null;
+  const recommended = readingsFor(state.profile);
   const topic = hash.replace(/^oms-/, "");
   if (topic === "vph" || topic === "endometriosis")
     return <CareDetail key={topic} topic={topic} state={state} today={today} />;
@@ -29,6 +31,7 @@ export function HealthView() {
           </Link>
           <MedicalDirectory context="health" />
           <PsychologistDirectory context="health" />
+          <PersonalHealth state={state} today={today} />
         </div>
       </div>
     );
@@ -41,6 +44,7 @@ export function HealthView() {
       </Link>
       <Hero title="Mi agenda" caption="Estudios y consultas" flower="crisantemo" />
       <Controls state={state} today={today} />
+      <div className="inset-list"><PersonalHealth state={state} today={today} /></div>
       <div className="inset-list"><MedicalDirectory context="health" /></div>
       <div className="inset-list health-tools">
         <details className="fold">
@@ -55,7 +59,7 @@ export function HealthView() {
             <BookOpen aria-hidden />
             Biblioteca de salud
           </summary>
-          <ReadingList readings={READINGS} />
+          <ReadingList readings={[...recommended, ...READINGS.filter(r => !recommended.some(x => x.id === r.id))]} />
         </details>
       </div>
     </div>

@@ -57,7 +57,7 @@ with sync_playwright() as pw:
         )
         p.clock.set_fixed_time("2026-12-19T15:00:00Z")
         p.add_init_script(
-            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(dark){(window.themeLog ??= []).push(dark)},calendar(d){(window.calendars??=[]).push(d)},reminders(config,ask){if(ask)window.requested=true;else window.notices=config},permitted(){return true},backup(s){window.saved=s},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
+            """window.Athene={lockEnabled(){return false},toggleLock(){},tap(){},motionEnabled(){return true},theme(dark){(window.themeLog ??= []).push(dark)},calendar(d){(window.calendars??=[]).push(d)},reminders(config,ask){if(ask)window.requested=true;else window.notices=config},permitted(){return true},backup(s){window.saved=s},saveFile(name,mime,data){window.exported={name,mime,data}},seal(s){return btoa(unescape(encodeURIComponent(s)))},open(s){return decodeURIComponent(escape(atob(s)))}}"""
         )
         p.goto(url)
         return p
@@ -1052,5 +1052,32 @@ with sync_playwright() as pw:
         )
         p.close()
 
+    p = new()
+    put(json.dumps(old))
+    p.get_by_role("button", name="Mi salud", exact=False).click()
+    btn("Agregar contacto")
+    p.get_by_label("Nombre", exact=True).fill("Profesional de prueba")
+    p.get_by_label("Especialidad", exact=True).fill("Ginecología")
+    btn("Guardar contacto")
+    p.get_by_text("Profesional de prueba", exact=True).wait_for()
+    btn("Estudios")
+    btn("Agregar estudio")
+    p.get_by_label("Nombre", exact=True).fill("Informe de prueba")
+    p.locator("dialog.personal-health input[type=file]").set_input_files({
+        "name":"prueba.pdf", "mimeType":"application/pdf", "buffer":b"%PDF-1.4\n%%EOF\n"
+    })
+    btn("Guardar estudio")
+    p.get_by_text("Informe de prueba", exact=True).wait_for()
+    assert state()["documents"][0]["file"]["mime"] == "application/pdf"
+    assert state()["careTeam"][0]["name"] == "Profesional de prueba"
+    btn("Historia")
+    p.get_by_text("Informe de prueba", exact=True).wait_for()
+    btn("Estadísticas")
+    p.get_by_text("Dolor medio", exact=True).wait_for()
+    btn("Cerrar mi salud")
+    p.reload()
+    assert state()["documents"][0]["title"] == "Informe de prueba"
+    p.close()
+    print("Personal health: contacts, encrypted study, history and analytics OK", flush=True)
     b.close()
 

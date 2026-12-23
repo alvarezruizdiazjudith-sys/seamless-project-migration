@@ -4,6 +4,7 @@ import type { AppState } from "@/lib/types";
 import { addDays, formatDayMonth, isISODate } from "@/lib/dates";
 import { controlLabel, belongsTo, pelvicSymptoms, type Topic } from "@/lib/follow-up";
 import { Chip } from "../primitives";
+import { exportHealthFile, summaryPdf } from "@/lib/personal-health";
 
 const fields = [
   "Sangrado",
@@ -171,6 +172,10 @@ export function Consultation({
             Información registrada por la usuaria. Los días sin datos no indican ausencia de
             síntomas.
           </p>
+          <button className="cta" disabled={!summary.length} onClick={() => {
+            if (window.confirm("El PDF no está cifrado. Guardalo en un lugar privado. ¿Continuar?"))
+              exportHealthFile(summaryPdf([from + " a " + until, ...summary, "Información registrada por la usuaria. Los días sin datos no indican ausencia de síntomas."]));
+          }}>Guardar PDF</button>
           <button className="cta sticky bottom-2" onClick={() => ref.current?.close()}>
             Cerrar resumen
           </button>

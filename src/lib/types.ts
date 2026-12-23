@@ -104,7 +104,12 @@ export type Control = {
   nextStep?: string;
 };
 
+export type CareContact = { id: string; name: string; specialty: string; institution: string; phone: string; note: string };
+export type StudyFile = { name: string; mime: "application/pdf" | "image/jpeg" | "image/png"; data: string };
+export type StudyDocument = { id: string; title: string; date: string; note: string; controlId?: string; file?: StudyFile };
 export type AppState = {
+  careTeam?: CareContact[];
+  documents?: StudyDocument[];
   version: 2;
   settings?: {
     paused?: boolean;
@@ -117,6 +122,8 @@ export type AppState = {
     time?: string;
     daily?: boolean;
     visits?: boolean;
+    hideHomeWeek?: boolean;
+    hideHomeCycle?: boolean;
   };
   profile: Profile | null;
   /** ISO dates on which a period started, sorted ascending. */

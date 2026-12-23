@@ -1,6 +1,6 @@
 import { diffDays, isISODate, todayISO } from "./dates";
 import { updateState } from "./storage";
-import type { AppState, Answers, Control, DailyEntry } from "./types";
+import type { AppState, Answers, Control, DailyEntry, CareContact, StudyDocument } from "./types";
 import type { Topic } from "./follow-up";
 
 const blankEntry: DailyEntry = { symptoms: [], mood: null, energy: null };
@@ -174,4 +174,26 @@ export function deleteEntry(date: string) {
     delete entries[date];
     return { ...s, entries };
   });
+}
+
+export function saveCareContact(contact: CareContact) {
+  return updateState(s => {
+    const items = (s.careTeam ?? []).filter(c => c.id !== contact.id);
+    if (!s.profile || !contact.name.trim() || items.length >= 200) return s;
+    return { ...s, careTeam: [...items, contact] };
+  });
+}
+export function deleteCareContact(id: string) {
+  return updateState(s => ({ ...s, careTeam: (s.careTeam ?? []).filter(c => c.id !== id) }));
+}
+export function saveStudyDocument(doc: StudyDocument) {
+  return updateState(s => {
+    const items = (s.documents ?? []).filter(c => c.id !== doc.id);
+    if (!s.profile || !doc.title.trim() || !isISODate(doc.date) || items.length >= 200 ||
+        items.reduce((n, d) => n + (d.file?.data.length ?? 0), doc.file?.data.length ?? 0) > 1400000) return s;
+    return { ...s, documents: [...items, doc] };
+  });
+}
+export function deleteStudyDocument(id: string) {
+  return updateState(s => ({ ...s, documents: (s.documents ?? []).filter(c => c.id !== id) }));
 }

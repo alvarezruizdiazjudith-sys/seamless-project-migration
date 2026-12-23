@@ -77,6 +77,19 @@ const store = z.strictObject({
       nextStep: text,
     }),
   ),
+  careTeam: z.array(z.strictObject({
+    id: z.string().min(1), name: z.string().min(1).max(150), specialty: z.string().max(200),
+    institution: z.string().max(200), phone: z.string().max(100), note: z.string().max(2000),
+  })).max(200).optional(),
+  documents: z.array(z.strictObject({
+    id: z.string().min(1), title: z.string().min(1).max(150), date, note: z.string().max(2000),
+    controlId: z.string().optional(),
+    file: z.strictObject({
+      name: z.string().min(1).max(150),
+      mime: z.enum(["application/pdf", "image/jpeg", "image/png"]),
+      data: z.string().min(4).max(1000000).regex(/^[A-Za-z0-9+/]+={0,2}$/),
+    }).optional(),
+  })).max(200).optional(),
   settings: z
     .strictObject({
       paused: z.boolean().optional(),
@@ -87,6 +100,8 @@ const store = z.strictObject({
       time: clock,
       daily: z.boolean().optional(),
       visits: z.boolean().optional(),
+      hideHomeWeek: z.boolean().optional(),
+      hideHomeCycle: z.boolean().optional(),
     })
     .optional(),
 });
@@ -95,7 +110,9 @@ export function parseState(raw: string): AppState {
   const sorted = data.periods.sort();
   if (
     new Set(sorted).size !== sorted.length ||
-    new Set(data.controls.map((c) => c.id)).size !== data.controls.length
+    new Set(data.controls.map((c) => c.id)).size !== data.controls.length ||
+    new Set(data.careTeam?.map((c) => c.id)).size !== (data.careTeam?.length ?? 0) ||
+    new Set(data.documents?.map((c) => c.id)).size !== (data.documents?.length ?? 0)
   )
     throw Error("Duplicados");
   for (const [start, end] of Object.entries(data.ends ?? {})) {
@@ -103,7 +120,9 @@ export function parseState(raw: string): AppState {
       next = sorted[i + 1];
     if (i < 0 || end < start || (next && next <= end)) throw Error("Fechas incompatibles");
   }
-  if (!data.profile && (sorted.length || data.controls.length || Object.keys(data.entries).length))
+  if ((data.documents ?? []).reduce((sum, d) => sum + (d.file?.data.length ?? 0), 0) > 1400000)
+    throw Error("Archivos demasiado grandes");
+  if (!data.profile && (sorted.length || data.controls.length || Object.keys(data.entries).length || data.careTeam?.length || data.documents?.length))
     throw Error("Falta el perfil");
   return { ...data, version: 2 } as AppState;
 }

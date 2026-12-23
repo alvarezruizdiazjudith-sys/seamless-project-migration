@@ -136,6 +136,8 @@ export function ProfileView() {
               Conservás tu historial y podés seguir registrando síntomas y sangrado.
             </p>
           )}
+          <button type="button" className="setting" role="switch" aria-checked={!state.settings?.hideHomeWeek} onClick={() => preferences({hideHomeWeek: !state.settings?.hideHomeWeek})}>Semana en Hoy <strong>{state.settings?.hideHomeWeek ? "Oculta" : "Visible"}</strong></button>
+          <button type="button" className="setting" role="switch" aria-checked={!state.settings?.hideHomeCycle} onClick={() => preferences({hideHomeCycle: !state.settings?.hideHomeCycle})}>Ciclo o diario en Hoy <strong>{state.settings?.hideHomeCycle ? "Oculto" : "Visible"}</strong></button>
           <details className="fold">
             <summary>Mis respuestas personales</summary>
             <section aria-labelledby="answers" className="flex flex-col gap-5">
@@ -168,7 +170,7 @@ export function ProfileView() {
           </details>
         </div>
       </section>
-      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.5.0 · Versión de prueba</p>
+      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.6.0 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>

@@ -3146,3 +3146,31 @@ main[data-onboarding-page] {
 .medical-filter-sheet > .hint { margin:0 0 12px; }
 .medical-filter-sheet .medical-external { width:100%; justify-content:center; }
 @media(max-width:360px) { .medical-chip { padding-inline:8px; } .medical-hero { grid-template-columns:minmax(0,1fr) 58px; } }
+
+/* Personal health: same palette and gradients as the directory. */
+dialog.personal-health { position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; padding:0; border:0; overflow-y:auto; overscroll-behavior:contain; background:radial-gradient(ellipse 80% 210px at 100% 0,var(--accent),transparent),var(--background); color:var(--foreground); }
+.personal-wrap { max-width:640px; margin:auto; padding:20px 18px max(28px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:14px; }
+.personal-header { display:flex; align-items:center; min-height:82px; gap:8px; }
+.personal-header div { flex:1; }
+.personal-header h1 { font-size:1.8rem; line-height:1.2; }
+.personal-header .botanical { width:75px; height:78px; object-fit:contain; }
+.personal-close { align-self:flex-start; width:44px; height:44px; display:grid; place-items:center; color:var(--primary); }
+.personal-tabs { display:flex; flex-wrap:wrap; border-radius:20px; background:var(--muted); padding:4px; gap:4px; }
+.personal-tabs button { min-height:44px; flex:1; padding:6px 8px; font-size:.82rem; border-radius:16px; color:var(--foreground); }
+.personal-tabs button[aria-pressed=true] { background:var(--surface); color:var(--primary); font-weight:700; box-shadow:0 2px 6px #0001; }
+.personal-card { border-radius:20px; background:var(--surface); color:var(--foreground); padding:16px; overflow-wrap:anywhere; }
+.personal-card h2 { font-size:1.09rem; margin-bottom:4px; }
+.personal-card label { display:flex; flex-direction:column; gap:5px; }
+.personal-search { display:flex; align-items:center; border-radius:16px; background:var(--muted); padding:3px 12px; gap:8px; color:var(--muted-foreground); }
+.personal-search input { flex:1; background:transparent; border:0; min-width:0; min-height:44px; }
+.personal-actions { display:flex; flex-wrap:wrap; align-items:center; gap:12px; padding-top:8px; }
+.personal-actions button,.personal-secondary { min-height:44px; color:var(--primary); font-weight:600; display:inline-flex; align-items:center; gap:5px; }
+.personal-timeline { display:grid; gap:10px; border-inline-start:2px solid var(--border); padding-left:12px; }
+.personal-metrics { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:8px; }
+.personal-metrics .personal-card { display:grid; padding:12px 9px; gap:5px; }
+.personal-metrics strong { font-size:1.15rem; }
+.personal-metrics small { color:var(--muted-foreground); }
+.personal-bar { display:grid; align-items:center; grid-template-columns:auto minmax(30px,1fr) auto; gap:8px; font-size:.85rem; }
+.personal-bar progress { width:100%; height:10px; accent-color:var(--primary); }
+.symptom-bar { grid-template-columns:minmax(0,1fr) minmax(30px,1fr) auto; }
+@media (max-width:360px) { .personal-tabs button { flex-basis:40%; } .personal-metrics { grid-template-columns:1fr; } }

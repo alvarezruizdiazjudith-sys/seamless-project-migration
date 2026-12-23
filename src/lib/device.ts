@@ -8,6 +8,7 @@ export interface Device {
   reminders(config: string, request: boolean): void;
   permitted(): boolean;
   calendar?(dates: string): void;
+  saveFile?(name: string, mime: string, data: string): void;
 }
 export function device() {
   return typeof window === "undefined"

@@ -13,6 +13,7 @@ import {
 } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { Hero, Row } from "../garden";
+import { PersonalHealth } from "../health/personal-health";
 import { MedicalDirectory } from "../health/medical-directory";
 import { PsychologistDirectory } from "../health/psychologists";
 import { AgendaControlDialog } from "../health/controls";
@@ -102,7 +103,7 @@ export function HomeView() {
             </div>
           </section>
           {logButton}
-          <div className="inset-list home-cycle">
+          {!settings?.hideHomeCycle && <div className="inset-list home-cycle">
             {!paused ? (
               <Link className="row-link" to="/ciclo">
                 <Row
@@ -123,8 +124,8 @@ export function HomeView() {
                 <Row icon={<NotebookPen />} title="Tu diario" caption="Revisá tus últimos días" />
               </Link>
             )}
-          </div>
-          <section className="home-week-section" aria-labelledby="home-week-title">
+          </div>}
+          {!settings?.hideHomeWeek && <section className="home-week-section" aria-labelledby="home-week-title">
             <div className="home-week-top">
               <h2 id="home-week-title" className="home-week-heading">Últimos 7 días</h2>
               <Link className="home-week-link" to="/diario">
@@ -155,11 +156,12 @@ export function HomeView() {
                   ? "1 día con registro"
                   : days.length + " días con registros"}
             </p>
-          </section>
+          </section>}
           <div className="inset-list home-support">
             <MedicalDirectory context="home" />
             <PsychologistDirectory context="home" />
           </div>
+          <div className="inset-list"><PersonalHealth state={state} today={today} /></div>
         </>
       )}
       {day && <DayDialog state={state} date={day} close={() => set("")} />}

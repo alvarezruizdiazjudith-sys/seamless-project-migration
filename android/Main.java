@@ -16,6 +16,7 @@ import java.time.format.DateTimeFormatter;
 public class Main extends Activity {
   WebView web;
   String pending;
+  byte[] pendingFile;
   android.widget.FrameLayout box;
   static final String BASE = "https://appassets.androidplatform.net/";
 
@@ -367,11 +368,28 @@ public class Main extends Activity {
       writeFile(data, "athene-copia.athene");
     }
 
+    @JavascriptInterface
+    public void saveFile(String name, String mime, String data) {
+      if (locked || data == null || data.length() > 4000000 || name == null || name.length() > 150) return;
+      if (!("application/pdf".equals(mime) || "image/jpeg".equals(mime) || "image/png".equals(mime))) return;
+      runOnUiThread(() -> {
+        if (locked || pending != null || pendingFile != null) return;
+        try {
+          pendingFile = android.util.Base64.decode(data, android.util.Base64.DEFAULT);
+          startActivityForResult(new Intent(Intent.ACTION_CREATE_DOCUMENT)
+            .addCategory(Intent.CATEGORY_OPENABLE).setType(mime)
+            .putExtra(Intent.EXTRA_TITLE, name.replaceAll("[^\\p{L}\\p{N} ._-]", "_")), 4);
+        } catch (Exception e) {
+          pendingFile = null;
+          Toast.makeText(Main.this, "No se pudo abrir el selector de archivos", 1).show();
+        }
+      });
+    }
     private void writeFile(String data, String name) {
       if (locked) return;
       runOnUiThread(
           () -> {
-            if (locked || pending != null) return;
+            if (locked || pending != null || pendingFile != null) return;
             pending = data;
             try {
               startActivityForResult(
@@ -397,6 +415,18 @@ public class Main extends Activity {
     if (req == 3 && picker != null) {
       picker.onReceiveValue(WebChromeClient.FileChooserParams.parseResult(result, i));
       picker = null;
+      return;
+    }
+    if (req == 4) {
+      if (result == RESULT_OK && i != null && pendingFile != null) {
+        try (OutputStream o = getContentResolver().openOutputStream(i.getData())) {
+          o.write(pendingFile);
+          Toast.makeText(this, "Archivo guardado", 0).show();
+        } catch (Exception e) {
+          Toast.makeText(this, "No se pudo guardar", 1).show();
+        }
+      }
+      pendingFile = null;
       return;
     }
     if (req == 1 && result == RESULT_OK && i != null && pending != null) {
