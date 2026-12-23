@@ -1,10 +1,10 @@
 import { useAppState } from "@/lib/storage";
 import { useToday } from "@/lib/use-today";
 import { READINGS } from "@/lib/library";
-import { useLocation } from "@tanstack/react-router";
+import { Link, useLocation } from "@tanstack/react-router";
 import { CarePaths, CareDetail } from "./care-paths";
-import { ClipboardList, BookOpen } from "lucide-react";
-import { Hero } from "../garden";
+import { ClipboardList, BookOpen, CalendarDays, ChevronLeft } from "lucide-react";
+import { Hero, Row } from "../garden";
 import { Consultation } from "./consultation";
 import { PsychologistDirectory } from "./psychologists";
 import { Controls } from "./controls";
@@ -17,11 +17,27 @@ export function HealthView() {
   const topic = hash.replace(/^oms-/, "");
   if (topic === "vph" || topic === "endometriosis")
     return <CareDetail key={topic} topic={topic} state={state} today={today} />;
+  if (hash === "seguimientos" && state.settings?.discreet) {
+    return (
+      <div className="stack health-page">
+        <Hero title="Salud" caption="Mis seguimientos" flower="crisantemo" />
+        <CarePaths profile={state.profile} />
+        <div className="inset-list">
+          <Link className="row-link" to="/salud">
+            <Row icon={<CalendarDays />} title="Mi agenda" caption="Turnos y controles" />
+          </Link>
+          <PsychologistDirectory context="health" />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="stack health-page">
-      <Hero title="Mis seguimientos" caption="Estudios, síntomas y consultas" flower="crisantemo" />
-      <CarePaths profile={state.profile} />
-      <PsychologistDirectory context="health" />
+      <Link className="agenda-back" to={state.settings?.discreet ? "/salud" : "/"} hash={state.settings?.discreet ? "seguimientos" : ""}>
+        <ChevronLeft aria-hidden size={20} />
+        {state.settings?.discreet ? "Salud" : "Hoy"}
+      </Link>
+      <Hero title="Mi agenda" caption="Estudios y consultas" flower="crisantemo" />
       <Controls state={state} today={today} />
       <div className="inset-list health-tools">
         <details className="fold">

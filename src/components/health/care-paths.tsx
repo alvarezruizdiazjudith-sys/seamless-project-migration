@@ -1,8 +1,8 @@
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ChevronLeft, ChevronRight, Info, ClipboardList, BookOpen, Link2 } from "lucide-react";
+import { ChevronRight, Info, ClipboardList, BookOpen, Link2 } from "lucide-react";
 import type { AppState, Profile } from "@/lib/types";
-import { orderTopics, type Topic } from "@/lib/follow-up";
+import { selectedTopics, type Topic } from "@/lib/follow-up";
 import { READINGS } from "@/lib/library";
 import { Botanical } from "../botanical";
 import { PsychologistDirectory } from "./psychologists";
@@ -13,7 +13,7 @@ import { Consultation } from "./consultation";
 
 const paths = {
   vph: {
-    title: "HPV",
+    title: "VPH",
     flower: "magnolia",
     line: "Estudios y resultados",
     intro:
@@ -28,13 +28,27 @@ const paths = {
 } as const;
 
 export function CarePaths({ profile, compact = false }: { profile: Profile; compact?: boolean }) {
+  const selected = selectedTopics(profile);
+  if (!selected.length) {
+    return (
+      <div className="inset-list">
+        <Link className="row-link" to="/perfil">
+          <span className="flex-1">
+            <strong>Elegir mis seguimientos</strong>
+            <span className="hint block">Podés activar VPH o Endometriosis desde Perfil.</span>
+          </span>
+          <ChevronRight aria-hidden />
+        </Link>
+      </div>
+    );
+  }
   return (
     <nav
       className="care-paths"
       data-compact={compact || undefined}
       aria-label="Seguimientos de salud"
     >
-      {orderTopics(profile).map((id) => {
+      {selected.map((id) => {
         const info = paths[id];
         return (
           <Link key={id} to="/salud" hash={id} aria-label={info.title} data-topic={id}>
@@ -64,44 +78,9 @@ export function CareDetail({
   const vph = topic === "vph";
   const locationHash = useLocation({ select: (l) => l.hash });
   const [showInfo, setShowInfo] = useState(false);
-  const start = useRef<{ x: number; y: number } | null>(null);
-  const back = useRef<HTMLAnchorElement>(null);
   return (
-    <div
-      className="stack care-detail"
-      onTouchStart={(e) => {
-        const t = e.touches[0];
-        start.current =
-          t &&
-          e.touches.length === 1 &&
-          t.clientX < 32 &&
-          !(e.target as Element).closest("dialog,input,textarea,select,button,a,summary")
-            ? { x: t.clientX, y: t.clientY }
-            : null;
-      }}
-      onTouchCancel={() => {
-        start.current = null;
-      }}
-      onTouchEnd={(e) => {
-        const t = e.changedTouches[0],
-          from = start.current;
-        start.current = null;
-        if (
-          t &&
-          from &&
-          t.clientX - from.x > 85 &&
-          Math.abs(t.clientY - from.y) < 35 &&
-          !document.querySelector("dialog[open]")
-        )
-          back.current?.click();
-      }}
-    >
-      <div className="care-bar">
-        <Link ref={back} to="/salud" replace aria-label="Volver a Salud">
-          <ChevronLeft aria-hidden />
-          Salud
-        </Link>
-        <div id="save-slot" role="status" />
+    <div className="stack care-detail">
+      <div className="care-bar care-info-bar">
         <button
           aria-label="Información del seguimiento"
           aria-expanded={showInfo}
@@ -118,13 +97,17 @@ export function CareDetail({
       <header className="care-head" data-topic={topic}>
         <div>
           <h1 id="hello">{info.title}</h1>
-          <p className="hint">{vph ? "Mis controles" : "Mi seguimiento"}</p>
+          <p className="hint">{"Mi seguimiento"}</p>
         </div>
         <Botanical priority name={info.flower} />
       </header>
-      <PsychologistDirectory context={topic} />
       {!vph && <PainJournal state={state} today={today} />}
       <Controls state={state} today={today} topic={topic} />
+      {vph && (
+        <p className="hint control-note">
+          Un resultado positivo de VPH de alto riesgo no significa que tengas cáncer. Consultá con tu equipo de salud cómo seguir.
+        </p>
+      )}
       <h2 className="guide-title">Para tu consulta</h2>
       <div className="inset-list guide">
         <details className="fold">
@@ -143,16 +126,16 @@ export function CareDetail({
         <details className="fold">
           <summary>
             <BookOpen aria-hidden />
-            {vph ? "Test de HPV y PAP" : "¿Qué es la endometriosis?"}
+            {vph ? "Test de VPH y PAP" : "¿Qué es la endometriosis?"}
           </summary>
           {vph ? (
             <div className="stack">
               <p>
-                El test de HPV busca tipos del virus del papiloma humano de alto riesgo. El PAP
+                El test de VPH busca tipos del virus del papiloma humano de alto riesgo. El PAP
                 observa si hay cambios en las células del cuello uterino.
               </p>
               <p>
-                Un test de HPV positivo no significa que tengas cáncer. Muchas infecciones se
+                Un test de VPH positivo no significa que tengas cáncer. Muchas infecciones se
                 resuelven solas. Revisá el informe con tu equipo de salud para definir qué
                 seguimiento corresponde en tu caso.
               </p>

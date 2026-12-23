@@ -1,4 +1,15 @@
-# ATHENE 2.3.9 para Android
+# ATHENE 2.3.10 — candidata de actualización Android
+
+Código propuesto (versionCode 27). Aún no hay APK nueva firmada ni se han ejecutado las pruebas completas. Se mantienen el paquete Android, los formatos de datos y el flujo de firma original; la APK de la versión anterior que está en el repositorio no se modifica.
+
+- Hoy: registro del día, agenda protagonista (próximo turno, alta directa y acceso a la agenda completa), ciclo o diario, semana y bienestar emocional.
+- Hoy, Calendario y Diario permanecen en la barra. VPH y Endometriosis aparecen solamente si se eligieron como objetivos del cuestionario; Perfil → Mis seguimientos permite activarlos u ocultarlos sin borrar registros. La portada discreta mantiene un acceso neutral a Salud.
+- Se conservan las ilustraciones, los degradados y los temas claro y oscuro.
+- La actualización debe compilarse en el entorno Android original y firmarse con la misma clave de la APK instalada. Nunca subir el almacén de claves ni contraseñas al repositorio. Seguir [README de Android](README.md), verificar la firma y actualizar sin desinstalar. Probar primero con datos ficticios y copia cifrada.
+
+---
+
+## Documentación previa (2.3.9)
 
 Versión de prueba 26. Usá datos ficticios. La interfaz se inspira en iOS y conserva las ilustraciones de ATHENE. El paquete y el formato de datos siguen siendo los de 2.2.0.
 
@@ -66,3 +77,4 @@ Versión de prueba 26. Usá datos ficticios. La interfaz se inspira en iOS y con
 ## Pruebas
 
 Para comparar versiones, ejecutá desde la raíz `ATHENE_PREVIOUS_APK=/ruta/ATHENE-2.3.8.apk python android/test_mobile.py` después de compilar. El recorrido usa los recursos del APK en Chromium con un puente simulado. En Android físico quedan por validar la actualización, el acceso a la clave local, TalkBack, el teclado, los gestos, las alarmas con la pantalla bloqueada y Google Calendar.
+

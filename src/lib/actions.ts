@@ -1,6 +1,7 @@
 import { diffDays, isISODate, todayISO } from "./dates";
 import { updateState } from "./storage";
 import type { AppState, Answers, Control, DailyEntry } from "./types";
+import type { Topic } from "./follow-up";
 
 const blankEntry: DailyEntry = { symptoms: [], mood: null, energy: null };
 
@@ -17,6 +18,17 @@ export function saveProfile(answers: Answers) {
       completedAt: new Date().toISOString(),
     },
   }));
+}
+
+/** Change visibility only; retain all records, settings, other answers and completedAt. */
+export function setFollowup(topic: Topic, active: boolean) {
+  return updateState((s) => {
+    if (!s.profile) return s;
+    const goals = active
+      ? [...new Set([...s.profile.goals, topic])]
+      : s.profile.goals.filter((goal) => goal !== topic);
+    return { ...s, profile: { ...s.profile, goals } };
+  });
 }
 
 export function overlaps(state: AppState, date: string) {

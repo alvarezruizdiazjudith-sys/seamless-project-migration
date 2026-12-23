@@ -22,18 +22,10 @@ const regions = [...new Set(psychologists.map((p) => p.region))].sort((a, b) =>
 
 type Context = "home" | "diary" | "health" | "vph" | "endometriosis";
 
-const introductions = {
-  health:
-    "Esperar un resultado o convivir con dolor puede ser difícil. Si querés hablar de lo que te pasa, en ATHENE reunimos opciones de atención psicológica en Argentina.",
-  vph: "Un resultado positivo de HPV de alto riesgo no significa que tengas cáncer. Consultá con tu equipo de salud cómo seguir.",
-  endometriosis:
-    "Cuando el dolor cambia tus planes, también puede afectar tu ánimo y tus vínculos. Si te sirve, podés buscar apoyo psicológico mientras seguís con tu atención médica.",
-};
-
 function FirstContact({ context }: { context: Context }) {
   const question =
     context === "vph"
-      ? "¿Tenés experiencia acompañando a personas con HPV que sienten ansiedad por los controles o tienen dudas sobre cómo hablarlo en pareja?"
+      ? "¿Tenés experiencia acompañando a personas con VPH que sienten ansiedad por los controles o tienen dudas sobre cómo hablarlo en pareja?"
       : context === "endometriosis"
         ? "¿Trabajás con personas que viven con endometriosis o dolor persistente? Me gustaría hablar de cómo afecta mi día a día."
         : "Estoy buscando un espacio para hablar de cómo me siento. ¿Cómo trabajás y qué opciones de atención ofrecés?";
@@ -57,7 +49,7 @@ function FirstContact({ context }: { context: Context }) {
 }
 
 export function PsychologistDirectory({ context }: { context: Context }) {
-  const compact = context === "home" || context === "diary";
+  const botanicalEntry = context === "home" || context === "health";
   const favorites = useAppState()?.settings?.favorites ?? [];
   const [opened, setOpened] = useState(0);
   const [only, filter] = useState(false);
@@ -81,22 +73,7 @@ export function PsychologistDirectory({ context }: { context: Context }) {
     return () => window.removeEventListener("athene-back", back);
   }, []);
   return (
-    <div className={compact ? "support-short" : "support-card"}>
-      {!compact && (
-        <>
-          <h2>
-            <HeartHandshake aria-hidden />
-            Bienestar emocional
-          </h2>
-          <p>{introductions[context]}</p>
-          {context === "vph" && (
-            <p>
-              Sabemos que la espera puede generar ansiedad o dudas sobre tu intimidad. Por eso en
-              ATHENE reunimos opciones de apoyo psicológico.
-            </p>
-          )}
-        </>
-      )}
+    <div className={botanicalEntry ? "support-short support-botanical" : "support-short"}>
       <button
         type="button"
         aria-haspopup="dialog"
@@ -106,13 +83,10 @@ export function PsychologistDirectory({ context }: { context: Context }) {
         }}
         className="directory-link row-link"
       >
-        {compact && <HeartHandshake aria-hidden />}
+        {botanicalEntry ? <Botanical name="hibisco" /> : <HeartHandshake aria-hidden />}
         <span className="flex-1">
-          {compact && <strong>Bienestar emocional</strong>}
-          <span className={compact ? "hint block" : "block font-medium"}>
-            Directorio de psicólogos
-          </span>
-          {!compact && <span className="hint block">Presencial y online</span>}
+          <strong>Bienestar emocional</strong>
+          <span className="hint block">Directorio de psicólogos</span>
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-primary" />
       </button>

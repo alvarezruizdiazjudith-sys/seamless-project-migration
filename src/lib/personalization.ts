@@ -25,7 +25,7 @@ export type RankedModule = {
 const MODULES: Omit<RankedModule, "reason" | "score">[] = [
   {
     id: "vph",
-    title: "HPV",
+    title: "VPH",
     description: "Estudios, resultados y próximos controles",
     illustration: "camelia",
     to: "/salud",
@@ -106,11 +106,11 @@ export function rankModules(p: Profile): RankedModule[] {
     score.profesionales += 20;
     reason.vph =
       p.hpv === "actual"
-        ? "Indicaste un diagnóstico actual de HPV"
-        : "Indicaste antecedentes de HPV";
+        ? "Indicaste un diagnóstico actual de VPH"
+        : "Indicaste antecedentes de VPH";
   } else if (has("vph")) {
     score.vph += 70;
-    reason.vph = "Elegiste acompañar un diagnóstico de HPV";
+    reason.vph = "Elegiste seguir el tema de VPH";
   }
 
   if (p.endometriosis === "diagnosticada" || p.endometriosis === "sospecha") {
