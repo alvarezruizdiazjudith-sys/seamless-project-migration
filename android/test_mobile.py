@@ -839,6 +839,26 @@ with sync_playwright() as pw:
                 assert p.get_by_role("link", name="Ver agenda").is_visible()
                 assert p.locator(".home-agenda").bounding_box()["y"] < p.locator(".home-log").bounding_box()["y"]
                 assert p.locator(".dock a").evaluate_all("links => links.every(el => el.getBoundingClientRect().height >= 48 && el.getBoundingClientRect().width >= 44)")
+                support = p.locator(".home-support")
+                assert support.evaluate("""card => {
+                    const rows = [...card.querySelectorAll(':scope > div > button.directory-link')];
+                    if (rows.length !== 2) return false;
+                    const css = getComputedStyle(card);
+                    const [first, second] = rows;
+                    const a = first.querySelector(':scope > span').getBoundingClientRect();
+                    const b = second.querySelector(':scope > span').getBoundingClientRect();
+                    const arrowA = first.lastElementChild.getBoundingClientRect();
+                    const arrowB = second.lastElementChild.getBoundingClientRect();
+                    return css.backgroundImage.includes('linear-gradient') &&
+                        rows.every(row => getComputedStyle(row).backgroundColor === 'rgba(0, 0, 0, 0)' &&
+                            row.getBoundingClientRect().height >= 76 &&
+                            row.scrollWidth <= row.clientWidth + 1) &&
+                        Math.abs(a.x - b.x) < 1 &&
+                        Math.abs(arrowA.x - arrowB.x) < 1 &&
+                        parseFloat(getComputedStyle(first).borderTopWidth) === 0 &&
+                        parseFloat(getComputedStyle(second).borderTopWidth) > 0 &&
+                        card.getBoundingClientRect().top - document.querySelector('.home-week-section').getBoundingClientRect().bottom >= 12;
+                }"""), (w, h, "aligned directory rows")
                 week = p.locator(".home-week-section")
                 assert week.get_by_role("link", name="Ver diario").is_visible()
                 dates = week.locator(".home-week button")

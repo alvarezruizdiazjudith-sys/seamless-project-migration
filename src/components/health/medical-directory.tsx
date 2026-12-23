@@ -56,7 +56,7 @@ export function MedicalDirectory({ context }: { context: Context }) {
         <Stethoscope aria-hidden />
         <span className="flex-1">
           <strong>Especialistas</strong>
-          <span className="hint block">{context === "vph" ? "Tracto genital inferior y VPH" : context === "endometriosis" ? "Endometriosis y dolor pélvico" : "Ginecología y equipos especializados"}</span>
+          <span className="hint block">{context === "vph" ? "Tracto genital inferior y VPH" : context === "endometriosis" ? "Endometriosis y dolor pélvico" : "Ginecología y equipos médicos"}</span>
         </span>
         <ChevronRight aria-hidden className="size-5 shrink-0 text-primary" />
       </button>
