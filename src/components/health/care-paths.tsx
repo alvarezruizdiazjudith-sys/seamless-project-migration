@@ -164,6 +164,9 @@ export function CareDetail({
         </details>
       </div>
       <p className="hint control-note">Definí con tu profesional cuándo hacer cada control.</p>
+      <div className="inset-list">
+        <PsychologistDirectory context={topic} />
+      </div>
     </div>
   );
 }
