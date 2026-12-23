@@ -170,11 +170,18 @@ export function ProfileView() {
           </details>
         </div>
       </section>
-      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.6.0 · Versión de prueba</p>
+      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.7.0 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>
           <ThemeToggle withLabels />
+          <div className="accessibility-settings">
+            <label htmlFor="athene-text-size">Tamaño del texto</label>
+            <select id="athene-text-size" value={state.settings?.textScale??"normal"} onChange={e=>preferences({textScale:e.target.value as "normal"|"large"|"extra"})}>
+              <option value="normal">Habitual</option><option value="large">Grande</option><option value="extra">Extra grande</option>
+            </select>
+            <button className="setting" type="button" role="switch" aria-checked={!!state.settings?.extraContrast} onClick={()=>preferences({extraContrast:!state.settings?.extraContrast})}>Mayor contraste <strong>{state.settings?.extraContrast?"Activo":"Inactivo"}</strong></button>
+          </div>
           <FeedbackSettings />
         </div>
       </section>

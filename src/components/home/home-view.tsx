@@ -103,6 +103,7 @@ export function HomeView() {
             </div>
           </section>
           {logButton}
+          <PersonalHealth state={state} today={today} tiles />
           {!settings?.hideHomeCycle && <div className="inset-list home-cycle">
             {!paused ? (
               <Link className="row-link" to="/ciclo">
@@ -161,7 +162,6 @@ export function HomeView() {
             <MedicalDirectory context="home" />
             <PsychologistDirectory context="home" />
           </div>
-          <div className="inset-list"><PersonalHealth state={state} today={today} /></div>
         </>
       )}
       {day && <DayDialog state={state} date={day} close={() => set("")} />}

@@ -22,6 +22,7 @@ import { emptyAnswers } from "@/lib/types";
 import { selectedTopics, topics } from "@/lib/follow-up";
 import { Backup, Recovery } from "./profile/security";
 import { Botanical } from "./botanical";
+import { GlobalSearch } from "./global-search";
 
 const BASE_NAV = [
   { href: "/", hash: "", label: "Hoy", Icon: House },
@@ -95,7 +96,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const state = useAppState(),
     error = useStorageError();
   const path = useLocation({ select: (l) => l.pathname });
-  const hash = useLocation({ select: (l) => (l.pathname === "/salud" ? l.hash : "") });
+  const contentHash = useLocation({ select: (l) => l.hash });
+  const hash = path === "/salud" ? contentHash : "";
   const { resolvedTheme, setTheme } = useTheme();
   const dark = resolvedTheme === "dark";
   const navigate = useNavigate();
@@ -107,8 +109,8 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const profileOpen = path === "/perfil";
   useEffect(() => {
     const item = NAV.find((i) => i.href === path);
-    if (item && !profileOpen) previous.current = { to: item.href, hash };
-  }, [profileOpen, path, hash]);
+    if (item && !profileOpen) previous.current = { to: item.href, hash: path === "/diario" ? contentHash : hash };
+  }, [profileOpen, path, hash, contentHash]);
   const topic = detail ? hash.replace(/^oms-/, "") : "";
   const activeTopic = detail ? topic : hash;
   const selected = state?.profile ? selectedTopics(state.profile) : [];
@@ -122,7 +124,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const visibleNav = discreetNav
     ? [...BASE_NAV, DISCREET_NAV]
     : [...BASE_NAV, ...FOLLOWUP_NAV.filter((item) => selected.includes(item.hash))];
-  const pageTitle = active?.label ?? (path === "/salud" ? "Mi agenda" : "Perfil");
+  const pageTitle = active?.label ?? (path === "/salud" ? (/^mi[s]?-(equipo|estudios|historia|estadisticas)/.test(hash) ? "Mi salud" : "Mi agenda") : "Perfil");
   useEffect(() => {
     if (!state?.profile) return;
     device()?.reminders?.(
@@ -131,6 +133,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     );
   }, [state?.settings, state?.controls, state?.profile]);
   const loaded = !!state?.profile;
+  useEffect(()=>{
+    document.documentElement.dataset["textScale"] = state?.settings?.textScale ?? "normal";
+    document.documentElement.toggleAttribute("data-extra-contrast", !!state?.settings?.extraContrast);
+  },[state?.settings?.textScale,state?.settings?.extraContrast]);
   useEffect(() => {
     const name = pageTitle;
     if (loaded) {
@@ -138,7 +144,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
       document.querySelector<HTMLElement>("#contenido")?.focus({ preventScroll: true });
       window.scrollTo(0, 0);
     }
-  }, [path, hash, loaded, pageTitle]);
+  }, [path, contentHash, loaded, pageTitle]);
   if (!state) return <div role="status">Cargando ATHENE…</div>;
   if (recoveryRequired()) return <Recovery />;
   if (!state.profile) return <Welcome />;
@@ -164,6 +170,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
             {path === "/diario" && <span className="page-name">{pageTitle}</span>}
             <div id="save-slot" role="status" />
             <div className="top-tools">
+              <GlobalSearch state={state} />
               <button
                 onClick={() => setTheme(dark ? "light" : "dark")}
                 aria-label={dark ? "Tema claro" : "Tema oscuro"}
@@ -202,7 +209,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
           </p>
         )}
       </header>
-      <main id="contenido" key={path + hash} tabIndex={-1}>
+      <main id="contenido" key={path + contentHash} tabIndex={-1}>
         {children}
       </main>
       {!profileOpen && (

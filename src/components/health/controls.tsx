@@ -201,10 +201,12 @@ export function Controls({
   state,
   topic,
   today,
+  targetId,
 }: {
   state: AppState;
   topic?: Topic;
   today: string;
+  targetId?: string;
 }) {
   const [draft, setDraft] = useState<Appointment>();
   const [, refresh] = useState(0);
@@ -219,9 +221,9 @@ export function Controls({
   const hpv = topic === "vph";
   const [group, setGroup] = useState<Group>("Estudios");
   const current = groups[group];
-  const items = topic
+  const items = (topic
     ? state.controls.filter((c) => belongsTo(c, topic) && (!hpv || groupFor(c.type) === group))
-    : state.controls;
+    : state.controls).filter(c=>!targetId || c.id===targetId);
   const [onlyPending, filterPending] = useState(false);
   const pending = items.filter((c) => c.status === "Resultado pendiente");
   const filtered = onlyPending && pending.length ? pending : items;
@@ -355,7 +357,7 @@ export function Controls({
           )
         )}
         {past.length > 0 && (
-          <details open={topic ? true : undefined}>
+          <details open={topic || targetId ? true : undefined}>
             <summary className="min-h-11 cursor-pointer py-3 text-sm font-medium text-primary">
               Historial médico ({past.length})
             </summary>

@@ -1054,7 +1054,8 @@ with sync_playwright() as pw:
 
     p = new()
     put(json.dumps(old))
-    p.get_by_role("button", name="Mi salud", exact=False).click()
+    assert p.locator(".home-health").bounding_box()["y"] < p.locator(".home-week-section").bounding_box()["y"]
+    p.get_by_role("button", name="Mi equipo", exact=True).click()
     btn("Agregar contacto")
     p.get_by_label("Nombre", exact=True).fill("Profesional de prueba")
     p.get_by_label("Especialidad", exact=True).fill("Ginecología")
@@ -1077,6 +1078,22 @@ with sync_playwright() as pw:
     btn("Cerrar mi salud")
     p.reload()
     assert state()["documents"][0]["title"] == "Informe de prueba"
+    btn("Buscar en ATHENE")
+    p.get_by_role("searchbox", name="Buscar registros, secciones y especialistas").fill("informe de prueba")
+    p.get_by_role("button", name="Informe de prueba", exact=False).click()
+    p.locator(".personal-page").wait_for()
+    assert p.locator("[data-search-target=true]").get_by_text("Informe de prueba").count()==1
+    btn("Buscar en ATHENE")
+    p.get_by_role("searchbox", name="Buscar registros, secciones y especialistas").fill("Profesional de prueba")
+    p.get_by_role("button", name="Profesional de prueba", exact=False).click()
+    assert p.locator("[data-search-target=true]").get_by_text("Profesional de prueba").count()==1
+    nav("Hoy")
+    btn("Perfil") if p.get_by_role("button", name="Perfil", exact=True).count() else nav("Perfil")
+    p.get_by_label("Tamaño del texto", exact=True).select_option("large")
+    assert p.locator("html").get_attribute("data-text-scale")=="large"
+    p.get_by_role("switch",name="Mayor contraste",exact=False).click()
+    assert p.locator("html").get_attribute("data-extra-contrast") is not None
+    p.get_by_label("Tamaño del texto", exact=True).select_option("normal")
     p.close()
     print("Personal health: contacts, encrypted study, history and analytics OK", flush=True)
     b.close()

@@ -102,6 +102,8 @@ const store = z.strictObject({
       visits: z.boolean().optional(),
       hideHomeWeek: z.boolean().optional(),
       hideHomeCycle: z.boolean().optional(),
+      textScale: z.enum(["normal","large","extra"]).optional(),
+      extraContrast: z.boolean().optional(),
     })
     .optional(),
 });

@@ -11,7 +11,7 @@ type Context = "home" | "health" | MedicalTopic;
 const sectorLabel = (entry: MedicalEntry) => entry.sector === "publico" ? "Público" : entry.sector === "privado" ? "Privado" : "Atención a confirmar";
 const areaLabels = (entry: MedicalEntry, topic: MedicalTopic) => MEDICAL_AREAS[topic].filter(([id]) => entry.areas.includes(id)).map(([, label]) => label);
 
-export function MedicalDirectory({ context }: { context: Context }) {
+export function MedicalDirectory({ context, launchId }: { context: Context; launchId?: string }) {
   const state = useAppState();
   const today = useToday();
   const favorites = state?.settings?.favorites ?? [];
@@ -62,6 +62,13 @@ export function MedicalDirectory({ context }: { context: Context }) {
       cardTrigger.current = null;
     }
   }, [selected, opened]);
+  useEffect(() => {
+    if (!launchId) return;
+    const entry = medicalDirectory.find(e=>e.id===launchId);
+    if (entry && modal.current && !modal.current.open) {
+      setSelected(entry); setOpened(true); modal.current.showModal();
+    }
+  }, [launchId]);
   function clearFilters() { setProvince(""); setCity(""); setArea(""); setKind(""); setSector(""); }
   function open() {
     setTopic(defaultTopic); setQuery(""); clearFilters(); setOnly(false); setSort("relevancia"); setSelected(undefined); setLimit(20);

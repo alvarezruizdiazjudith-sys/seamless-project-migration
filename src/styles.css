@@ -3174,3 +3174,55 @@ dialog.personal-health { position:fixed; inset:0; margin:0; width:100%; height:1
 .personal-bar progress { width:100%; height:10px; accent-color:var(--primary); }
 .symptom-bar { grid-template-columns:minmax(0,1fr) minmax(30px,1fr) auto; }
 @media (max-width:360px) { .personal-tabs button { flex-basis:40%; } .personal-metrics { grid-template-columns:1fr; } }
+
+/* ATHENE 2.7: direct health navigation and local search. */
+.home-health { display:grid; gap:9px; margin:16px 0 18px; }
+.home-health-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+.garden .home-health-tile { display:flex; align-items:center; text-align:left; gap:9px; min-height:76px; border:1px solid var(--border); border-radius:18px; padding:10px 12px; background:linear-gradient(135deg,var(--accent),transparent 75%),var(--surface); min-width:0; }
+.home-health-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:13px; color:var(--primary); background:color-mix(in srgb,var(--surface) 65%,transparent); }
+.home-health-icon svg { width:20px; height:20px; }
+.home-health-tile strong { font-size:.88rem; line-height:1.28; flex:1; overflow-wrap:anywhere; }
+.home-health-arrow { flex:none; color:var(--primary); }
+.personal-page { padding:10px 0 20px; }
+.personal-card[data-search-target="true"] { border:2px solid var(--primary); }
+dialog.global-search-dialog { position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; padding:0; border:0; overflow-y:auto; overscroll-behavior:contain; background:radial-gradient(ellipse 85% 240px at 100% 0,var(--accent),transparent),var(--background); color:var(--foreground); }
+.global-search-wrap { max-width:640px; margin:0 auto; padding:18px 18px max(28px,env(safe-area-inset-bottom)); display:flex; flex-direction:column; gap:13px; }
+.global-search-wrap header { display:flex; align-items:center; justify-content:space-between; gap:8px; }
+.global-search-wrap header h1 { font-size:1.8rem; }
+.global-search-wrap .global-close { min-width:44px; min-height:44px; display:grid; place-items:center; color:var(--primary); }
+.global-search-field { display:flex; align-items:center; gap:8px; padding:4px 12px; border:1px solid var(--border); border-radius:18px; background:var(--surface); color:var(--muted-foreground); }
+.global-search-field input { flex:1; min-width:0; min-height:44px; border:0; background:transparent; color:var(--foreground); padding-inline:0; }
+.global-search-field>svg { flex:none; width:20px; height:20px; }
+.global-search-field button { flex:none; width:44px; height:44px; }
+.global-private-option { display:flex; align-items:center; gap:8px; min-height:44px; font-size:.85rem; color:var(--muted-foreground); }
+.global-private-option input { width:20px; height:20px; flex:none; accent-color:var(--primary); }
+.global-filters { display:flex; flex-wrap:wrap; gap:6px; }
+.garden .global-filters button { min-height:44px; padding:7px 11px; border:1px solid var(--border); background:var(--surface); border-radius:24px; font-size:.82rem; color:var(--foreground); }
+.garden .global-filters button[aria-pressed="true"] { border-color:var(--primary); color:var(--primary); background:var(--accent); font-weight:600; }
+.global-result-group { display:grid; gap:2px; }
+.garden .global-result-group h2 { font-size:1rem; padding:5px 0; }
+.garden .global-result { min-width:0; min-height:64px; width:100%; display:flex; justify-content:space-between; align-items:center; gap:9px; text-align:left; background:var(--surface); border-radius:12px; padding:12px; }
+.global-result>span { min-width:0; flex:1; display:grid; gap:3px; overflow-wrap:anywhere; }
+.global-result small { color:var(--muted-foreground); }
+.global-result svg { flex:none; color:var(--primary); }
+.global-empty { border-radius:18px; background:var(--surface); padding:20px; }
+.accessibility-settings { display:grid; gap:8px; padding:10px 0; }
+html[data-text-scale="large"] { font-size:112.5%; }
+html[data-text-scale="extra"] { font-size:125%; }
+html[data-extra-contrast] { --muted-foreground: #41383d; --border:#88767c; }
+html.dark[data-extra-contrast] { --muted-foreground: #e6dfe4; --border:#a69aa1; }
+html[data-extra-contrast] :is(button,a,input,select,textarea):focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
+@media(max-width:360px) {
+  .garden .home-health-tile { gap:6px; padding:8px; }
+  .home-health-icon { width:32px; height:32px; }
+  .home-health-arrow { display:none; }
+}
+@container (max-width:17rem) {
+  .home-health-grid { grid-template-columns:1fr; }
+  .global-search-wrap { padding-inline:12px; }
+}
+
+.garden .mast .global-search-dialog .global-result { color:var(--foreground); display:flex; place-items:initial; align-items:center; }
+.garden .mast .global-search-dialog .global-result small { color:var(--muted-foreground); }
+.garden .mast .global-search-dialog .global-close { color:var(--primary); }
+#consulta-fold,#biblioteca-fold { scroll-margin-top:90px; }

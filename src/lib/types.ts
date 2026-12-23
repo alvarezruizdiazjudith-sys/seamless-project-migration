@@ -124,6 +124,8 @@ export type AppState = {
     visits?: boolean;
     hideHomeWeek?: boolean;
     hideHomeCycle?: boolean;
+    textScale?: "normal" | "large" | "extra";
+    extraContrast?: boolean;
   };
   profile: Profile | null;
   /** ISO dates on which a period started, sorted ascending. */
