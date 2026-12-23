@@ -14,7 +14,7 @@ describe("medical directory", () => {
     const found = findMedicalEntries({ topic: "vph", query: "DI GREGORIO", province:"Santa Fe", area:"tgi", kind:"profesional" });
     expect(found).toHaveLength(1);
     expect(findMedicalEntries({ topic:"vph", province:"Jujuy" })).toEqual([]);
-    expect(findMedicalEntries({ topic:"vph", favorites:["unrelated", medicalFavorite(found[0])] })).toEqual(found);
+    expect(findMedicalEntries({ topic:"vph", favorites:["unrelated", medicalFavorite(found[0]!)] })).toEqual(found);
     expect(findMedicalEntries({ topic:"endometriosis", query:"Martín Larraza" })).toHaveLength(1);
   });
   it("has unique stable IDs and public HTTPS sources", () => {

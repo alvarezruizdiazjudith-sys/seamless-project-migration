@@ -518,8 +518,8 @@ function ControlForm({
   onDone,
 }: {
   defaultType: ControlType;
-  initialArea?: Topic;
-  initialNote?: string;
+  initialArea?: Topic | undefined;
+  initialNote?: string | undefined;
   original: Control | undefined;
   topic: Topic | undefined;
   today: string;

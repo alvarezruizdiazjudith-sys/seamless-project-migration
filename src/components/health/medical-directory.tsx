@@ -26,7 +26,7 @@ export function MedicalDirectory({ context }: { context: Context }) {
   const [appointment, setAppointment] = useState<{ entry: MedicalEntry; topic: MedicalTopic }>();
   const modal = useRef<HTMLDialogElement>(null);
   const search = useRef<HTMLInputElement>(null);
-  const matches = findMedicalEntries({ topic, query, province, area, kind, sector, favorites: only ? favorites : undefined });
+  const matches = findMedicalEntries({ topic, query, province, area, kind, sector, ...(only ? { favorites } : {}) });
   const directory = nationalDirectories[topic];
   useEffect(() => {
     const back = (event: Event) => {
