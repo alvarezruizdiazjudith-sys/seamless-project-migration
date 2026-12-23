@@ -51,6 +51,7 @@ export function Backup({ restore = false }: { restore?: boolean }) {
               if (file.size > 12000000) throw Error();
               setSnapshot(state);
               const opened = await unpack(await file.text(), pass);
+              if (!device() && opened.documents?.some(d => d.file)) throw Error("Adjuntos requieren Android");
               setCopy(opened);
             } else {
               if (pass !== data.get("again") || pass.trim().length < 12) {
@@ -85,7 +86,7 @@ export function Backup({ restore = false }: { restore?: boolean }) {
         ) : (
           <p>
             Guardá la contraseña por separado. No podemos recuperarla. La copia incluye todo tu
-            historial y las notas privadas.
+            historial, los archivos de estudios y las notas privadas.
           </p>
         )}
         <label>
@@ -106,7 +107,7 @@ export function Backup({ restore = false }: { restore?: boolean }) {
         <div className="stack">
           <p>
             Copia verificada · {copy.periods.length} inicios, {Object.keys(copy.entries).length}{" "}
-            días y {copy.controls.length} elementos de salud.
+            días, {copy.controls.length} elementos de salud, {copy.careTeam?.length ?? 0} contactos y {copy.documents?.length ?? 0} estudios.
           </p>
           <p>
             Si continuás, se reemplazarán todos los registros locales. Los avisos quedarán apagados.

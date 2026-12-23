@@ -43,6 +43,66 @@ export type MedicalEntry = {
 };
 export const medicalDirectory: MedicalEntry[] = [
   {
+    "id": "procthos-corrientes-ginecologia",
+    "name": "Procthos Corrientes · Ginecología",
+    "kind": "centro",
+    "province": "Corrientes",
+    "city": "Corrientes",
+    "institution": "Procthos",
+    "areas": [
+      "tgi"
+    ],
+    "description": "El servicio anuncia PAP, colposcopía y toma de muestra de VPH. Confirmá profesional y modalidad de atención.",
+    "source": "https://www.procthos.com/s/consultas/ginecologia-en-corrientes~argentina",
+    "sector": "privado",
+    "sourceType": "institucion"
+  },
+  {
+    "id": "san-bernardo-citodiagnostico",
+    "name": "Hospital San Bernardo · Citodiagnóstico",
+    "kind": "centro",
+    "province": "Salta",
+    "city": "Salta",
+    "institution": "Hospital San Bernardo",
+    "areas": [
+      "tgi"
+    ],
+    "description": "El hospital informa que su servicio aborda patología del tracto genital inferior y realiza colposcopías y biopsias.",
+    "source": "https://www.hospitalsanbernardo.com.ar/web/noticias/analisis-de-citodiagnostico-del-hsb/",
+    "sector": "publico",
+    "sourceType": "institucion"
+  },
+  {
+    "id": "posadas-patologia-cervical",
+    "name": "Hospital Posadas · Patología cervical",
+    "kind": "centro",
+    "province": "Buenos Aires",
+    "city": "El Palomar",
+    "institution": "Hospital Nacional Prof. Alejandro Posadas",
+    "areas": [
+      "tgi"
+    ],
+    "description": "La página de Ginecología incluye atención de patología cervical y explica la modalidad para solicitar turnos con derivación.",
+    "source": "https://www.argentina.gob.ar/salud/hospital-nacional-posadas/especialidades-medicas/ginecologia",
+    "sector": "publico",
+    "sourceType": "institucion"
+  },
+  {
+    "id": "madariaga-tgi-posadas",
+    "name": "Hospital Ramón Madariaga · Unidad de TGI",
+    "kind": "centro",
+    "province": "Misiones",
+    "city": "Posadas",
+    "institution": "Hospital Escuela de Agudos Dr. Ramón Madariaga",
+    "areas": [
+      "tgi"
+    ],
+    "description": "Una convocatoria oficial de capacitación de 2024 identifica la unidad de TGI. Confirmá vigencia y turnos directamente.",
+    "source": "https://www.argentina.gob.ar/normativa/401364_disp70-8_pdf/archivo#page=66",
+    "sector": "publico",
+    "sourceType": "institucion"
+  },
+  {
     "id": "florencia-arbach",
     "name": "Florencia Arbach",
     "kind": "profesional",

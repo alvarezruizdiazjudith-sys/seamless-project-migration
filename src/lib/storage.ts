@@ -34,6 +34,7 @@ function encode(state: AppState) {
   const plain = JSON.stringify(state);
   const native = device();
   if (!native) {
+    if (state.documents?.some(d => d.file)) throw Error("Los adjuntos requieren almacenamiento Android cifrado");
     if (document.documentElement.hasAttribute("data-android")) throw Error("Missing bridge");
     return plain;
   }

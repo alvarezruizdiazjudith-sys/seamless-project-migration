@@ -26,7 +26,7 @@ class BetaManifestTest(unittest.TestCase):
         app = beta.find("application")
         self.assertEqual(app.get(ANDROID + "label"), "ATHENE Beta")
         self.assertEqual(app.find("activity").get(ANDROID + "name"), ORIGINAL + ".Main")
-        self.assertEqual(app.find("receiver").get(ANDROID + "name"), ORIGINAL + ".Reminder")
+        self.assertEqual({r.get(ANDROID + "name") for r in app.findall("receiver")}, {ORIGINAL + ".Reminder", ORIGINAL + ".HealthWidget"})
         # Undo precisely the allowed changes to compare all security/SDK/intent declarations.
         beta.set("package", ORIGINAL)
         beta.set(ANDROID + "versionName", original.get(ANDROID + "versionName"))
