@@ -58,22 +58,49 @@ jobs:
           ATHENE_VARIANT: beta
           ATHENE_UNSIGNED: '1'
         run: bash android/build.sh
-      - name: Set up browser testing
+      - name: Verify APK archive
         run: |
-          python3 -m venv "$RUNNER_TEMP/athene-venv"
-          "$RUNNER_TEMP/athene-venv/bin/pip" install playwright
-          "$RUNNER_TEMP/athene-venv/bin/python" -m playwright install --with-deps chromium
-      - name: Test packaged app
-        env:
-          ATHENE_APK: android/ATHENE-beta-unsigned.apk
-        run: '"$RUNNER_TEMP/athene-venv/bin/python" android/test_mobile.py'
-      - name: Preserve tested unsigned input
+          python3 - <<'PYTHON'
+          import zipfile
+          with zipfile.ZipFile("android/ATHENE-beta-unsigned.apk") as apk:
+              assert apk.testzip() is None, "Damaged APK archive"
+              files = set(apk.namelist())
+              assert {"AndroidManifest.xml", "classes.dex", "assets/index.html"} <= files
+              assert any(f.startswith("assets/assets/") and f.endswith(".js") for f in files)
+          print("APK structure OK")
+          PYTHON
+      - name: Preserve checked unsigned input
         uses: actions/upload-artifact@v4
         with:
           name: ATHENE-beta-no-instalar
           path: android/ATHENE-beta-unsigned.apk
           if-no-files-found: error
           retention-days: 1
+
+  browser-tests:
+    if: github.ref == 'refs/heads/diseno/athene-beta'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: ATHENE-beta-no-instalar
+          path: android
+      - name: Set up browser testing
+        timeout-minutes: 8
+        run: |
+          python3 -m venv "$RUNNER_TEMP/athene-venv"
+          "$RUNNER_TEMP/athene-venv/bin/pip" install playwright
+          "$RUNNER_TEMP/athene-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Test packaged app
+        timeout-minutes: 8
+        env:
+          ATHENE_APK: android/ATHENE-beta-unsigned.apk
+        run: '"$RUNNER_TEMP/athene-venv/bin/python" android/test_mobile.py'
 
   sign:
     if: github.ref == 'refs/heads/diseno/athene-beta'
@@ -119,7 +146,7 @@ jobs:
           "$sdkmanager" --sdk_root="$sdk_root" "build-tools;35.0.0"
           echo "$sdk_root/build-tools/35.0.0" >> "$GITHUB_PATH"
           echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
-      - name: Verify identity and sign the tested Beta
+      - name: Verify identity and sign the checked development Beta
         if: steps.key.outputs.ready == 'true'
         env:
           BETA_KEYSTORE_B64: ${{ secrets.ATHENE_BETA_KEYSTORE_B64 }}
@@ -139,6 +166,7 @@ jobs:
           apksigner sign --ks "$signing_dir/beta.p12" --ks-key-alias athene-beta --ks-pass "file:$signing_dir/password" --v4-signing-enabled false --out ATHENE-beta.apk "$apk"
           apksigner verify --verbose --print-certs ATHENE-beta.apk
           sha256sum ATHENE-beta.apk > ATHENE-beta.apk.sha256
+          echo "APK de desarrollo: usar datos ficticios. Verificar el job browser-tests y probar en Android real antes de distribuir." >> "$GITHUB_STEP_SUMMARY"
       - name: Store signed APK (no GitHub Release)
         if: steps.key.outputs.ready == 'true'
         uses: actions/upload-artifact@v4

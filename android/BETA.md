@@ -14,9 +14,12 @@ permite actualizar ATHENE original; esa actualización aún requiere su firma or
 
 ## Compilación automática en GitHub
 
-La rama `diseno/athene-beta` tiene un flujo que primero valida el código, genera
-un APK sin firmar y ejecuta pruebas de los recursos web empaquetados. Las
-pruebas del puente son simuladas; todavía se necesitan pruebas reales en Android.
+La rama `diseno/athene-beta` crea un APK sin firmar tras verificar TypeScript, las
+pruebas unitarias, el manifiesto y la integridad del archivo. Las pruebas de los
+recursos web empaquetados se ejecutan en paralelo a la firma (job browser-tests).
+La APK de desarrollo puede estar disponible aunque estas pruebas estén pendientes
+o fallen: revisar el resultado antes de usarla, y probar solo con datos ficticios.
+Las pruebas del puente son simuladas; todavía se necesitan pruebas reales en Android.
 La firma se hace en otro job, que no ejecuta el código de la app. El APK instalable
 solo se genera si están presentes los dos secretos privados de Beta; sin ellos
 el artefacto «ATHENE-beta-no-instalar» no se puede instalar.
