@@ -1,3 +1,7 @@
 *.apk
 *.jks
 *.keystore
+*.p12
+*.pfx
+*.pass
+*.b64

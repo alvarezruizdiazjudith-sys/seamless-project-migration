@@ -43,3 +43,7 @@ La hora es local al dispositivo. Los avisos personalizados reemplazan el horario
 La acción explícita de la usuaria prepara un borrador en Google Calendar mediante ACTION_INSERT o intenta abrir el formulario web. El evento se llama «Turno personal». Un turno con hora dura inicialmente 30 minutos. Sin hora se usa el día completo, con fin exclusivo. No se solicitan permisos para leer o modificar calendarios ni se guardan credenciales de Google. Probar en Android con y sin la app de Google, verificar fecha, hora, visibilidad y cuenta antes de confirmar. Cancelar el borrador debe conservar el turno local. Los cambios en ATHENE no actualizan copias ya guardadas en Google.
 
 Para pasar el desarrollo entre herramientas, consultá [la guía de continuidad](../CONTINUIDAD.md).
+
+## Variante de desarrollo
+
+Consultar [ATHENE Beta](BETA.md) para una APK independiente que se instala en paralelo con ATHENE original y usa su propia firma.

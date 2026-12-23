@@ -3,7 +3,7 @@ import shutil
 from playwright.sync_api import sync_playwright
 import zipfile
 
-z = zipfile.ZipFile("android/ATHENE.apk")
+z = zipfile.ZipFile(os.environ.get("ATHENE_APK", "android/ATHENE.apk"))
 
 
 def handle(r):

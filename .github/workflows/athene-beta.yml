@@ -1,0 +1,129 @@
+name: ATHENE Beta · Android
+on:
+  push:
+    branches:
+      - diseno/athene-beta
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: athene-beta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    if: github.ref == 'refs/heads/diseno/athene-beta'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - name: Install Android platform and tools
+        run: |
+          sdkmanager "platforms;android-35" "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+          echo "ANDROID_JAR=$ANDROID_HOME/platforms/android-35/android.jar" >> "$GITHUB_ENV"
+      - name: Install app dependencies
+        run: |
+          npm install --legacy-peer-deps --no-audit --no-fund
+          npm install --prefix android --no-audit --no-fund
+      - name: Check shared code and Beta manifest
+        run: |
+          npx tsc --noEmit
+          npm test
+          python3 android/test_beta_manifest.py
+      - name: Build unsigned Beta for validation
+        env:
+          ATHENE_VARIANT: beta
+          ATHENE_UNSIGNED: '1'
+        run: bash android/build.sh
+      - name: Set up browser testing
+        run: |
+          python3 -m venv "$RUNNER_TEMP/athene-venv"
+          "$RUNNER_TEMP/athene-venv/bin/pip" install playwright
+          "$RUNNER_TEMP/athene-venv/bin/python" -m playwright install --with-deps chromium
+      - name: Test packaged app
+        env:
+          ATHENE_APK: android/ATHENE-beta-unsigned.apk
+        run: '"$RUNNER_TEMP/athene-venv/bin/python" android/test_mobile.py'
+      - name: Preserve tested unsigned input
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATHENE-beta-no-instalar
+          path: android/ATHENE-beta-unsigned.apk
+          if-no-files-found: error
+          retention-days: 1
+
+  sign:
+    if: github.ref == 'refs/heads/diseno/athene-beta'
+    needs: build
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Check for dedicated Beta signing secrets
+        id: key
+        env:
+          BETA_KEYSTORE_B64: ${{ secrets.ATHENE_BETA_KEYSTORE_B64 }}
+          BETA_PASSWORD: ${{ secrets.ATHENE_BETA_KEYSTORE_PASSWORD }}
+        run: |
+          if [[ -n "$BETA_KEYSTORE_B64" && -n "$BETA_PASSWORD" ]]; then
+            echo "ready=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "Beta sin firma: configurar los dos secretos privados descritos en android/BETA.md. No se ha generado una APK instalable." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - uses: actions/setup-java@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/download-artifact@v4
+        if: steps.key.outputs.ready == 'true'
+        with:
+          name: ATHENE-beta-no-instalar
+          path: beta-input
+      - name: Prepare signer tools
+        if: steps.key.outputs.ready == 'true'
+        run: |
+          sdkmanager "build-tools;35.0.0"
+          echo "$ANDROID_HOME/build-tools/35.0.0" >> "$GITHUB_PATH"
+      - name: Verify identity and sign the tested Beta
+        if: steps.key.outputs.ready == 'true'
+        env:
+          BETA_KEYSTORE_B64: ${{ secrets.ATHENE_BETA_KEYSTORE_B64 }}
+          BETA_PASSWORD: ${{ secrets.ATHENE_BETA_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          signing_dir=$(mktemp -d)
+          trap 'rm -rf "$signing_dir"' EXIT
+          printf '%s' "$BETA_KEYSTORE_B64" | base64 --decode > "$signing_dir/beta.p12"
+          printf '%s\n' "$BETA_PASSWORD" > "$signing_dir/password"
+          unset BETA_KEYSTORE_B64 BETA_PASSWORD
+          apk=beta-input/ATHENE-beta-unsigned.apk
+          badging=$(aapt2 dump badging "$apk")
+          grep -Fq "package: name='app.seamlessprojectmigration.qtmns4.personal.beta'" <<< "$badging"
+          grep -Fq "application-label:'ATHENE Beta'" <<< "$badging"
+          apksigner sign --ks "$signing_dir/beta.p12" --ks-key-alias athene-beta --ks-pass "file:$signing_dir/password" --v4-signing-enabled false --out ATHENE-beta.apk "$apk"
+          apksigner verify --verbose --print-certs ATHENE-beta.apk
+          sha256sum ATHENE-beta.apk > ATHENE-beta.apk.sha256
+      - name: Store signed APK (no GitHub Release)
+        if: steps.key.outputs.ready == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ATHENE-beta-instalable
+          path: |
+            ATHENE-beta.apk
+            ATHENE-beta.apk.sha256
+          if-no-files-found: error
+          retention-days: 14
