@@ -1,4 +1,4 @@
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { DiaryView } from "@/components/diary/diary-view";
 
 const TITLE = "Diario — ATHENE";
@@ -16,5 +16,10 @@ export const Route = createFileRoute("/diario")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: DiaryView,
+  component: DiaryRoute,
 });
+
+function DiaryRoute() {
+  const hash=useLocation({select:l=>l.hash});
+  return <DiaryView key={hash} initialDate={hash.startsWith("dia/")?hash.slice(4):""}/>;
+}

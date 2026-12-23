@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { ChevronDown, ChevronLeft, ChevronRight, NotebookPen, Activity } from "lucide-react";
-import { useLocation } from "@tanstack/react-router";
 import { useAppState } from "@/lib/storage";
 import { addDays, formatDayMonth, isISODate, todayISO } from "@/lib/dates";
 import { DayDialog } from "../cycle/day-editor";
@@ -84,11 +83,9 @@ function DayNavigation({
     </header>
   );
 }
-export function DiaryView() {
+export function DiaryView({initialDate=""}:{initialDate?:string} = {}) {
   const state = useAppState();
-  const hash = useLocation({select:l=>l.hash});
-  const initial = hash.startsWith("dia/") ? hash.slice(4) : "";
-  const [selected, setSelected] = useState<string | null>(()=>isISODate(initial)?initial:null);
+  const [selected, setSelected] = useState<string | null>(()=>isISODate(initialDate)?initialDate:null);
   const [open, setOpen] = useState<{ date: string; part: "notes" | "body" | "all" }>();
   const today = useToday();
   if (!state?.profile) return null;
