@@ -5,6 +5,7 @@ import type { AppState, Profile } from "@/lib/types";
 import { selectedTopics, type Topic } from "@/lib/follow-up";
 import { READINGS } from "@/lib/library";
 import { Botanical } from "../botanical";
+import { MedicalDirectory } from "./medical-directory";
 import { PsychologistDirectory } from "./psychologists";
 import { Controls } from "./controls";
 import { ReadingList } from "./reading-list";
@@ -110,6 +111,7 @@ export function CareDetail({
           Un resultado positivo de VPH de alto riesgo no significa que tengas cáncer. Consultá con tu equipo de salud cómo seguir.
         </p>
       )}
+      <div className="inset-list"><MedicalDirectory context={topic} /></div>
       <h2 className="guide-title">Para tu consulta</h2>
       <div className="inset-list guide">
         <details className="fold">

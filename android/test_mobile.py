@@ -146,6 +146,34 @@ with sync_playwright() as pw:
         assert before["controls"] == state()["controls"]
         p.close()
 
+    # Medical directory, contextual tabs, filters, local favorites and agenda.
+    p = new(390, 844)
+    put(json.dumps(old))
+    btn("Buscar especialistas")
+    directory = p.get_by_role("dialog", name="Directorio de especialistas")
+    directory.wait_for()
+    directory.get_by_role("button", name="Endometriosis", exact=True).click()
+    directory.get_by_label("Provincia de atención").select_option("Santa Fe")
+    card = directory.locator(".medical-card").filter(has_text="Martín Larraza")
+    card.wait_for()
+    card.get_by_role("button", name="Favorito médico · Martín Larraza").click()
+    assert card.get_by_role("button", name="Favorito médico · Martín Larraza").get_attribute("aria-pressed") == "true"
+    assert all(x.startswith("med:") for x in state()["settings"]["favorites"])
+    snap("medical-directory")
+    btn("Cerrar directorio de especialistas")
+    nav("Endometriosis")
+    btn("Buscar especialistas")
+    assert directory.get_by_role("button", name="Endometriosis", exact=True).get_attribute("aria-pressed") == "true"
+    directory.get_by_role("button", name="Favoritos", exact=True).click()
+    card.get_by_role("button", name="Anotar turno").click()
+    p.locator("dialog.sheet[open]").wait_for()
+    assert "Martín Larraza" in p.get_by_label("Nota (opcional)").input_value()
+    p.locator("dialog.sheet[open] input[type=date]").fill("2026-12-25")
+    btn("Guardar control")
+    assert any("Martín Larraza" in c["note"] and c["topic"] == "endometriosis" for c in state()["controls"])
+    assert state()["profile"]["goals"] == old["profile"]["goals"]
+    p.close()
+
     p = new(320, 568)
     put(json.dumps(old))
     p.locator("#hello").wait_for()

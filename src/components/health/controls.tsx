@@ -168,18 +168,22 @@ export function AgendaControlDialog({
   today,
   original,
   close,
+  initial,
 }: {
   state: AppState;
   today: string;
   original: Control | undefined;
   close: () => void;
+  initial?: { type: ControlType; topic: Topic; note: string };
 }) {
   const [draft, setDraft] = useState<Appointment>();
   if (draft) return <CalendarDraft appointment={draft} close={close} />;
   return (
     <ControlSheet title={original ? "Editar control" : "Agregar consulta"} cancel={close}>
       <ControlForm
-        defaultType="Consulta ginecológica"
+        defaultType={initial?.type ?? "Consulta ginecológica"}
+        initialArea={initial?.topic}
+        initialNote={initial?.note}
         original={original}
         topic={undefined}
         today={today}
@@ -505,6 +509,8 @@ function ControlList({
 
 function ControlForm({
   defaultType,
+  initialArea,
+  initialNote,
   settings,
   original,
   topic,
@@ -512,6 +518,8 @@ function ControlForm({
   onDone,
 }: {
   defaultType: ControlType;
+  initialArea?: Topic;
+  initialNote?: string;
   original: Control | undefined;
   topic: Topic | undefined;
   today: string;
@@ -522,9 +530,9 @@ function ControlForm({
   const [time, setTime] = useState(original?.time ?? "");
   const [reminder, setReminder] = useState<VisitAlert | undefined>(original?.reminder);
   const [exportEvent, setExportEvent] = useState(false);
-  const [selectedStatus, setStatus] = useState(original?.status);
+  const [selectedStatus, setStatus] = useState(original?.status ?? (initialNote ? "Anotado" : undefined));
   const [type, setType] = useState<ControlType>(original?.type ?? defaultType);
-  const [area, setArea] = useState<Control["topic"]>(original?.topic ?? topic);
+  const [area, setArea] = useState<Control["topic"]>(original?.topic ?? topic ?? initialArea);
   const group = area === "vph" ? groupFor(type) : undefined;
   const [hpvVaccine, setVaccine] = useState(original?.hpvVaccine);
   const [hpvDose, setDose] = useState(original?.hpvDose);
@@ -540,7 +548,7 @@ function ControlForm({
   const appointment = { date, ...(time && { time }), status, ...(reminder && { reminder }) };
   const scheduling = status === "Agendado" && (!date || date >= today);
   const at = date && alertTime(appointment, settings);
-  const [note, setNote] = useState(original?.note ?? "");
+  const [note, setNote] = useState(original?.note ?? initialNote ?? "");
   const [error, setError] = useState<string | null>(null);
   const field =
     "min-h-12 w-full min-w-0 text-base rounded-md border border-border bg-surface px-3 text-foreground";
@@ -610,6 +618,7 @@ function ControlForm({
         onDone(future && exportEvent ? { date, ...(time && { time }) } : undefined, type);
       }}
     >
+      {initialNote && <p className="hint">Este registro no reserva un turno. Cambiá el estado a Agendado cuando lo confirmes con el equipo.</p>}
       <div className="grid grid-cols-1 gap-4">
         {group === "Vacunas" ? (
           <>

@@ -13,6 +13,7 @@ import {
 } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
 import { Hero, Row } from "../garden";
+import { MedicalDirectory } from "../health/medical-directory";
 import { PsychologistDirectory } from "../health/psychologists";
 import { AgendaControlDialog } from "../health/controls";
 import { typeLabel } from "@/lib/follow-up";
@@ -156,6 +157,7 @@ export function HomeView() {
             </p>
           </section>
           <div className="inset-list home-support">
+            <MedicalDirectory context="home" />
             <PsychologistDirectory context="home" />
           </div>
         </>

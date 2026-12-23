@@ -6,6 +6,7 @@ import { CarePaths, CareDetail } from "./care-paths";
 import { ClipboardList, BookOpen, CalendarDays, ChevronLeft } from "lucide-react";
 import { Hero, Row } from "../garden";
 import { Consultation } from "./consultation";
+import { MedicalDirectory } from "./medical-directory";
 import { PsychologistDirectory } from "./psychologists";
 import { Controls } from "./controls";
 import { ReadingList } from "./reading-list";
@@ -26,6 +27,7 @@ export function HealthView() {
           <Link className="row-link" to="/salud">
             <Row icon={<CalendarDays />} title="Mi agenda" caption="Turnos y controles" />
           </Link>
+          <MedicalDirectory context="health" />
           <PsychologistDirectory context="health" />
         </div>
       </div>
@@ -39,6 +41,7 @@ export function HealthView() {
       </Link>
       <Hero title="Mi agenda" caption="Estudios y consultas" flower="crisantemo" />
       <Controls state={state} today={today} />
+      <div className="inset-list"><MedicalDirectory context="health" /></div>
       <div className="inset-list health-tools">
         <details className="fold">
           <summary>
