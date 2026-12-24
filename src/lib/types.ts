@@ -108,6 +108,8 @@ export type CareContact = { id: string; name: string; specialty: string; institu
 export type StudyFile = { name: string; mime: "application/pdf" | "image/jpeg" | "image/png"; data: string };
 export type StudyDocument = { id: string; title: string; date: string; note: string; controlId?: string; file?: StudyFile };
 export type AppState = {
+  medicalCard?: import("./treatments").MedicalCard;
+  treatments?: import("./treatments").Treatment[];
   careTeam?: CareContact[];
   documents?: StudyDocument[];
   version: 2;

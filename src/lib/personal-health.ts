@@ -5,6 +5,7 @@ import { device } from "./device";
 export const normalizeSearch = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
 export function healthHistory(state: AppState) {
   return [
+    ...(state.treatments ?? []).map(t => ({ id:"t-"+t.id, date:t.start, title:t.name, detail:t.kind, kind:"Tratamiento" })),
     ...state.controls.map(c => ({ id: "c-"+c.id, date: c.date, title: c.type, detail: c.status ?? "", kind: "Control" })),
     ...state.periods.map(date => ({ id: "p-"+date, date, title: "Inicio del período", detail: "", kind: "Ciclo" })),
     ...Object.keys(state.entries).map(date => ({ id: "d-"+date, date, title: "Registro diario", detail: state.entries[date]?.symptoms.join(" · ") ?? "", kind: "Diario" })),
@@ -26,6 +27,16 @@ export function healthStats(state: AppState, today: string, days: number) {
   return { count: entries.length, pain, averagePain: average(pain.map(p=>p.value)), mood: average(mood), energy: average(energy),
     moodCount: mood.length, energyCount: energy.length, impactCount: entries.filter(([,e])=>!!e.impact).length,
     symptoms: [...symptoms].sort((a,b)=>b[1]-a[1]) };
+}
+export function compareWindows(state: AppState, today: string, days: number) {
+  const end = addDays(today,-days);
+  const previous = healthStats(state,end,days);
+  const current = healthStats(state,today,days);
+  const a = new Map(previous.symptoms), b = new Map(current.symptoms);
+  const symptoms = [...new Set([...b.keys(),...a.keys()])].map(name => ({
+    name, previous: a.get(name) ?? null, current: b.get(name) ?? null,
+  }));
+  return { previous, current, symptoms, end, start:addDays(end,1-days), from:addDays(end,1) };
 }
 export async function readStudyFile(file: File): Promise<StudyFile> {
   if (!device()?.saveFile) throw Error("Los adjuntos están disponibles en la aplicación Android.");

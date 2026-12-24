@@ -3226,3 +3226,31 @@ html[data-extra-contrast] :is(button,a,input,select,textarea):focus-visible { ou
 .garden .mast .global-search-dialog .global-result small { color:var(--muted-foreground); }
 .garden .mast .global-search-dialog .global-close { color:var(--primary); }
 #consulta-fold,#biblioteca-fold { scroll-margin-top:90px; }
+
+/* Mi salud: six sections in a stable order with large touch targets. */
+nav.personal-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
+nav.personal-tabs button { min-width:0; overflow-wrap:anywhere; padding:7px 4px; }
+@media(min-width:520px){ nav.personal-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+.garden .home-health-tile strong { min-width:0; hyphens:auto; }
+@media(max-width:430px) {
+  .home-health-arrow { display:none; }
+  .garden .home-health-tile { padding:10px 8px; gap:6px; }
+  .home-health-icon { width:30px; height:34px; }
+}
+html:not([data-text-scale="normal"])[data-text-scale] .home-health-grid {grid-template-columns:1fr}
+.care-sheet dl>div+div,.treatment-log { padding-top:12px; border-top:1px solid var(--border); margin-top:10px; }
+.care-sheet dt,.treatment h2,.compare-windows strong { color:var(--primary); font-weight:650; }
+.care-sheet dd,.care-lines { white-space:pre-wrap; overflow-wrap:anywhere; }
+.personal-card :is(input,select,textarea) { width:100%; min-width:0; max-width:100%; }
+.treatment-log details summary { min-height:44px; padding-block:10px; cursor:pointer; color:var(--primary); }
+.log-date { display:block; width:100%; text-align:left; min-height:44px; border-top:1px solid var(--border); }
+.compare-windows { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+.compare-windows>div { display:grid; gap:4px; padding:10px; border-radius:14px; background:var(--muted); font-size:.88rem; }
+.compare-windows>div:last-child { background:linear-gradient(135deg,var(--accent),transparent),var(--muted); }
+.compare-health table { width:100%; table-layout:fixed; font-size:.9rem; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+.compare-health th,.compare-health td { border-bottom:1px solid var(--border); text-align:center; padding:10px 2px; overflow-wrap:anywhere; }
+.compare-health th:first-child { width:42%; text-align:left; }
+.compare-health td:last-child { font-weight:650; color:var(--primary); }
+.compare-health small { display:block; color:var(--muted-foreground); font-weight:400; }
+.compare-health caption { text-align:left; }
+@media(max-width:350px) { .compare-windows {grid-template-columns:1fr} }

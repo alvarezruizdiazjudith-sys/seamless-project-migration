@@ -1084,6 +1084,44 @@ with sync_playwright() as pw:
     health_modal.wait_for(state="hidden")
     p.reload()
     assert state()["documents"][0]["title"] == "Informe de prueba"
+    p.locator(".home-health").get_by_role("button", name="Tratamientos", exact=True).click()
+    def health_btn(name):
+        health_modal.get_by_role("button", name=name, exact=True).click()
+    health_btn("Agregar tratamiento")
+    health_modal.get_by_label("Nombre del tratamiento", exact=True).fill("EjemploA28")
+    health_modal.get_by_label("Fecha de inicio", exact=True).fill("2026-12-16")
+    health_btn("Guardar tratamiento")
+    health_btn("Realizado")
+    assert state()["treatments"][0]["logs"] == {"2026-12-19":"Realizado"}
+    health_modal.get_by_label("Fecha del registro", exact=True).fill("2026-12-17")
+    health_btn("Omitido")
+    assert len(state()["treatments"][0]["logs"]) == 2
+    health_btn("Desmarcar este día")
+    health_btn("Editar tratamiento")
+    health_modal.get_by_label("Fecha de fin (opcional)",exact=True).fill("2026-12-18")
+    health_btn("Guardar tratamiento")
+    health_modal.get_by_role("alert").first.wait_for()
+    health_btn("Cancelar")
+    health_btn("Ficha médica")
+    health_btn("Completar ficha")
+    health_modal.get_by_label("Alergias y reacciones", exact=True).fill("Dato de ejemplo")
+    health_btn("Guardar ficha")
+    health_modal.get_by_text("Dato de ejemplo",exact=True).wait_for()
+    health_btn("Estadísticas")
+    health_btn("7 días")
+    health_modal.get_by_text("Comparar períodos",exact=True).wait_for()
+    assert health_modal.locator("table").count() == 1
+    assert health_modal.evaluate("(el)=>el.scrollWidth <= el.clientWidth+1")
+    btn("Cerrar mi salud")
+    health_modal.wait_for(state="hidden")
+    p.reload()
+    p.locator(".home-health").wait_for()
+    restored_health = state()
+    assert restored_health["treatments"][0]["logs"] == {"2026-12-19":"Realizado"}
+    assert restored_health["medicalCard"]["allergies"] == "Dato de ejemplo"
+    assert restored_health["careTeam"][0]["name"] == "Profesional de prueba"
+    assert restored_health["documents"][0]["title"] == "Informe de prueba"
+    print("Treatment log, medical card, range comparison and reload OK",flush=True)
     btn("Buscar en ATHENE")
     p.get_by_role("searchbox", name="Buscar registros, secciones y especialistas").fill("informe de prueba")
     p.get_by_role("button", name="Informe de prueba", exact=False).click()

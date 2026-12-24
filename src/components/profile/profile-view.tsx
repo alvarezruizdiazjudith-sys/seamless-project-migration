@@ -170,7 +170,7 @@ export function ProfileView() {
           </details>
         </div>
       </section>
-      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.7.0 · Versión de prueba</p>
+      <p className="hint">{import.meta.env["VITE_ATHENE_VARIANT"] === "beta" ? "ATHENE Beta" : "ATHENE"} 2.8.0 · Versión de prueba</p>
       <section aria-labelledby="appearance" className="flex flex-col gap-4">
         <SectionHeading id="appearance" title="Apariencia" />
         <div>

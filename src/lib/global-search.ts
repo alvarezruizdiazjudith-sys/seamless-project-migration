@@ -14,7 +14,9 @@ const sections:SearchResult[]=[
   {id:"team",title:"Mi equipo de salud",label:"Contactos médicos",group:"Secciones",target:target("/salud","mi-equipo"),keywords:"ginecólogo contacto equipo profesional médico"},
   {id:"studies",title:"Mis estudios",label:"Carpeta de informes",group:"Secciones",target:target("/salud","mis-estudios"),keywords:"pdf archivo documentos estudios resultados informes análisis"},
   {id:"history",title:"Mi historial",label:"Cronología de salud",group:"Secciones",target:target("/salud","mi-historia"),keywords:"historia clínica cronología antecedentes historial"},
-  {id:"stats",title:"Estadísticas",label:"Dolor, ánimo y energía",group:"Secciones",target:target("/salud","mis-estadisticas"),keywords:"estadísticas gráfico dolor síntomas ánimo energía frecuencia"},
+  {id:"plans",title:"Tratamientos",label:"Registro diario de tratamientos",group:"Secciones",target:target("/salud","mis-tratamientos"),keywords:"medicación medicamento seguimiento horario"},
+  {id:"card",title:"Ficha médica",label:"Antecedentes y alergias",group:"Secciones",target:target("/salud","mi-ficha"),keywords:"diagnósticos cirugías procedimientos reacciones"},
+  {id:"stats",title:"Estadísticas",label:"Dolor, ánimo y energía",group:"Secciones",target:target("/salud","mis-estadisticas"),keywords:"estadísticas gráfico dolor síntomas ánimo energía frecuencia comparar comparación períodos"},
   {id:"consult",title:"Preparar mi consulta",label:"Resumen y PDF",group:"Secciones",target:target("/salud","consulta"),keywords:"resumen exportar pdf preparar consulta"},
   {id:"library",title:"Biblioteca de salud",label:"Lecturas y fuentes",group:"Secciones",target:target("/salud","biblioteca"),keywords:"biblioteca lecturas información"},
   {id:"calendar",title:"Calendario",label:"Mi ciclo",group:"Secciones",target:target("/ciclo"),keywords:"calendario ciclo período menstruación"},
@@ -26,6 +28,10 @@ export function globalSearch(state:AppState,query:string,privateNotes=false):Sea
   const terms=aliases(query).trim().split(/[^a-z0-9]+/).filter(Boolean);
   if(!terms.length)return [];
   const list:SearchResult[]=[...sections];
+  if(privateNotes){
+    for(const t of state.treatments??[]) list.push({id:"plan-"+t.id,title:t.name,label:t.kind,group:"Mi salud",target:target("/salud","mis-tratamientos/"+t.id),keywords:t.instructions});
+    if(state.medicalCard) list.push({id:"card-details",title:"Datos de la ficha",label:"Ficha médica",group:"Mi salud",target:target("/salud","mi-ficha"),keywords:Object.values(state.medicalCard).join(" ")});
+  }
   for(const c of state.careTeam??[]) list.push({id:"team-"+c.id,title:c.name,label:c.specialty||c.institution||"Mi equipo",group:"Mi salud",target:target("/salud","mi-equipo/"+c.id),keywords:[c.institution,c.specialty,c.phone,privateNotes?c.note:""].join(" ")});
   for(const d of state.documents??[]) list.push({id:"study-"+d.id,title:d.title,label:"Estudio · "+dateLabel(d.date),group:"Mi salud",target:target("/salud","mis-estudios/"+d.id),keywords:[d.date,dateLabel(d.date),d.file?.name,privateNotes?d.note:""].join(" ")});
   for(const c of state.controls) list.push({id:"control-"+c.id,title:controlLabel(c),label:"Control · "+dateLabel(c.date),group:"Mi salud",target:target("/salud","control/"+c.id),keywords:[c.date,dateLabel(c.date),c.type,c.topic,c.status,privateNotes?c.note:"",privateNotes?c.result:"",privateNotes?c.nextStep:""].join(" ")});

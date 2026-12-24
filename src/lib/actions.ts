@@ -1,4 +1,5 @@
 import { diffDays, isISODate, todayISO } from "./dates";
+import { cardSchema, changeLog, planSchema, type MedicalCard, type Treatment, type DayMark } from "./treatments";
 import { updateState } from "./storage";
 import type { AppState, Answers, Control, DailyEntry, CareContact, StudyDocument } from "./types";
 import type { Topic } from "./follow-up";
@@ -196,4 +197,38 @@ export function saveStudyDocument(doc: StudyDocument) {
 }
 export function deleteStudyDocument(id: string) {
   return updateState(s => ({ ...s, documents: (s.documents ?? []).filter(c => c.id !== id) }));
+}
+
+export function saveMedicalCard(card: MedicalCard | null) {
+  return updateState(s => {
+    if (!s.profile) return s;
+    if (card === null) {
+      const { medicalCard: _, ...rest } = s;
+      return rest;
+    }
+    const parsed = cardSchema.safeParse(card);
+    return parsed.success ? { ...s, medicalCard: parsed.data } : s;
+  });
+}
+export function saveTreatment(plan: Treatment) {
+  return updateState(s => {
+    const items = s.treatments ?? [];
+    const current = items.find(t => t.id === plan.id);
+    if (!s.profile || (!current && items.length >= 150)) return s;
+    const parsed = planSchema.safeParse({ ...plan, logs: current?.logs ?? {} });
+    if (!parsed.success) return s;
+    return { ...s, treatments: [parsed.data, ...items.filter(t => t.id !== plan.id)] };
+  });
+}
+export function logTreatment(id: string, day: string, mark: DayMark | null) {
+  return updateState(s => {
+    const items = s.treatments ?? [];
+    const current = items.find(t => t.id === id);
+    const changed = current && changeLog(current, day, mark);
+    if (!changed || !s.profile) return s;
+    return { ...s, treatments: items.map(t => t.id === id ? changed : t) };
+  });
+}
+export function deleteTreatment(id: string) {
+  return updateState(s => ({ ...s, treatments: (s.treatments ?? []).filter(t => t.id !== id) }));
 }

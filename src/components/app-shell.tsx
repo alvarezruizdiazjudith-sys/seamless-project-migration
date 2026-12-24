@@ -124,7 +124,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const visibleNav = discreetNav
     ? [...BASE_NAV, DISCREET_NAV]
     : [...BASE_NAV, ...FOLLOWUP_NAV.filter((item) => selected.includes(item.hash))];
-  const pageTitle = active?.label ?? (path === "/salud" ? (/^mi[s]?-(equipo|estudios|historia|estadisticas)/.test(hash) ? "Mi salud" : "Mi agenda") : "Perfil");
+  const pageTitle = active?.label ?? (path === "/salud" ? (/^mi[s]?-(equipo|estudios|historia|estadisticas|tratamientos|ficha)/.test(hash) ? "Mi salud" : "Mi agenda") : "Perfil");
   useEffect(() => {
     if (!state?.profile) return;
     device()?.reminders?.(

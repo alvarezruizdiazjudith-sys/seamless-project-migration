@@ -1,15 +1,16 @@
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, ChevronLeft, FolderHeart, Plus, X, Search, Stethoscope, FileText, History, ChartNoAxesCombined } from "lucide-react";
+import { Treatments, MedicalRecord } from "./treatments";
+import { ChevronRight, Pill, ClipboardList, ChevronLeft, FolderHeart, Plus, X, Search, Stethoscope, FileText, History, ChartNoAxesCombined } from "lucide-react";
 import type { AppState, CareContact, StudyDocument } from "@/lib/types";
 import { saveCareContact, deleteCareContact, saveStudyDocument, deleteStudyDocument } from "@/lib/actions";
-import { healthHistory, healthStats, normalizeSearch, exportHealthFile, readStudyFile } from "@/lib/personal-health";
+import { healthHistory, compareWindows, normalizeSearch, exportHealthFile, readStudyFile } from "@/lib/personal-health";
 import { device } from "@/lib/device";
 import { medicalDirectory, medicalFavorite, MEDICAL_AREAS } from "@/lib/medical-directory";
 import { Row } from "../garden";
 import { Botanical } from "../botanical";
 import { Link } from "@tanstack/react-router";
 
-const sections = ["Equipo", "Estudios", "Historia", "Estadísticas"] as const;
+const sections = ["Equipo", "Estudios", "Historia", "Estadísticas", "Tratamientos", "Ficha médica"] as const;
 export type PersonalSection = typeof sections[number];
 type Section = PersonalSection;
 export const personalSections = [
@@ -17,6 +18,8 @@ export const personalSections = [
   {section: "Estudios", title:"Mis estudios", hash:"mis-estudios", icon:FileText},
   {section: "Historia", title:"Mi historial", hash:"mi-historia", icon:History},
   {section: "Estadísticas", title:"Estadísticas", hash:"mis-estadisticas", icon:ChartNoAxesCombined},
+  {section: "Tratamientos", title:"Tratamientos", hash:"mis-tratamientos", icon:Pill},
+  {section: "Ficha médica", title:"Ficha médica", hash:"mi-ficha", icon:ClipboardList},
 ] as const;
 const uid = () => typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Date.now())+'-'+Math.random().toString(36).slice(2);
 const newContact = (): CareContact => ({id:uid(),name:"",specialty:"",institution:"",phone:"",note:""});
@@ -49,7 +52,8 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
   const focusTarget = (id:string) => target === id ? "true" : undefined;
   const contacts=state.careTeam??[];
   const documents=state.documents??[];
-  const stats=open && section==="Estadísticas" ? healthStats(state,today,range) : null;
+  const windows=open && section==="Estadísticas" ? compareWindows(state,today,range) : null;
+  const stats=windows?.current;
   const favorites=open && section==="Equipo" ? medicalDirectory.filter(d=>state.settings?.favorites?.includes(medicalFavorite(d)) && !contacts.some(c=>c.name===d.name && c.institution===d.institution)) : [];
   const contents = <div className={page ? "personal-wrap personal-page" : "personal-wrap"}>
         <header className="personal-header">
@@ -61,7 +65,9 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
           {sections.map(s=><button key={s} type="button" aria-pressed={section===s} onClick={()=>change(s)}>{s}</button>)}
         </nav>
         {target && <button className="personal-secondary" onClick={()=>setTarget(undefined)}>Ver todos los registros</button>}
-        {section!=="Estadísticas" && !contact && !study && <label className="personal-search"><Search size={18} aria-hidden/><input aria-label="Buscar en Mi salud" placeholder="Buscar en mis registros" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
+        {(section==="Equipo" || section==="Estudios" || section==="Historia") && !contact && !study && <label className="personal-search"><Search size={18} aria-hidden/><input aria-label="Buscar en Mi salud" placeholder="Buscar en mis registros" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
+        {section==="Tratamientos" && <Treatments state={state} today={today} uid={uid} target={target}/>}
+        {section==="Ficha médica" && <MedicalRecord state={state}/>}
         {section==="Equipo" && <>
           {contact ? <form className="personal-card stack" onSubmit={ev=>{ev.preventDefault();if(saveCareContact({...contact,name:contact.name.trim()}))reset();else setNotice("No pudimos guardar el contacto.");}}>
             <h2>{contacts.some(c=>c.id===contact.id)?"Editar contacto":"Nuevo contacto"}</h2>
@@ -95,6 +101,28 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
           <div className="personal-tabs" aria-label="Período de estadísticas">{[7,30,90].map(n=><button key={n} aria-pressed={range===n} onClick={()=>setRange(n)}>{n} días</button>)}</div>
           <p className="hint">{stats.count} días con registro · Los días sin datos no equivalen a ausencia de síntomas.</p>
           <div className="personal-metrics">{([{title:"Dolor medio",value:stats.averagePain,max:10,n:stats.pain.length},{title:"Ánimo",value:stats.mood,max:5,n:stats.moodCount},{title:"Energía",value:stats.energy,max:5,n:stats.energyCount}]).map(m=><div className="personal-card" key={m.title}><span className="hint">{m.title}</span><strong>{m.value===null?"—":m.value.toFixed(1)+"/"+m.max}</strong><small>{m.n} días</small></div>)}</div>
+          {windows && <article className="personal-card stack compare-health">
+            <h2>Comparar períodos</h2>
+            <p className="hint">Últimos {range} días y los {range} anteriores. Se cuentan solo las anotaciones del diario.</p>
+            <div className="compare-windows">
+              <div><strong>Antes</strong><span>{fmt(windows.start)} – {fmt(windows.end)}</span><small>{windows.previous.count} días con datos</small></div>
+              <div><strong>Ahora</strong><span>{fmt(windows.from)} – {fmt(today)}</span><small>{stats.count} días con datos</small></div>
+            </div>
+            <table><caption className="hint">Promedios y días con síntomas anotados</caption>
+              <thead><tr><th scope="col">Registro</th><th scope="col">Antes</th><th scope="col">Ahora</th></tr></thead>
+              <tbody>
+                {([
+                  ["Dolor /10",windows.previous.averagePain,stats.averagePain,windows.previous.pain.length,stats.pain.length],
+                  ["Ánimo /5",windows.previous.mood,stats.mood,windows.previous.moodCount,stats.moodCount],
+                  ["Energía /5",windows.previous.energy,stats.energy,windows.previous.energyCount,stats.energyCount],
+                ] as const).map(([label,before,now,n1,n2])=><tr key={label}><th scope="row">{label}</th>
+                  <td>{before?.toFixed(1)??"—"}<small>{n1} días</small></td><td>{now?.toFixed(1)??"—"}<small>{n2} días</small></td></tr>)}
+                {windows.symptoms.map(s=><tr key={s.name}><th scope="row">{s.name}</th>
+                  <td>{s.previous===null?"—":s.previous+" d"}</td><td>{s.current===null?"—":s.current+" d"}</td></tr>)}
+              </tbody>
+            </table>
+            <p className="hint">Cada síntoma se cuenta una vez por día. «—» indica que no se anotó. La cantidad de días registrados puede variar entre períodos.</p>
+          </article>}
           <article className="personal-card stack"><h2>Dolor registrado</h2>{stats.pain.length?stats.pain.slice(-14).map(p=><div className="personal-bar" key={p.date}><span>{fmt(p.date).slice(0,5)}</span><progress value={p.value} max={10}/><strong>{p.value}/10</strong></div>):<p className="hint">Todavía no hay valores de dolor para este período.</p>}<p className="hint">Últimos 14 registros como máximo. No determina causas.</p></article>
           <article className="personal-card stack"><h2>Síntomas más registrados</h2>{stats.symptoms.length?stats.symptoms.map(([s,n])=><div className="personal-bar symptom-bar" key={s}><span>{s}</span><progress max={stats.count||1} value={n}/><strong>{n}</strong></div>):<p className="hint">No hay síntomas registrados en este período.</p>}<p className="hint">Impacto cotidiano anotado en {stats.impactCount} días.</p></article>
         </>}
@@ -113,7 +141,7 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
         </button>)}
       </div>
     </section> : <button className="row-link" type="button" aria-haspopup="dialog" onClick={()=>launch("Equipo")}>
-      <Row icon={<FolderHeart/>} title="Mi salud" caption="Equipo, estudios e historial"/>
+      <Row icon={<FolderHeart/>} title="Mi salud" caption="Ficha, tratamientos, estudios e historial"/>
     </button>}
     <dialog ref={ref} className="personal-health" aria-label="Mi salud" onClose={()=>{reset();setOpen(false);setQuery("");setTarget(undefined);}}>
       {open && contents}

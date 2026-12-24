@@ -1,3 +1,4 @@
+import { cardSchema, planSchema } from "./treatments";
 import { z } from "zod";
 import {
   FLOW,
@@ -77,6 +78,8 @@ const store = z.strictObject({
       nextStep: text,
     }),
   ),
+  treatments: z.array(planSchema).max(150).optional(),
+  medicalCard: cardSchema.optional(),
   careTeam: z.array(z.strictObject({
     id: z.string().min(1), name: z.string().min(1).max(150), specialty: z.string().max(200),
     institution: z.string().max(200), phone: z.string().max(100), note: z.string().max(2000),
@@ -114,6 +117,7 @@ export function parseState(raw: string): AppState {
     new Set(sorted).size !== sorted.length ||
     new Set(data.controls.map((c) => c.id)).size !== data.controls.length ||
     new Set(data.careTeam?.map((c) => c.id)).size !== (data.careTeam?.length ?? 0) ||
+    new Set(data.treatments?.map(t=>t.id)).size !== (data.treatments?.length ?? 0) ||
     new Set(data.documents?.map((c) => c.id)).size !== (data.documents?.length ?? 0)
   )
     throw Error("Duplicados");
@@ -124,7 +128,7 @@ export function parseState(raw: string): AppState {
   }
   if ((data.documents ?? []).reduce((sum, d) => sum + (d.file?.data.length ?? 0), 0) > 1400000)
     throw Error("Archivos demasiado grandes");
-  if (!data.profile && (sorted.length || data.controls.length || Object.keys(data.entries).length || data.careTeam?.length || data.documents?.length))
+  if (!data.profile && (sorted.length || data.controls.length || Object.keys(data.entries).length || data.careTeam?.length || data.documents?.length || data.treatments?.length || data.medicalCard))
     throw Error("Falta el perfil");
   return { ...data, version: 2 } as AppState;
 }
