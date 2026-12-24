@@ -1073,9 +1073,15 @@ with sync_playwright() as pw:
     assert state()["careTeam"][0]["name"] == "Profesional de prueba"
     btn("Historia")
     p.get_by_text("Informe de prueba", exact=True).wait_for()
-    btn("Estadísticas")
-    p.get_by_text("Dolor medio", exact=True).wait_for()
+    health_modal = p.get_by_role("dialog", name="Mi salud", exact=True)
+    health_modal.get_by_role("button", name="Estadísticas", exact=True).click()
+    health_modal.get_by_text("Dolor medio", exact=True).wait_for()
     btn("Cerrar mi salud")
+    health_modal.wait_for(state="hidden")
+    p.locator(".home-health").get_by_role("button", name="Estadísticas", exact=True).click()
+    health_modal.get_by_text("Dolor medio", exact=True).wait_for()
+    btn("Cerrar mi salud")
+    health_modal.wait_for(state="hidden")
     p.reload()
     assert state()["documents"][0]["title"] == "Informe de prueba"
     btn("Buscar en ATHENE")
@@ -1086,13 +1092,13 @@ with sync_playwright() as pw:
     btn("Buscar en ATHENE")
     p.get_by_role("searchbox", name="Buscar registros, secciones y especialistas").fill("Profesional de prueba")
     p.get_by_role("button", name="Profesional de prueba", exact=False).click()
-    assert p.locator("[data-search-target=true]").get_by_text("Profesional de prueba").count()==1
+    p.locator("[data-search-target=true]").get_by_text("Profesional de prueba", exact=True).wait_for()
     nav("Hoy")
     btn("Perfil") if p.get_by_role("button", name="Perfil", exact=True).count() else nav("Perfil")
     p.get_by_label("Tamaño del texto", exact=True).select_option("large")
-    assert p.locator("html").get_attribute("data-text-scale")=="large"
+    p.locator('html[data-text-scale="large"]').wait_for()
     p.get_by_role("switch",name="Mayor contraste",exact=False).click()
-    assert p.locator("html").get_attribute("data-extra-contrast") is not None
+    p.locator("html[data-extra-contrast]").wait_for()
     p.get_by_label("Tamaño del texto", exact=True).select_option("normal")
     p.close()
     print("Personal health: contacts, encrypted study, history and analytics OK", flush=True)
