@@ -3227,10 +3227,48 @@ html[data-extra-contrast] :is(button,a,input,select,textarea):focus-visible { ou
 .garden .mast .global-search-dialog .global-close { color:var(--primary); }
 #consulta-fold,#biblioteca-fold { scroll-margin-top:90px; }
 
-/* Mi salud: six sections in a stable order with large touch targets. */
-nav.personal-tabs { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); }
-nav.personal-tabs button { min-width:0; overflow-wrap:anywhere; padding:7px 4px; }
-@media(min-width:520px){ nav.personal-tabs { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+
+/* Mi salud: one current section, with a name and icon for each destination. */
+.health-switch {
+  border-radius:18px; color:var(--foreground); border:1px solid var(--border);
+  background:linear-gradient(112deg,color-mix(in srgb,var(--accent) 70%,transparent),transparent 85%),var(--surface);
+}
+.health-choices[hidden] { display:none; }
+.health-switch button {
+  display:flex; width:100%; align-items:center; text-align:left; gap:10px;
+  min-height:48px; padding:10px 14px; overflow-wrap:anywhere; border-radius:16px;
+}
+.health-switch svg,.care-privacy svg,.study-pick svg { flex-shrink:0; color:var(--primary); }
+.health-current strong { font-size:1.04rem; min-width:0; line-height:1.25; }
+.health-current span { margin-left:auto; font-weight:600; color:var(--primary); font-size:.85rem; }
+.health-current svg:last-child { margin-left:-5px; }
+.health-current[aria-expanded="true"] svg:last-child {transform:rotate(180deg)}
+.health-choices:not([hidden]) { display:grid; padding:6px; background:var(--surface); border-radius:0 0 18px 18px; border-top:1px solid var(--border); }
+.health-choices button {padding:10px 9px; font-size:.95rem; }
+.health-choices button[aria-current=true] {color:var(--primary); font-weight:700; background:var(--accent)}
+.health-choices button[aria-current=true] svg:last-child {margin-left:auto}
+.health-switch button:focus-visible,.study-pick:focus-within { outline:2px solid var(--primary);outline-offset:2px; }
+@media(max-width:360px) {
+  .health-switch .health-current { padding-inline:10px; gap:7px; }
+  .personal-header .botanical { width:56px; }
+}
+@media(max-width:400px) {
+  html[data-text-scale="extra"] .health-current svg:first-child { display:none; }
+}
+.care-sheet { background:linear-gradient(145deg,color-mix(in srgb,var(--accent) 45%,transparent),transparent 56%),var(--surface); }
+.care-sheet .cta { gap:6px; }
+.care-privacy { display:flex; align-items:flex-start; gap:9px; padding:2px 6px; font-size:.86rem; line-height:1.5; }
+.care-privacy svg { margin-top:2px; }
+.study-attachment { display:grid; gap:7px; min-width:0; }
+.personal-card label.study-pick {
+  position:relative; flex-direction:row; justify-content:center; align-items:center; gap:7px; overflow:hidden;
+  text-align:center; padding:12px; min-height:52px; border:1px dashed var(--primary); color:var(--primary);
+  background:linear-gradient(135deg,var(--accent),transparent),var(--surface); border-radius:15px; font-weight:600;
+}
+.personal-card .study-pick input[type=file] { position:absolute; inset:0; margin:0; height:100%; opacity:0; cursor:pointer; }
+.study-type { color:var(--primary); font-size:.84rem; font-weight:650; margin-bottom:4px; }
+.study-filter { display:grid; gap:5px; font-size:.9rem; }
+.study-filter select { width:100%; min-width:0; max-width:100%; }
 .garden .home-health-tile strong { min-width:0; hyphens:auto; }
 @media(max-width:430px) {
   .home-health-arrow { display:none; }

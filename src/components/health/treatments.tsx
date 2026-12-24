@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, LockKeyhole } from "lucide-react";
 import type { AppState } from "@/lib/types";
 import { deleteTreatment, logTreatment, saveMedicalCard, saveTreatment } from "@/lib/actions";
 import { canLog, planSchema, type DayMark, type MedicalCard, type Treatment } from "@/lib/treatments";
@@ -24,7 +24,7 @@ export function MedicalRecord({state}:{state: AppState}) {
   }
   return <>
     <article className="personal-card stack care-sheet">
-      <h2>Ficha médica</h2>
+      {draft ? <h2>{card?"Editar ficha":"Completar ficha"}</h2> : !card && <h2>Para tu próxima consulta</h2>}
       {draft ? <form className="stack" autoComplete="off" onSubmit={e=>{
         e.preventDefault();
         if(keys.some(k=>draft[k].trim())) save(draft);
@@ -35,15 +35,15 @@ export function MedicalRecord({state}:{state: AppState}) {
         <button type="button" className="personal-secondary" onClick={()=>{setDraft(undefined);fail("");}}>Cancelar</button>
       </form> : <>
         {card ? <dl>{keys.filter(k=>card[k].trim()).map(k=><div key={k}><dt>{labels[k]}</dt><dd>{card[k]}</dd></div>)}</dl>
-          : <p className="hint">Reuní tus alergias, diagnósticos y antecedentes para tenerlos a mano en la consulta.</p>}
+          : <p className="hint">Anotá tus alergias, diagnósticos y antecedentes. Podés completar la ficha de a poco.</p>}
         {!confirm ? <>
-          <button className="cta" onClick={()=>setDraft(card??blank)}>{card?"Editar ficha":"Completar ficha"}</button>
+          <button className="cta" onClick={()=>setDraft(card??blank)}>{!card && <Plus size={19} aria-hidden/>}{card?"Editar ficha":"Completar ficha"}</button>
           {card && <button className="personal-secondary" onClick={()=>ask(true)}>Borrar ficha</button>}
         </> : <div className="personal-actions"><p>¿Borrar toda la ficha? Tus tratamientos y estudios se conservan.</p><button onClick={()=>save(null)}>Sí, borrar ficha</button><button onClick={()=>ask(false)}>Cancelar</button></div>}
       </>}
       {error && <p role="alert">{error}</p>}
     </article>
-    <p className="hint">La ficha se incluye en la copia de seguridad, no en el PDF de consulta.</p>
+    <p className="hint care-privacy"><LockKeyhole size={16} aria-hidden/><span>Tu ficha se guarda en la copia de seguridad. No se comparte en el PDF de consulta.</span></p>
   </>;
 }
 

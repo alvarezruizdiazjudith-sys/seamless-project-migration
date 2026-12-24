@@ -1,4 +1,5 @@
 import { diffDays, isISODate, todayISO } from "./dates";
+import { totalEncoded, isCategory } from "./study-categories";
 import { cardSchema, changeLog, planSchema, type MedicalCard, type Treatment, type DayMark } from "./treatments";
 import { updateState } from "./storage";
 import type { AppState, Answers, Control, DailyEntry, CareContact, StudyDocument } from "./types";
@@ -190,8 +191,8 @@ export function deleteCareContact(id: string) {
 export function saveStudyDocument(doc: StudyDocument) {
   return updateState(s => {
     const items = (s.documents ?? []).filter(c => c.id !== doc.id);
-    if (!s.profile || !doc.title.trim() || !isISODate(doc.date) || items.length >= 200 ||
-        items.reduce((n, d) => n + (d.file?.data.length ?? 0), doc.file?.data.length ?? 0) > 1400000) return s;
+    if (!s.profile || (doc.category!==undefined && !isCategory(doc.category)) || !doc.title.trim() || !isISODate(doc.date) || items.length >= 200 ||
+        items.reduce((n, d) => n + (d.file?.data.length ?? 0), doc.file?.data.length ?? 0) > totalEncoded) return s;
     return { ...s, documents: [...items, doc] };
   });
 }

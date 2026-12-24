@@ -1,3 +1,4 @@
+import { isCategory, totalEncoded } from "./study-categories";
 import { cardSchema, planSchema } from "./treatments";
 import { z } from "zod";
 import {
@@ -86,6 +87,7 @@ const store = z.strictObject({
   })).max(200).optional(),
   documents: z.array(z.strictObject({
     id: z.string().min(1), title: z.string().min(1).max(150), date, note: z.string().max(2000),
+    category: z.string().refine(isCategory).optional(),
     controlId: z.string().optional(),
     file: z.strictObject({
       name: z.string().min(1).max(150),
@@ -126,7 +128,7 @@ export function parseState(raw: string): AppState {
       next = sorted[i + 1];
     if (i < 0 || end < start || (next && next <= end)) throw Error("Fechas incompatibles");
   }
-  if ((data.documents ?? []).reduce((sum, d) => sum + (d.file?.data.length ?? 0), 0) > 1400000)
+  if ((data.documents ?? []).reduce((sum, d) => sum + (d.file?.data.length ?? 0), 0) > totalEncoded)
     throw Error("Archivos demasiado grandes");
   if (!data.profile && (sorted.length || data.controls.length || Object.keys(data.entries).length || data.careTeam?.length || data.documents?.length || data.treatments?.length || data.medicalCard))
     throw Error("Falta el perfil");

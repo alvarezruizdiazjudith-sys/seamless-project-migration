@@ -1,5 +1,6 @@
 import { addDays } from "./dates";
 import type { AppState, StudyFile } from "./types";
+import { maxBytes } from "./study-categories";
 import { device } from "./device";
 
 export const normalizeSearch = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
@@ -9,7 +10,7 @@ export function healthHistory(state: AppState) {
     ...state.controls.map(c => ({ id: "c-"+c.id, date: c.date, title: c.type, detail: c.status ?? "", kind: "Control" })),
     ...state.periods.map(date => ({ id: "p-"+date, date, title: "Inicio del período", detail: "", kind: "Ciclo" })),
     ...Object.keys(state.entries).map(date => ({ id: "d-"+date, date, title: "Registro diario", detail: state.entries[date]?.symptoms.join(" · ") ?? "", kind: "Diario" })),
-    ...(state.documents ?? []).map(d => ({ id: "s-"+d.id, date: d.date, title: d.title, detail: "", kind: "Estudio" })),
+    ...(state.documents ?? []).map(d => ({ id: "s-"+d.id, date: d.date, title: d.title, detail: d.category ?? "", kind: "Estudio" })),
   ].sort((a,b) => b.date.localeCompare(a.date));
 }
 export function healthStats(state: AppState, today: string, days: number) {
@@ -40,7 +41,7 @@ export function compareWindows(state: AppState, today: string, days: number) {
 }
 export async function readStudyFile(file: File): Promise<StudyFile> {
   if (!device()?.saveFile) throw Error("Los adjuntos están disponibles en la aplicación Android.");
-  if (file.size > 750000 || file.size < 4) throw Error("El archivo debe pesar menos de 750 KB.");
+  if (file.size > maxBytes || file.size < 4) throw Error("El archivo debe pesar menos de 750 KB.");
   const b = new Uint8Array(await file.arrayBuffer());
   const mime = b[0]===37 && b[1]===80 && b[2]===68 && b[3]===70 && b[4]===45 ? "application/pdf" :
     b[0]===255 && b[1]===216 && b[2]===255 ? "image/jpeg" :

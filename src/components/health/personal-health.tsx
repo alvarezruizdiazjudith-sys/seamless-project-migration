@@ -1,17 +1,17 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Treatments, MedicalRecord } from "./treatments";
-import { ChevronRight, Pill, ClipboardList, ChevronLeft, FolderHeart, Plus, X, Search, Stethoscope, FileText, History, ChartNoAxesCombined } from "lucide-react";
+import { Check, ChevronDown, Paperclip, ChevronRight, Pill, ClipboardList, ChevronLeft, FolderHeart, Plus, X, Search, Stethoscope, FileText, History, ChartNoAxesCombined } from "lucide-react";
 import type { AppState, CareContact, StudyDocument } from "@/lib/types";
 import { saveCareContact, deleteCareContact, saveStudyDocument, deleteStudyDocument } from "@/lib/actions";
 import { healthHistory, compareWindows, normalizeSearch, exportHealthFile, readStudyFile } from "@/lib/personal-health";
+import { availableBytes, categories, suggestStudy, type StudyCategory } from "@/lib/study-categories";
 import { device } from "@/lib/device";
 import { medicalDirectory, medicalFavorite, MEDICAL_AREAS } from "@/lib/medical-directory";
 import { Row } from "../garden";
 import { Botanical } from "../botanical";
 import { Link } from "@tanstack/react-router";
 
-const sections = ["Equipo", "Estudios", "Historia", "Estadísticas", "Tratamientos", "Ficha médica"] as const;
-export type PersonalSection = typeof sections[number];
+export type PersonalSection = typeof personalSections[number]["section"];
 type Section = PersonalSection;
 export const personalSections = [
   {section: "Equipo", title:"Mi equipo", hash:"mi-equipo", icon:Stethoscope},
@@ -41,17 +41,35 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
   const [busy,setBusy]=useState(false);
   const [confirm,setConfirm]=useState("");
   const fileRequest=useRef(0);
-  function reset() { fileRequest.current++; setBusy(false); setContact(undefined); setStudy(undefined); setConfirm(""); setNotice(""); }
+  const picker=useRef<HTMLButtonElement>(null);
+  const listId=useId();
+  const [choosing,setChoosing]=useState(false);
+  const [categoryFilter,filterBy]=useState<StudyCategory|"">("");
+  function pickSection(next:Section) {
+    if(next!==section) change(next);
+    setChoosing(false);
+    picker.current?.focus({preventScroll:true});
+  }
+  function reset() { setChoosing(false);fileRequest.current++; setBusy(false); setContact(undefined); setStudy(undefined); setConfirm(""); setNotice(""); }
   useEffect(()=>{
-    const back=(ev:Event)=>{if(!ev.defaultPrevented && ref.current?.open){ev.preventDefault();ref.current.close();}};
+    const back=(ev:Event)=>{
+      if(!ev.defaultPrevented && choosing && (page || ref.current?.open)){
+        ev.preventDefault();setChoosing(false);picker.current?.focus();return;
+      }
+      if(!ev.defaultPrevented && ref.current?.open){ev.preventDefault();ref.current.close();}};
     window.addEventListener("athene-back",back);
     return ()=>window.removeEventListener("athene-back",back);
-  },[]);
-  function change(next:Section){reset();setSection(next);setQuery("");setTarget(undefined);}
+  },[choosing,page]);
+  function change(next:Section){reset();filterBy("");setSection(next);setQuery("");setTarget(undefined);}
   function launch(next:Section) { change(next); setOpen(true); ref.current?.showModal(); }
   const focusTarget = (id:string) => target === id ? "true" : undefined;
   const contacts=state.careTeam??[];
   const documents=state.documents??[];
+  const ActiveIcon=personalSections.find(s=>s.section===section)!.icon;
+  const room=availableBytes(documents.reduce((sum,d)=>sum+(d.id===study?.id?0:(d.file?.data.length??0)),0));
+  const guessed=study?suggestStudy(study.title,study.file?.name):"Sin clasificar";
+  const selectedCategory=study?.category??guessed;
+  const filteredDocs=section==="Estudios" && !study ? documents.filter(d=>(!target||target===d.id)&&(!categoryFilter||categoryFilter===(d.category??"Sin clasificar"))&&matches(query,d.title,d.date,d.file?.name??"",d.category??"")).sort((a,b)=>b.date.localeCompare(a.date)) : [];
   const windows=open && section==="Estadísticas" ? compareWindows(state,today,range) : null;
   const stats=windows?.current;
   const favorites=open && section==="Equipo" ? medicalDirectory.filter(d=>state.settings?.favorites?.includes(medicalFavorite(d)) && !contacts.some(c=>c.name===d.name && c.institution===d.institution)) : [];
@@ -61,8 +79,17 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
           <Botanical name="crisantemo" />
           {page ? <Link className="personal-close" to="/salud" aria-label="Volver a mi agenda"><ChevronLeft/></Link> : <button type="button" className="personal-close" aria-label="Cerrar mi salud" onClick={()=>ref.current?.close()}><X/></button>}
         </header>
-        <nav className="personal-tabs" aria-label="Secciones de Mi salud">
-          {sections.map(s=><button key={s} type="button" aria-pressed={section===s} onClick={()=>change(s)}>{s}</button>)}
+        <nav className="health-switch" aria-label="Secciones de Mi salud" onKeyDown={e=>{
+          if(choosing && e.key==="Escape"){e.preventDefault();e.stopPropagation();pickSection(section);}
+        }}>
+          <button className="health-current" type="button" ref={picker} aria-expanded={choosing} aria-controls={listId} onClick={()=>setChoosing(v=>!v)}>
+            <ActiveIcon size={21} aria-hidden/><strong>{section}</strong><span>{choosing?"Cerrar":"Cambiar"}</span><ChevronDown size={18} aria-hidden/>
+          </button>
+          <div id={listId} hidden={!choosing} className="health-choices">
+            {personalSections.map(({section:s,icon:Icon})=><button key={s} type="button" aria-current={section===s?"true":undefined} onClick={()=>pickSection(s)}>
+              <Icon size={19} aria-hidden/>{s}{s===section && <Check size={18} aria-hidden/>}
+            </button>)}
+          </div>
         </nav>
         {target && <button className="personal-secondary" onClick={()=>setTarget(undefined)}>Ver todos los registros</button>}
         {(section==="Equipo" || section==="Estudios" || section==="Historia") && !contact && !study && <label className="personal-search"><Search size={18} aria-hidden/><input aria-label="Buscar en Mi salud" placeholder="Buscar en mis registros" value={query} onChange={e=>setQuery(e.target.value)}/></label>}
@@ -81,19 +108,49 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
           </>}
         </>}
         {section==="Estudios" && <>
-          {study ? <form className="personal-card stack" onSubmit={ev=>{ev.preventDefault();if(saveStudyDocument({...study,title:study.title.trim()}))reset();else setNotice("No se pudo guardar. Revisá el espacio de archivos y los datos.");}}>
+          {study ? <form className="personal-card stack" onSubmit={ev=>{ev.preventDefault();if(!busy && saveStudyDocument({...study,title:study.title.trim(),category:selectedCategory})){reset();filterBy("");setQuery("");}else setNotice("No se pudo guardar. Revisá el espacio de archivos y los datos.");}}>
             <h2>{documents.some(d=>d.id===study.id)?"Editar estudio":"Nuevo estudio"}</h2>
+            {device()?.saveFile ? <div className="study-attachment">
+              <label className="study-pick">
+                <Paperclip size={19} aria-hidden/>{study.file?"Cambiar archivo":"Adjuntar desde Drive o el celular"}
+                <input type="file" aria-label="Adjuntar PDF o imagen" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={async ev=>{
+                  const f=ev.currentTarget.files?.[0];if(!f)return;
+                  ev.currentTarget.value="";
+                  setNotice("");
+                  if(f.size>room){setNotice("El archivo supera el espacio disponible. Elegí uno más chico o guardá solo los datos del estudio.");return;}
+                  setBusy(true);const request=++fileRequest.current;
+                  try{
+                    const file=await readStudyFile(f);
+                    if(request===fileRequest.current)setStudy(s=>s?{...s,file,title:s.title.trim()?s.title:file.name.replace(/\.(pdf|png|jpe?g)$/i,"").trim()}:s);
+                  }catch(err){
+                    if(request===fileRequest.current)setNotice(err instanceof Error?err.message:"No se pudo abrir.");
+                  }finally{if(request===fileRequest.current)setBusy(false);}
+                }}/>
+              </label>
+              <p className="hint">En el menú de Android, elegí Drive si aparece. Se guarda una copia en ATHENE, sin sincronizar la carpeta.</p>
+              <p className="hint">PDF, JPG o PNG · Hasta {Math.floor(room/1000)} KB disponibles para este adjunto. {room<750000?"":"Máximo 750 KB por archivo. "}Aproximadamente 1 MB en total.</p>
+            </div>:<p className="hint">Los adjuntos requieren la app para Android.</p>}
+            {notice && <p role="alert">{notice}</p>}
+            {study.file && <p>{study.file.name} <button type="button" className="personal-secondary" onClick={()=>{const {file:_,...rest}=study;setStudy(rest);setNotice("");}}>Quitar adjunto</button></p>}
             <label>Nombre<input required maxLength={150} value={study.title} onChange={ev=>setStudy({...study,title:ev.target.value})}/></label>
-            <label>Fecha<input required type="date" value={study.date} onChange={ev=>setStudy({...study,date:ev.target.value})}/></label>
+            <label>Categoría<select aria-label="Categoría" value={selectedCategory} onChange={e=>{const val=e.target.value as StudyCategory;setStudy({...study,category:val});}}>
+              {categories.map(c=><option key={c}>{c}</option>)}
+            </select></label>
+            {!study.category && <p className="hint" role="status">{guessed==="Sin clasificar"?"Elegí una categoría o dejalo sin clasificar.":"Sugerencia por el nombre del archivo o del estudio. Revisala antes de guardar."}</p>}
+            <label>Fecha del estudio<input required type="date" value={study.date} onChange={ev=>setStudy({...study,date:ev.target.value})}/></label>
             <label>Vincular con un control<select value={study.controlId??""} onChange={ev=>{const {controlId:_,...rest}=study;setStudy(ev.target.value?{...rest,controlId:ev.target.value}:rest);}}><option value="">Sin vínculo</option>{study.controlId&&!state.controls.some(c=>c.id===study.controlId)&&<option value={study.controlId}>Registro no disponible</option>}{state.controls.map(c=><option key={c.id} value={c.id}>{c.type} · {fmt(c.date)}</option>)}</select></label>
             <label>Notas privadas<textarea maxLength={2000} value={study.note} onChange={ev=>setStudy({...study,note:ev.target.value})}/></label>
-            {study.file && <p>{study.file.name} <button type="button" className="personal-secondary" onClick={()=>{const {file:_,...rest}=study;setStudy(rest);}}>Quitar adjunto</button></p>}
-            {device()?.saveFile ? <label>Adjuntar PDF o imagen<input type="file" accept="application/pdf,image/jpeg,image/png" disabled={busy} onChange={async ev=>{const f=ev.target.files?.[0];if(!f)return;setBusy(true);setNotice("");const request=++fileRequest.current;try{const file=await readStudyFile(f);if(request===fileRequest.current)setStudy(s=>s?{...s,file}:s);}catch(err){if(request===fileRequest.current)setNotice(err instanceof Error?err.message:"No se pudo abrir.");}finally{if(request===fileRequest.current)setBusy(false);}}}/><span className="hint">Hasta 750 KB por archivo y aproximadamente 1 MB en total. Copias cifradas en Android; exportaciones sin cifrar.</span></label>:<p className="hint">Podés registrar estudios aquí. Los adjuntos requieren la app Android actualizada.</p>}
+            <p className="hint">La copia de seguridad cifrada incluye los adjuntos. Al exportar un archivo por separado, la copia queda sin cifrar.</p>
             <button className="cta" disabled={busy||!study.title.trim()||!study.date}>{busy?"Leyendo archivo…":"Guardar estudio"}</button><button type="button" className="personal-secondary" onClick={reset}>Cancelar</button>
           </form>:<>
             <button className="cta" onClick={()=>setStudy(newDocument(today))}><Plus size={18}/> Agregar estudio</button>
-            {!documents.length && <p className="hint">Tu carpeta de resultados y documentos, sin subir archivos a internet.</p>}
-            {documents.filter(d=>(!target||target===d.id)&&matches(query,d.title,d.date,d.file?.name??"")).sort((a,b)=>b.date.localeCompare(a.date)).map(d=><article className="personal-card" data-search-target={focusTarget(d.id)} key={d.id}><h2>{d.title}</h2><p className="hint">{fmt(d.date)}{d.controlId?" · "+(state.controls.find(c=>c.id===d.controlId)?.type??"Control no disponible"):""}</p>{d.note&&<p className="whitespace-pre-wrap">{d.note}</p>}{d.file&&<button className="personal-secondary" onClick={()=>{if(window.confirm("Se guardará una copia sin cifrar fuera de ATHENE. ¿Continuar?")&&d.file&&!exportHealthFile(d.file))setNotice("Actualizá ATHENE para exportar el archivo.");}}>Guardar copia del archivo</button>}<div className="personal-actions"><button onClick={()=>setStudy(d)}>Editar</button><button onClick={()=>setConfirm(d.id)}>Quitar</button></div>{confirm===d.id&&<div className="personal-actions"><span>¿Quitar estudio y adjunto?</span><button onClick={()=>{deleteStudyDocument(d.id);setConfirm("");}}>Sí, quitar</button><button onClick={()=>setConfirm("")}>Cancelar</button></div>}</article>)}
+            {!documents.length ? <p className="hint">Guardá tus estudios y encontralos por fecha, nombre o categoría.</p> :
+              !target && <label className="study-filter">Filtrar por categoría<select aria-label="Filtrar por categoría" value={categoryFilter} onChange={ev=>filterBy(ev.target.value as StudyCategory|"")}>
+                <option value="">Todas las categorías</option>
+                {categories.filter(c=>documents.some(d=>(d.category??"Sin clasificar")===c)).map(c=><option key={c}>{c}</option>)}
+              </select></label>}
+            {!!documents.length && !filteredDocs.length && <p className="hint">No hay estudios que coincidan con la búsqueda.</p>}
+            {filteredDocs.map(d=><article className="personal-card" data-search-target={focusTarget(d.id)} key={d.id}><p className="study-type">{d.category??"Sin clasificar"}</p><h2>{d.title}</h2><p className="hint">{fmt(d.date)}{d.controlId?" · "+(state.controls.find(c=>c.id===d.controlId)?.type??"Control no disponible"):""}</p>{d.note&&<p className="whitespace-pre-wrap">{d.note}</p>}{d.file&&<button className="personal-secondary" onClick={()=>{if(window.confirm("Se guardará una copia sin cifrar fuera de ATHENE. ¿Continuar?")&&d.file&&!exportHealthFile(d.file))setNotice("Actualizá ATHENE para exportar el archivo.");}}>Guardar copia del archivo</button>}<div className="personal-actions"><button onClick={()=>setStudy(d)}>Editar</button><button onClick={()=>setConfirm(d.id)}>Quitar</button></div>{confirm===d.id&&<div className="personal-actions"><span>¿Quitar estudio y adjunto?</span><button onClick={()=>{deleteStudyDocument(d.id);setConfirm("");}}>Sí, quitar</button><button onClick={()=>setConfirm("")}>Cancelar</button></div>}</article>)}
           </>}
         </>}
         {section==="Historia" && <div className="personal-timeline">{healthHistory(state).filter(h=>matches(query,h.title,h.kind,h.date,h.detail)).map(h=><article className="personal-card" key={h.id}><p className="hint">{fmt(h.date)} · {h.kind}</p><strong>{h.title}</strong>{h.detail&&<p>{h.detail}</p>}</article>)}{!healthHistory(state).filter(h=>matches(query,h.title,h.kind,h.date,h.detail)).length&&<p className="hint">Sin registros en esta búsqueda.</p>}</div>}
@@ -126,7 +183,7 @@ export function PersonalHealth({state,today,tiles=false,page=false,initialSectio
           <article className="personal-card stack"><h2>Dolor registrado</h2>{stats.pain.length?stats.pain.slice(-14).map(p=><div className="personal-bar" key={p.date}><span>{fmt(p.date).slice(0,5)}</span><progress value={p.value} max={10}/><strong>{p.value}/10</strong></div>):<p className="hint">Todavía no hay valores de dolor para este período.</p>}<p className="hint">Últimos 14 registros como máximo. No determina causas.</p></article>
           <article className="personal-card stack"><h2>Síntomas más registrados</h2>{stats.symptoms.length?stats.symptoms.map(([s,n])=><div className="personal-bar symptom-bar" key={s}><span>{s}</span><progress max={stats.count||1} value={n}/><strong>{n}</strong></div>):<p className="hint">No hay síntomas registrados en este período.</p>}<p className="hint">Impacto cotidiano anotado en {stats.impactCount} días.</p></article>
         </>}
-        {notice&&<p role="alert">{notice}</p>}
+        {notice && !study && <p role="alert">{notice}</p>}
       </div>;
   if(page) return contents;
   return <>

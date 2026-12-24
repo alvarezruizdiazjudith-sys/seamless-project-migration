@@ -106,7 +106,7 @@ export type Control = {
 
 export type CareContact = { id: string; name: string; specialty: string; institution: string; phone: string; note: string };
 export type StudyFile = { name: string; mime: "application/pdf" | "image/jpeg" | "image/png"; data: string };
-export type StudyDocument = { id: string; title: string; date: string; note: string; controlId?: string; file?: StudyFile };
+export type StudyDocument = { category?: import("./study-categories").StudyCategory; id: string; title: string; date: string; note: string; controlId?: string; file?: StudyFile };
 export type AppState = {
   medicalCard?: import("./treatments").MedicalCard;
   treatments?: import("./treatments").Treatment[];

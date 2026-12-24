@@ -1061,20 +1061,31 @@ with sync_playwright() as pw:
     p.get_by_label("Especialidad", exact=True).fill("Ginecología")
     btn("Guardar contacto")
     p.get_by_text("Profesional de prueba", exact=True).wait_for()
-    btn("Estudios")
+    health_modal = p.get_by_role("dialog", name="Mi salud", exact=True)
+    def change_health(name):
+        health_modal.locator(".health-current").click()
+        health_modal.locator(".health-choices").get_by_role("button", name=name, exact=True).click()
+        assert health_modal.locator(".health-current").get_attribute("aria-expanded") == "false"
+    change_health("Estudios")
     btn("Agregar estudio")
     p.get_by_label("Nombre", exact=True).fill("Informe de prueba")
     p.locator("dialog.personal-health input[type=file]").set_input_files({
-        "name":"prueba.pdf", "mimeType":"application/pdf", "buffer":b"%PDF-1.4\n%%EOF\n"
+        "name":"PAP_dic.pdf", "mimeType":"application/pdf", "buffer":b"%PDF-1.4\n%%EOF\n"
     })
+    category = health_modal.get_by_role("combobox",name="Categoría",exact=True)
+    health_modal.get_by_text("PAP_dic.pdf",exact=False).first.wait_for()
+    assert category.input_value() == "PAP"
+    category.select_option(label="Otro")
     btn("Guardar estudio")
     p.get_by_text("Informe de prueba", exact=True).wait_for()
     assert state()["documents"][0]["file"]["mime"] == "application/pdf"
     assert state()["careTeam"][0]["name"] == "Profesional de prueba"
-    btn("Historia")
+    assert state()["documents"][0]["category"] == "Otro"
+    health_modal.get_by_role("combobox", name="Filtrar por categoría").select_option(label="Otro")
+    change_health("Historia")
     p.get_by_text("Informe de prueba", exact=True).wait_for()
     health_modal = p.get_by_role("dialog", name="Mi salud", exact=True)
-    health_modal.get_by_role("button", name="Estadísticas", exact=True).click()
+    change_health("Estadísticas")
     health_modal.get_by_text("Dolor medio", exact=True).wait_for()
     btn("Cerrar mi salud")
     health_modal.wait_for(state="hidden")
@@ -1102,12 +1113,27 @@ with sync_playwright() as pw:
     health_btn("Guardar tratamiento")
     health_modal.get_by_role("alert").first.wait_for()
     health_btn("Cancelar")
-    health_btn("Ficha médica")
+    change_health("Ficha médica")
+    assert health_modal.locator(".health-choices").is_hidden()
+    for width, scale, dark in [(320, "extra", True), (390, "normal", True), (430,"large",False)]:
+        p.set_viewport_size({"width":width,"height":844})
+        p.evaluate("([s,d])=>{document.documentElement.dataset.textScale=s;document.documentElement.classList.toggle('dark',d)}",[scale,dark])
+        assert health_modal.evaluate("(el)=>el.scrollWidth <= el.clientWidth+1")
+        assert health_modal.locator(".health-switch").bounding_box()["height"] < 100
+        assert "Ficha médica" in health_modal.locator(".health-current").inner_text()
+    p.set_viewport_size({"width":390,"height":844})
+    p.evaluate("()=>{document.documentElement.dataset.textScale='normal';document.documentElement.classList.add('dark')}")
+    health_modal.locator(".health-current").click()
+    assert health_modal.locator(".health-choices button").count() == 6
+    assert health_modal.locator(".health-choices").evaluate("(el)=>el.scrollWidth <= el.clientWidth+1")
+    health_modal.locator(".health-current").press("Escape")
+    health_modal.locator(".health-choices").wait_for(state="hidden")
+    print("Compact navigation: 320/390/430, themes and enlarged type OK",flush=True)
     health_btn("Completar ficha")
     health_modal.get_by_label("Alergias y reacciones", exact=True).fill("Dato de ejemplo")
     health_btn("Guardar ficha")
     health_modal.get_by_text("Dato de ejemplo",exact=True).wait_for()
-    health_btn("Estadísticas")
+    change_health("Estadísticas")
     health_btn("7 días")
     health_modal.get_by_text("Comparar períodos",exact=True).wait_for()
     assert health_modal.locator("table").count() == 1
@@ -1118,6 +1144,7 @@ with sync_playwright() as pw:
     p.locator(".home-health").wait_for()
     restored_health = state()
     assert restored_health["treatments"][0]["logs"] == {"2026-12-19":"Realizado"}
+    assert restored_health["documents"][0]["category"] == "Otro"
     assert restored_health["medicalCard"]["allergies"] == "Dato de ejemplo"
     assert restored_health["careTeam"][0]["name"] == "Profesional de prueba"
     assert restored_health["documents"][0]["title"] == "Informe de prueba"
