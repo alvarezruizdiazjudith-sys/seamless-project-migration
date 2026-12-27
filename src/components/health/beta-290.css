@@ -1,0 +1,47 @@
+/* ATHENE Beta 2.9.0 — preserve Garden's gradients and botanical header in both themes. */
+.medical-directory .medical-top .beta-saved{margin-inline:auto 5px;border-color:transparent;background:transparent;}
+.medical-directory .medical-top .beta-saved[aria-pressed=true]{background:var(--accent);border-color:var(--primary)}
+.medical-directory .quick-practice,.beta-study-filters{display:flex;flex-wrap:wrap;gap:6px;margin:5px 0 10px}
+.quick-practice .medical-chip{font-size:.81rem;flex:auto;padding:6px 9px}
+.medical-directory .medical-toolbar>.medical-province:first-child{flex:1}
+.medical-toolbar .beta-city{order:5;width:100%;justify-content:space-between;min-width:0;border-radius:14px}
+.beta-listed{display:flex;align-items:center;text-align:left;gap:8px;min-height:44px;font-size:.85rem;line-height:1.35;color:var(--foreground)}
+.beta-listed span{display:grid;place-items:center;color:var(--primary-foreground);border:1px solid var(--primary);border-radius:6px;flex:none;width:21px;height:21px}
+.beta-listed[aria-pressed=true] span{background:var(--primary)}
+.beta-divider{margin:8px 0 12px;padding:14px 4px 0;border-top:1px solid var(--border)}
+.garden .beta-divider h3{font:600 1rem/1.33 var(--font-sans);color:var(--foreground);margin-bottom:5px}
+.beta-source-note,.beta-prompt,.personal-card .beta-advice{background:color-mix(in srgb,var(--accent) 55%,var(--surface));color:var(--foreground);padding:12px;border-radius:14px;font-size:.875rem;line-height:1.45;text-align:left;margin-bottom:8px}
+.beta-prompt summary,.personal-card button.beta-advice{cursor:pointer;color:var(--primary);font-weight:600;min-height:44px;}
+.beta-prompt{padding-block:0}
+.beta-prompt summary{padding-block:12px}
+.medical-detail-section .beta-prompt p{margin-bottom:0;padding-bottom:12px}
+.medical-directory .medical-result-card{background:linear-gradient(128deg,color-mix(in srgb,var(--accent) 26%,transparent),transparent 70%),var(--surface);border:1px solid color-mix(in srgb,var(--primary) 13%,transparent)}
+.medical-result-card .medical-external{display:flex;justify-content:center;margin:0 0 4px}
+.medical-directory .directory-search input{min-width:0}
+.personal-wrap .study-type svg{display:inline;vertical-align:middle}
+.beta-study-hub,.beta-prep-hero{background:linear-gradient(115deg,color-mix(in srgb,var(--accent) 76%,transparent),transparent 90%),var(--surface);color:var(--foreground);border-radius:20px;padding:15px}
+.beta-study-head,.beta-study-order{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap;font-size:.89rem}
+.beta-study-hub progress{appearance:none;display:block;width:100%;height:6px;border:0;border-radius:10px;background:var(--muted);accent-color:var(--primary);margin:11px 0 12px}
+.beta-study-hub progress::-webkit-progress-bar{background:var(--muted);border-radius:10px}
+.beta-study-hub progress::-webkit-progress-value{background:var(--primary);border-radius:10px}
+.beta-study-filters{margin:0}
+.beta-study-filters button,.beta-study-order button{min-height:44px;padding:8px 11px;border-radius:22px;font-size:.84rem;font-weight:550;color:var(--primary)}
+.beta-study-filters button{background:var(--surface);border:1px solid var(--border)}
+.beta-study-filters button[aria-pressed=true]{background:var(--primary);color:var(--primary-foreground);border-color:var(--primary)}
+.beta-study-order button{padding-inline:0}
+.home-agenda .beta-prepare{display:flex;align-items:center;min-height:48px;color:var(--primary);font-weight:600;text-align:left;gap:10px}
+.beta-prep .beta-prep-body{padding:10px 12px max(16px,env(safe-area-inset-bottom));overflow-wrap:anywhere}
+.beta-prep .beta-prep-hero{display:flex;align-items:flex-start;justify-content:space-between;gap:5px}
+.beta-prep-hero button{display:grid;place-items:center;color:var(--primary);width:44px;height:44px;flex:none;border-radius:50%;background:var(--surface)}
+.garden .beta-prep h2{font:600 1.45rem/1.18 var(--font-sans);margin:6px 0;letter-spacing:-.035em;color:var(--foreground)}
+.garden .beta-prep h3{font:600 1.05rem/1.25 var(--font-sans);color:var(--primary);margin:0 0 6px}
+.beta-prep-content{display:grid;gap:16px;min-width:0;padding:14px 5px 6px}
+.beta-prep-content .beta-pick{display:flex;align-items:center;gap:12px;min-height:52px;padding:11px 0;line-height:1.35;border-bottom:1px solid var(--border);white-space:pre-wrap}
+.beta-prep-content .beta-pick input{appearance:auto;flex:none;width:22px;height:22px;min-height:22px;accent-color:var(--primary);padding:0}
+.beta-prep-content .cta:disabled{opacity:.55}
+@media(max-width:360px){
+  .medical-directory .quick-practice{gap:4px}
+  .medical-directory .quick-practice .medical-chip{font-size:.78rem;padding-inline:6px}
+  .medical-directory .medical-top .beta-saved{margin-right:0;padding-inline:5px}
+  .beta-study-hub{padding:12px}
+}

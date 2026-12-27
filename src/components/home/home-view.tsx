@@ -14,6 +14,7 @@ import {
 import { useToday } from "@/lib/use-today";
 import { Hero, Row } from "../garden";
 import { PersonalHealth } from "../health/personal-health";
+import { PrepareVisit } from "../health/prepare-visit";
 import { MedicalDirectory } from "../health/medical-directory";
 import { PsychologistDirectory } from "../health/psychologists";
 import { AgendaControlDialog } from "../health/controls";
@@ -92,6 +93,7 @@ export function HomeView() {
                   <p className="hint">Podés agendar una consulta cuando quieras.</p>
                 </div>
               )}
+              {next&&<PrepareVisit key={next.id} state={state} visit={next}/>}
               <button
                 type="button"
                 className="row-link"

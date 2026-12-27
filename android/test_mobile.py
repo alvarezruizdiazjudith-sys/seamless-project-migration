@@ -146,12 +146,47 @@ with sync_playwright() as pw:
         assert before["controls"] == state()["controls"]
         p.close()
 
+    # Rehearse the visit without mutating the encrypted controls or saving a selection.
+    p = new(320, 568)
+    put(json.dumps({
+        **old,
+        "controls": [
+            {"id":"visit290","type":"PAP","date":"2026-12-24","note":"privada 290","status":"Agendado"},
+            {"id":"q290","type":"Pregunta","date":"2026-12-15","note":"Pregunta de prueba 290","status":"Realizado"},
+        ],
+    }))
+    p.locator(".home-agenda").wait_for()
+    before_prep = state()["controls"]
+    p.locator(".beta-prepare").click()
+    sheet = p.get_by_role("dialog", name="Organizar mi turno", exact=True)
+    sheet.get_by_role("checkbox").first.check()
+    sheet.get_by_role("button", name="Ver selección (1)", exact=True).click()
+    sheet.get_by_role("button", name="Cambiar selección").wait_for()
+    assert "privada 290" not in sheet.inner_text()
+    assert "Pregunta de prueba 290" in sheet.inner_text()
+    sheet.get_by_role("button", name="Cerrar preparación").click()
+    sheet.wait_for(state="hidden")
+    p.locator(".beta-prepare").click()
+    assert not sheet.get_by_role("checkbox").first.is_checked()
+    sheet.get_by_role("button", name="Cerrar preparación").click()
+    assert state()["controls"] == before_prep
+    p.close()
+
     # Medical directory, contextual tabs, filters, local favorites and agenda.
     p = new(390, 844)
     put(json.dumps(old))
     btn("Buscar especialistas")
     directory = p.get_by_role("dialog", name="Directorio de especialistas")
     directory.wait_for()
+    # Beta: search by practice without assuming that every listing offers PAP.
+    directory.get_by_role("button", name="VPH", exact=True).click()
+    directory.locator(".quick-practice").get_by_role("button", name="PAP", exact=True).click()
+    directory.locator(".medical-result-card").first.wait_for()
+    directory.get_by_role("searchbox").fill("Papanicolaou")
+    assert directory.locator(".medical-result-card").count() > 0
+    directory.get_by_role("searchbox").fill("SINCOINCIDENCIAS999")
+    directory.get_by_text("0 resultados", exact=True).first.wait_for()
+    directory.get_by_role("searchbox").fill("")
     directory.get_by_role("button", name="Endometriosis", exact=True).click()
     directory.get_by_label("Provincia de atención").select_option("Santa Fe")
     directory.get_by_role("button", name="Filtros", exact=True).click()
