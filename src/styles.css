@@ -46,24 +46,35 @@
   --color-ring-offset-background: var(--background);
 }
 
-/* Bloom: light */
+/* Café y lavanda. Primary is for links and selections, action for solid buttons. */
 :root {
   --radius: 0.625rem;
   --group-radius: 18px;
   color-scheme: light;
-  --background: oklch(0.9628 0.0119 79.78);
-  --surface: oklch(0.9801 0.0074 80.72);
-  --foreground: oklch(0.2455 0.0231 0.14);
-  --muted: oklch(0.9288 0.0188 75.32);
-  --muted-foreground: oklch(0.4784 0.0273 1.43);
-  --primary: oklch(0.3713 0.116 6.49);
-  --primary-foreground: oklch(0.9801 0.0074 80.72);
-  --accent: oklch(0.8867 0.0283 25.88);
-  --accent-foreground: oklch(0.2866 0.0835 3.53);
-  --sage: oklch(0.5316 0.0463 138.52);
+  --background: #f9f6ef;
+  --surface: #fffefb;
+  --foreground: #312723;
+  --muted: #eee9e3;
+  --muted-foreground: #665c58;
+  --border: #e6ded5;
+  --primary: #654797;
+  --primary-foreground: #fffbf3;
+  --action: #493025;
+  --action-ink: #fffbf3;
+  --accent: #ede5f9;
+  --accent-foreground: var(--foreground);
+  --selected: var(--surface);
+  --wash: #b9adf2;
+  --glow: #ffecc9;
+  --lilac-tint: #eee9fb;
+  --petal-tint: #f6eddc;
+  --tile-start: #f3efea;
+  --health-ink: #5b477f;
+  --arrow: #796d69;
+  --nav: #fffefb;
+  --sage: #365947;
   --sage-soft: oklch(0.9137 0.0185 127.16);
-  --border: oklch(0.8822 0.0221 69.76);
-  --ring: oklch(0.3713 0.116 6.49);
+  --ring: var(--primary);
   --phase-menstrual: oklch(0.3713 0.116 6.49);
   --phase-folicular: oklch(0.7211 0.039 136.5);
   --phase-ovulatoria: oklch(0.773 0.0604 14.63);
@@ -79,26 +90,33 @@
   --input: var(--border);
 }
 
-/* Noir: dark */
+/* Night uses lavender on espresso, not a lightened brown action. */
 .dark {
   color-scheme: dark;
-  --background: #1c171a;
-  --surface: #292125;
-  --foreground: #f5eadf;
-  --muted: #3b2e33;
-  --muted-foreground: #cbbbc0;
-  --primary: #dfbf97;
-  --primary-foreground: #2a1f12;
-  --accent: #4b303f;
-  --accent-foreground: #fae7e5;
+  --background: #211c1b;
+  --surface: #312a29;
+  --foreground: #fff8ef;
+  --muted: #403736;
+  --muted-foreground: #d3c5be;
+  --border: #4d4240;
+  --primary: #d5c1ff;
+  --primary-foreground: #2b193e;
+  --action: #d5bffa;
+  --action-ink: #2b193e;
+  --accent: #483956;
+  --accent-foreground: var(--foreground);
+  --selected: #574951;
+  --wash: #594481;
+  --glow: #614532;
+  --lilac-tint: #453847;
+  --petal-tint: #49372c;
+  --tile-start: #3b3235;
+  --health-ink: #e4d6ff;
+  --arrow: #c0b2aa;
+  --nav: #292321;
+  --ring: var(--primary);
   --sage: #b4cdbd;
   --sage-soft: #303b37;
-  --border: #49393e;
-  --ring: #f2c5b0;
-  --action: #a13f5d;
-  --action-edge: #bd6d84;
-  --selected: #4a3c35;
-  --selected-text: #dfbf97;
   --phase-menstrual: oklch(0.5499 0.1426 9.55);
   --phase-folicular: oklch(0.6364 0.0457 137.61);
   --phase-ovulatoria: oklch(0.7756 0.0728 4.57);
@@ -111,7 +129,7 @@
   --popover-foreground: var(--card-foreground);
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
-  --input: #99828b;
+  --input: #a59791;
 }
 
 @layer base {
@@ -399,15 +417,6 @@ html:is([data-no-motion], [data-system-reduce]) :is(button, summary, a, label):a
 html {
   scroll-padding-block: 5rem 7rem;
 }
-:root:not(.dark) {
-  --background: #fbf6ee;
-  --foreground: #36232a;
-  --primary: #792644;
-  --accent: #f3dfdc;
-  --border: #ddcfc4;
-  --muted-foreground: #69575c;
-  --sage: #365947;
-}
 .garden :where(button),
 .welcome button {
   min-height: 48px;
@@ -448,6 +457,7 @@ button:disabled {
   color: var(--primary);
 }
 .mast a:first-child {
+  color: var(--foreground);
   margin-right: auto;
 }
 .dock {
@@ -548,9 +558,11 @@ button:disabled {
   width: 100%;
   font-weight: 500;
 }
-.cta {
-  background: var(--primary);
-  color: var(--primary-foreground);
+.cta,
+button[type="submit"].bg-primary,
+[data-onboarding-page] button.bg-primary {
+  background: var(--action);
+  color: var(--action-ink);
 }
 .secondary {
   color: var(--primary);
@@ -648,7 +660,18 @@ button:disabled {
   width: 10px;
   height: 10px;
   border-radius: 3px;
-  background: var(--primary);
+  background: #882749;
+}
+.month-segment[stroke="var(--primary)"] {
+  stroke: #882749;
+}
+figure button[aria-haspopup="dialog"].bg-primary {
+  background-color: #882749;
+  color: white;
+}
+figure button[aria-haspopup="dialog"].bg-accent {
+  background-color: #f9eaf0;
+  color: #45252c;
 }
 .dark .blood-key {
   background: #e9a0b0;
@@ -995,20 +1018,13 @@ html:has(dialog[open]) {
 .dark img.botanical:is([src$="/mujer-sentada.webp"], [src$="/silueta.webp"]) {
   filter: brightness(0) invert(0.84) sepia(0.3);
 }
-.dark .cta,
-.dark button.bg-primary:not([aria-pressed]):not([role="radio"]):not([aria-haspopup]) {
-  background-color: var(--action);
-  color: #fff5ed;
-  box-shadow: inset 0 0 0 1px var(--action-edge);
-}
-
 .dark .sheet::backdrop {
   background: #0d080cbb;
 }
 .dark .save-check {
-  background: #392d33;
+  background: var(--surface);
   box-shadow:
-    inset 0 0 0 1px #836571,
+    inset 0 0 0 1px var(--input),
     0 6px 20px #10091055;
   color: var(--foreground);
 }
@@ -1024,7 +1040,7 @@ html:has(dialog[open]) {
   border-color: var(--input);
 }
 .dark :is(input, textarea)::placeholder {
-  color: #baa9ae;
+  color: var(--muted-foreground);
   opacity: 1;
 }
 .dark :is(input, textarea, select):focus-visible {
@@ -1714,33 +1730,7 @@ html:has(dialog[open]) {
   }
 }
 
-/* ATHENE 2.3 — grouped surfaces and compact navigation */
-:root:not(.dark) {
-  --background: #f6f4f4;
-  --surface: white;
-  --foreground: #221e21;
-  --muted-foreground: #5d555b;
-  --border: #dedadd;
-  --primary: #882749;
-  --primary-foreground: white;
-  --muted: #ebe8ea;
-  --accent: #f9eaf0;
-  --wash: #f0d5da;
-  --selected: white;
-}
-:root.dark {
-  --background: #141316;
-  --surface: #242327;
-  --foreground: #faf6f6;
-  --muted-foreground: #beb8be;
-  --primary: #f2adbf;
-  --primary-foreground: #30131d;
-  --accent: #442d36;
-  --border: #403e41;
-  --muted: #302d31;
-  --wash: #502832;
-  --selected: #575356;
-}
+/* Grouped surfaces and compact navigation */
 .garden {
   letter-spacing: -0.018em;
 }
@@ -1805,18 +1795,7 @@ html:has(dialog[open]) {
   letter-spacing: -0.02em;
   font-weight: 600;
 }
-.garden .cta,
-.dark .garden button[type="submit"].bg-primary {
-  background: var(--primary);
-  color: var(--primary-foreground);
-  box-shadow: none;
-}
 .garden[data-detail] {
-  background: radial-gradient(
-    ellipse min(85vw, 32rem) 300px at calc(50% + min(44vw, 18rem)) 60px,
-    var(--wash),
-    transparent
-  );
   min-height: 100dvh;
 }
 .garden[data-detail] > main {
@@ -2142,34 +2121,18 @@ html:has(dialog[open]) {
   align-items: center;
 }
 
-/* Section washes stay behind the artwork, including in dark mode. */
-.garden {
-  --lavender: #e1dcf3;
-  --petal: #f1ccd4;
-  --lilac-tint: #eeebf9;
-  --rose-tint: #f8e7eb;
-}
-.dark .garden {
-  --lavender: #484062;
-  --petal: #613242;
-  --lilac-tint: #363148;
-  --rose-tint: #4c2937;
-}
-.garden[data-page="/salud"],
-.garden[data-page="/ciclo"] {
-  --wash: var(--lavender);
-}
-.garden[data-topic="vph"],
-.garden[data-page="/diario"],
-.garden[data-page="/"] {
-  --wash: var(--petal);
-}
-.garden:not([data-detail], [data-page="/perfil"]) {
-  background: radial-gradient(
-    ellipse min(86vw, 32rem) 245px at calc(50% + min(48vw, 17rem)) 105px,
-    var(--wash),
-    transparent
-  );
+/* Two translucent washes behind the original botanical illustrations. */
+.garden:not([data-page="/perfil"]),
+.garden[data-detail] {
+  background:
+    radial-gradient(
+      ellipse min(48vw, 17.5rem) 146px at calc(50% + min(36vw, 16rem)) 137px,
+      color-mix(in srgb, var(--glow) 86%, transparent), transparent
+    ),
+    radial-gradient(
+      ellipse min(83vw, 32rem) 253px at calc(50% + min(26vw, 12rem)) -40px,
+      var(--wash), transparent
+    );
 }
 .garden:not([data-detail]) .mast {
   position: static;
@@ -2230,7 +2193,7 @@ html:has(dialog[open]) {
   border-top: 1px solid var(--border);
   border-radius: 0;
   padding-bottom: env(safe-area-inset-bottom);
-  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  background: var(--nav);
 }
 .garden .dock > div {
   padding: 4px;
@@ -2280,7 +2243,7 @@ html:has(dialog[open]) {
   min-height: 76px;
 }
 .garden .care-paths a[data-topic="vph"] {
-  background: linear-gradient(100deg, var(--rose-tint), transparent 58%);
+  background: linear-gradient(100deg, var(--petal-tint), transparent 58%);
 }
 .garden .care-paths a[data-topic="endometriosis"] {
   background: linear-gradient(100deg, var(--lilac-tint), transparent 58%);
@@ -2475,7 +2438,7 @@ html:has(dialog[open]) {
 }
 .diary-check .diary-scale svg {
   width: 44px;
-  background: var(--rose-tint);
+  background: var(--petal-tint);
 }
 .diary-check .diary-scale [data-chosen="true"] svg {
   background: var(--primary);
@@ -2677,10 +2640,7 @@ main[data-onboarding-page] {
     var(--background);
 }
 [data-onboarding-page][data-tone="lavender"] {
-  --wash: #e1dcf3;
-}
-.dark [data-onboarding-page][data-tone="lavender"] {
-  --wash: #484062;
+  --wash: var(--accent);
 }
 [data-onboarding-page] ol {
   background: var(--surface);
@@ -3128,7 +3088,7 @@ main[data-onboarding-page] {
 .medical-tags { display:flex; gap:5px; flex-wrap:wrap; margin:10px 0 7px; }
 .medical-tags span { color:var(--primary); background:var(--accent); padding:4px 8px; border-radius:9px; font-size:.77rem; line-height:1.3; overflow-wrap:anywhere; }
 .medical-source-mini { font-size:.76rem; color:var(--muted-foreground); line-height:1.35; margin:4px 0 9px; }
-.medical-profile-cta,.medical-more { display:flex; justify-content:center; align-items:center; min-height:44px; gap:6px; width:100%; border-radius:24px; color:var(--primary-foreground); background:var(--primary); font-size:.9rem; font-weight:600; padding:8px 12px; }
+.medical-profile-cta,.medical-more { display:flex; justify-content:center; align-items:center; min-height:44px; gap:6px; width:100%; border-radius:24px; color:var(--action-ink); background:var(--action); font-size:.9rem; font-weight:600; padding:8px 12px; }
 .medical-profile-cta svg { width:17px;height:17px; }
 .medical-more { margin-top:10px; border:1px solid var(--border); background:var(--surface); color:var(--primary); }
 .medical-profile-head { margin-bottom:12px; }
@@ -3178,11 +3138,11 @@ dialog.personal-health { position:fixed; inset:0; margin:0; width:100%; height:1
 /* ATHENE 2.7: direct health navigation and local search. */
 .home-health { display:grid; gap:9px; margin:16px 0 18px; }
 .home-health-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
-.garden .home-health-tile { display:flex; align-items:center; text-align:left; gap:9px; min-height:76px; border:1px solid var(--border); border-radius:18px; padding:10px 12px; background:linear-gradient(135deg,var(--accent),transparent 75%),var(--surface); min-width:0; }
-.home-health-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:13px; color:var(--primary); background:color-mix(in srgb,var(--surface) 65%,transparent); }
+.garden .home-health-tile { display:flex; align-items:center; text-align:left; gap:9px; min-height:76px; border:1px solid var(--border); border-radius:18px; padding:10px 12px; background:linear-gradient(135deg,var(--tile-start),transparent 86%),var(--surface); min-width:0; }
+.home-health-icon { display:grid; place-items:center; flex:none; width:38px; height:38px; border-radius:13px; color:var(--health-ink); background:var(--lilac-tint); }
 .home-health-icon svg { width:20px; height:20px; }
 .home-health-tile strong { font-size:.88rem; line-height:1.28; flex:1; overflow-wrap:anywhere; }
-.home-health-arrow { flex:none; color:var(--primary); }
+.home-health-arrow { flex:none; color:var(--arrow); }
 .personal-page { padding:10px 0 20px; }
 .personal-card[data-search-target="true"] { border:2px solid var(--primary); }
 dialog.global-search-dialog { position:fixed; inset:0; margin:0; width:100%; height:100%; max-width:none; max-height:none; padding:0; border:0; overflow-y:auto; overscroll-behavior:contain; background:radial-gradient(ellipse 85% 240px at 100% 0,var(--accent),transparent),var(--background); color:var(--foreground); }
@@ -3209,8 +3169,8 @@ dialog.global-search-dialog { position:fixed; inset:0; margin:0; width:100%; hei
 .accessibility-settings { display:grid; gap:8px; padding:10px 0; }
 html[data-text-scale="large"] { font-size:112.5%; }
 html[data-text-scale="extra"] { font-size:125%; }
-html[data-extra-contrast] { --muted-foreground: #41383d; --border:#88767c; }
-html.dark[data-extra-contrast] { --muted-foreground: #e6dfe4; --border:#a69aa1; }
+html[data-extra-contrast] { --muted-foreground:#362721; --border:#826e64; --arrow:var(--foreground); --input:var(--border); }
+html.dark[data-extra-contrast] { --muted-foreground:#f2e8e1; --border:#b9aaa5; --input:var(--border); }
 html[data-extra-contrast] :is(button,a,input,select,textarea):focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
 @media(max-width:360px) {
   .garden .home-health-tile { gap:6px; padding:8px; }

@@ -803,6 +803,25 @@ with sync_playwright() as pw:
     p.close()
     print("Retired profile settings, theme, cycle switch and symptoms OK")
 
+    def check_palette(dark):
+        # Check resolved colors on the actual home screen, not just CSS tokens.
+        colors = p.evaluate("""() => {
+          const style = selector => getComputedStyle(document.querySelector(selector));
+          return [
+            style("body").backgroundColor,
+            style(".home-log").backgroundColor,
+            style(".home-section-link").color,
+            style('.dock a[aria-current="page"]').backgroundColor,
+            style(".garden").backgroundImage.split("radial-gradient(").length - 1,
+          ];
+        }""")
+        expected = (
+            ["rgb(33, 28, 27)", "rgb(213, 191, 250)", "rgb(213, 193, 255)", "rgb(72, 57, 86)", 2]
+            if dark else
+            ["rgb(249, 246, 239)", "rgb(73, 48, 37)", "rgb(101, 71, 151)", "rgb(237, 229, 249)", 2]
+        )
+        assert colors == expected, colors
+
     # A stored dark preference must be applied before the WebView bootstrap.
     p = new()
     put(json.dumps(old))
@@ -813,6 +832,7 @@ with sync_playwright() as pw:
     p.reload()
     p.locator("html.dark .home-agenda").wait_for()
     assert p.evaluate("window.themeLog[0]") is True
+    check_palette(True)
     assert (
         p.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
     )
@@ -828,6 +848,7 @@ with sync_playwright() as pw:
     p.reload()
     p.locator("html.light .home-agenda").wait_for()
     assert p.evaluate("window.themeLog[0]") is False
+    check_palette(False)
     assert (
         p.locator("main img.botanical").first.evaluate(
             "el => getComputedStyle(el).backgroundImage"
