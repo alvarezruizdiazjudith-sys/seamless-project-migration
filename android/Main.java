@@ -200,7 +200,7 @@ public class Main extends Activity {
   }
 
   private void applyTheme(boolean dark) {
-    int background = dark ? 0xff211c1b : 0xfff9f6ef;
+    int background = dark ? 0xff191623 : 0xfffbf8f3;
     box.setBackgroundColor(background);
     web.setBackgroundColor(background);
     getWindow()

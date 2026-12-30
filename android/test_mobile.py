@@ -19,6 +19,7 @@ def handle(r):
             "woff": "font/woff",
             "woff2": "font/woff2",
             "webp": "image/webp",
+            "png": "image/png",
         }[p.split(".")[-1]],
     )
 
@@ -816,11 +817,24 @@ with sync_playwright() as pw:
           ];
         }""")
         expected = (
-            ["rgb(33, 28, 27)", "rgb(213, 191, 250)", "rgb(213, 193, 255)", "rgb(72, 57, 86)", 2]
+            ["rgb(25, 22, 35)", "rgb(210, 188, 246)", "rgb(211, 185, 247)", "rgb(67, 55, 87)", 2]
             if dark else
-            ["rgb(249, 246, 239)", "rgb(73, 48, 37)", "rgb(101, 71, 151)", "rgb(237, 229, 249)", 2]
+            ["rgb(251, 248, 243)", "rgb(82, 51, 109)", "rgb(112, 72, 141)", "rgb(233, 222, 245)", 2]
         )
         assert colors == expected, colors
+        # Resolve the offline PNG selected by the app's own theme, not the system.
+        art = p.locator(".garden").evaluate("""async root => {
+            const css = getComputedStyle(root, "::before");
+            const src = css.backgroundImage;
+            if (!src.startsWith('url(')) return null;
+            const img = new Image();
+            img.src = src.slice(4,-1).replaceAll('"', '');
+            await img.decode();
+            return [img.naturalWidth, img.naturalHeight, css.filter, css.mixBlendMode, src];
+        }""")
+        assert art and art[:4] == [1170, 1545, "none", "normal"], art
+        assert ("luz-de-luna" if dark else "primera-luz") in art[4], art
+        assert "linear-gradient" in p.locator(".home-log").evaluate("el => getComputedStyle(el).backgroundImage")
 
     # A stored dark preference must be applied before the WebView bootstrap.
     p = new()
@@ -836,10 +850,10 @@ with sync_playwright() as pw:
     assert (
         p.evaluate("getComputedStyle(document.documentElement).colorScheme") == "dark"
     )
-    # Home also mounts the directory's hidden hibiscus. Two flowers are on screen.
+    # The cala is painted separately; the support illustration keeps its original paper outline.
     assert p.locator("main dialog.directory:not([open]) img.botanical").count() == 1
     assert p.locator("main img.botanical:visible").evaluate_all(
-        """imgs => imgs.length === 2 && imgs.every(img => {
+        """imgs => imgs.length === 1 && imgs.every(img => {
           const css = getComputedStyle(img);
           return css.backgroundImage.includes('image/svg+xml') && !css.filter.includes('invert');
         })"""

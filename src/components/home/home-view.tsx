@@ -12,7 +12,7 @@ import {
   diffDays,
 } from "@/lib/dates";
 import { useToday } from "@/lib/use-today";
-import { Hero, Row } from "../garden";
+import { Row } from "../garden";
 import { PersonalHealth } from "../health/personal-health";
 import { PrepareVisit } from "../health/prepare-visit";
 import { MedicalDirectory } from "../health/medical-directory";
@@ -46,11 +46,14 @@ export function HomeView() {
   );
   return (
     <>
-      <Hero
-        label={formatWeekdayShort(today) + ", " + formatDayMonth(today)}
-        title={greeting + (!hidden && profile.name ? ", " + profile.name : "")}
-        flower="camelia"
-      />
+      <header className="garden-hero eclipse-hero">
+        <div>
+          <div className="kicker">{formatWeekdayShort(today)}, {formatDayMonth(today)}</div>
+          <h1 id="hello">
+            {greeting}{!hidden && profile.name ? <>, <em>{profile.name}</em></> : null}
+          </h1>
+        </div>
+      </header>
       {hidden ? (
         <>
           {logButton}

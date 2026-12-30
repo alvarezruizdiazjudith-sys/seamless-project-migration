@@ -46,32 +46,32 @@
   --color-ring-offset-background: var(--background);
 }
 
-/* Café y lavanda. Primary is for links and selections, action for solid buttons. */
+/* Eclipse · primera luz. Keep actions separate from symptom and cycle markers. */
 :root {
   --radius: 0.625rem;
   --group-radius: 18px;
   color-scheme: light;
-  --background: #f9f6ef;
-  --surface: #fffefb;
-  --foreground: #312723;
-  --muted: #eee9e3;
-  --muted-foreground: #665c58;
-  --border: #e6ded5;
-  --primary: #654797;
-  --primary-foreground: #fffbf3;
-  --action: #493025;
-  --action-ink: #fffbf3;
-  --accent: #ede5f9;
+  --background: #fbf8f3;
+  --surface: #fffefc;
+  --foreground: #30223e;
+  --muted: #f0eaf3;
+  --muted-foreground: #685b74;
+  --border: #e7ddec;
+  --primary: #70488d;
+  --primary-foreground: #fffcff;
+  --action: #52336d;
+  --action-ink: #fffcff;
+  --accent: #e9def5;
   --accent-foreground: var(--foreground);
   --selected: var(--surface);
-  --wash: #b9adf2;
-  --glow: #ffecc9;
-  --lilac-tint: #eee9fb;
-  --petal-tint: #f6eddc;
-  --tile-start: #f3efea;
-  --health-ink: #5b477f;
-  --arrow: #796d69;
-  --nav: #fffefb;
+  --wash: #e4d6f8;
+  --glow: #fce2c7;
+  --lilac-tint: #efe5fa;
+  --petal-tint: #f9eadc;
+  --tile-start: #f3ebfa;
+  --health-ink: #87512f;
+  --arrow: #75677e;
+  --nav: #fffcf8;
   --sage: #365947;
   --sage-soft: oklch(0.9137 0.0185 127.16);
   --ring: var(--primary);
@@ -88,32 +88,42 @@
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
   --input: var(--border);
+  --action-end: #775091;
+  --tile-end: #fffdfa;
+  --tile-line: #e3d9e6;
+  --agenda-start: #fffefc;
+  --agenda-end: #fffefc;
+  --agenda-line: #e8deeb;
+  --stamp-ink: #543377;
+  --nav-ink: #573774;
+  --gold: #a26432;
+  --eclipse-art: url("./assets/eclipse/primera-luz.png");
 }
 
-/* Night uses lavender on espresso, not a lightened brown action. */
+/* Eclipse · luz de luna. Follow the app theme even if the OS uses another one. */
 .dark {
   color-scheme: dark;
-  --background: #211c1b;
-  --surface: #312a29;
-  --foreground: #fff8ef;
-  --muted: #403736;
-  --muted-foreground: #d3c5be;
-  --border: #4d4240;
-  --primary: #d5c1ff;
-  --primary-foreground: #2b193e;
-  --action: #d5bffa;
-  --action-ink: #2b193e;
-  --accent: #483956;
+  --background: #191623;
+  --surface: #272334;
+  --foreground: #faf5f0;
+  --muted: #363044;
+  --muted-foreground: #cec8de;
+  --border: #42394f;
+  --primary: #d3b9f7;
+  --primary-foreground: #251c37;
+  --action: #d2bcf6;
+  --action-ink: #251c37;
+  --accent: #433757;
   --accent-foreground: var(--foreground);
-  --selected: #574951;
-  --wash: #594481;
-  --glow: #614532;
-  --lilac-tint: #453847;
-  --petal-tint: #49372c;
-  --tile-start: #3b3235;
-  --health-ink: #e4d6ff;
-  --arrow: #c0b2aa;
-  --nav: #292321;
+  --selected: #514465;
+  --wash: #544073;
+  --glow: #8b6793;
+  --lilac-tint: #443759;
+  --petal-tint: #46334a;
+  --tile-start: #3f3354;
+  --health-ink: #ebcda9;
+  --arrow: #c6bdd6;
+  --nav: #201d2c;
   --ring: var(--primary);
   --sage: #b4cdbd;
   --sage-soft: #303b37;
@@ -130,6 +140,16 @@
   --secondary: var(--muted);
   --secondary-foreground: var(--foreground);
   --input: #a59791;
+  --action-end: #eddafa;
+  --tile-end: #282435;
+  --tile-line: #483e59;
+  --agenda-start: #302a41;
+  --agenda-end: #272334;
+  --agenda-line: #443d54;
+  --stamp-ink: #f2e4ff;
+  --nav-ink: #e1ccfc;
+  --gold: #f6d4a9;
+  --eclipse-art: url("./assets/eclipse/luz-de-luna.png");
 }
 
 @layer base {
@@ -3169,8 +3189,8 @@ dialog.global-search-dialog { position:fixed; inset:0; margin:0; width:100%; hei
 .accessibility-settings { display:grid; gap:8px; padding:10px 0; }
 html[data-text-scale="large"] { font-size:112.5%; }
 html[data-text-scale="extra"] { font-size:125%; }
-html[data-extra-contrast] { --muted-foreground:#362721; --border:#826e64; --arrow:var(--foreground); --input:var(--border); }
-html.dark[data-extra-contrast] { --muted-foreground:#f2e8e1; --border:#b9aaa5; --input:var(--border); }
+html[data-extra-contrast] { --muted-foreground:#30223e; --border:#826e64; --arrow:var(--foreground); --input:var(--border); }
+html.dark[data-extra-contrast] { --muted-foreground:#faf5f0; --border:#b9aaa5; --input:var(--border); }
 html[data-extra-contrast] :is(button,a,input,select,textarea):focus-visible { outline:3px solid var(--primary); outline-offset:3px; }
 @media(max-width:360px) {
   .garden .home-health-tile { gap:6px; padding:8px; }
@@ -3252,3 +3272,131 @@ html:not([data-text-scale="normal"])[data-text-scale] .home-health-grid {grid-te
 .compare-health small { display:block; color:var(--muted-foreground); font-weight:400; }
 .compare-health caption { text-align:left; }
 @media(max-width:350px) { .compare-windows {grid-template-columns:1fr} }
+
+/* Eclipse + cala. The two local paintings already contain the halo and the
+   original highlights. Never blend, invert or desaturate the ivory petals.
+   Keep the illustration behind the header, not behind the controls below it. */
+.garden[data-page="/"]:not([data-detail]) {
+  position: relative;
+  isolation: isolate;
+  --eclipse-width: min(100vw, 34rem);
+}
+.garden[data-page="/"]:not([data-detail])::before {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  z-index: -1;
+  inset: -24px 0 auto;
+  margin-inline: auto;
+  width: var(--eclipse-width);
+  aspect-ratio: 390 / 515;
+  background: var(--eclipse-art) center top / 100% auto no-repeat;
+  mask-image: linear-gradient(#000 52%, transparent 90%);
+}
+.garden[data-page="/"] .garden-hero.eclipse-hero {
+  grid-template-columns: minmax(0, 54%) 1fr;
+  min-height: clamp(7.6rem, 47vw, 15.8rem);
+  margin-block: .35rem .55rem;
+  gap: 0;
+}
+.garden[data-page="/"] .eclipse-hero .kicker {
+  font-size: clamp(.76rem, 3.65vw, .91rem);
+  font-weight: 500;
+  letter-spacing: .055em;
+  line-height: 1.4;
+  margin-bottom: .55rem;
+  text-wrap: balance;
+}
+.garden[data-page="/"] .garden-hero.eclipse-hero #hello {
+  font: 600 clamp(2rem, 10.7vw, 3.4rem)/1.05 var(--font-serif);
+  letter-spacing: -.034em;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.eclipse-hero #hello em {
+  display: block;
+  color: var(--primary);
+  font-style: italic;
+  font-weight: 500;
+  line-height: 1.1;
+}
+.garden[data-page="/"] .mast a:first-child > span {
+  color: var(--foreground);
+  letter-spacing: .1em;
+  font-weight: 600;
+  font-size: clamp(1.42rem, 7vw, 2rem);
+}
+.garden[data-page="/"] .mast a:first-child > span::after {
+  content: "";
+  display: inline-block;
+  width: .38em;
+  height: .47em;
+  margin-left: -.05em;
+  vertical-align: super;
+  background: var(--gold);
+  clip-path: polygon(50% 0,61% 37%,100% 50%,61% 63%,50% 100%,39% 63%,0 50%,39% 37%);
+}
+.garden[data-page="/"] .mast .top-tools {
+  background: color-mix(in srgb, var(--nav) 72%, transparent);
+}
+.garden[data-page="/"] :is(.home-agenda,.home-health) .home-section-header h2 {
+  font: 600 clamp(1.5rem, 6.7vw, 1.95rem)/1.18 var(--font-serif);
+  letter-spacing: -.025em;
+}
+.home-agenda .inset-list {
+  background: linear-gradient(102deg,var(--agenda-start),var(--agenda-end));
+  border: 1px solid var(--agenda-line);
+  border-radius: 21px;
+  box-shadow: 0 3px 0 color-mix(in srgb,var(--foreground) 3%,transparent);
+}
+.home-agenda .home-stamp {
+  border-radius: 16px;
+  padding: 8px 6px;
+  min-width: 3.25rem;
+  background: var(--lilac-tint);
+  color: var(--stamp-ink);
+  gap: 1px;
+}
+.home-stamp b { font:600 1.85rem/1 var(--font-serif); }
+.home-stamp span { font-weight:600; letter-spacing:.05em; }
+.home-agenda .inset-list > .row-link strong { font-weight:600; }
+.home-agenda .inset-list > .row-link svg:last-child { color:var(--primary); }
+.garden .cta.home-log {
+  min-height: 56px;
+  background-color: var(--action);
+  background-image: linear-gradient(101deg, var(--action), var(--action-end));
+  color: var(--action-ink);
+}
+.garden .home-health-tile {
+  background: linear-gradient(114deg,var(--tile-start),var(--tile-end));
+  border-color: var(--tile-line);
+}
+.garden .home-health-icon { color:var(--health-ink); background:transparent; }
+.garden .home-health-arrow { color:var(--primary); }
+.garden .dock a[aria-current="page"] { color:var(--nav-ink); }
+.garden .dock a[aria-current="page"] svg { stroke-width:2; }
+.garden .home-log:active, .garden .home-health-tile:active { background-image: none; }
+.garden .home-health-tile:active { background-color:var(--accent); }
+@media (min-width: 545px) {
+  .garden[data-page="/"]:not([data-detail])::before {
+    mask-image: linear-gradient(90deg,transparent,#000 9%,#000 96%,transparent),
+      linear-gradient(#000 53%, transparent 91%);
+    mask-composite: intersect;
+  }
+  .garden[data-page="/"] .garden-hero.eclipse-hero { grid-template-columns: 58% 1fr; }
+}
+html[data-text-scale]:not([data-text-scale="normal"]) .garden[data-page="/"] .garden-hero.eclipse-hero h1#hello {
+  font-size: 1.9rem;
+}
+html[data-extra-contrast] .garden[data-page="/"] .garden-hero.eclipse-hero > div {
+  background:var(--background);
+  border-radius:12px;
+  padding:.4rem;
+}
+html[data-extra-contrast] .garden :is(.home-log,.home-health-tile,.home-agenda .inset-list) {
+  background-image:none;
+  border:1px solid var(--foreground);
+}
+html[data-extra-contrast] .garden :is(.home-health-tile,.home-agenda .inset-list) {
+  background-color:var(--surface);
+}
