@@ -61,13 +61,13 @@ export function PrepareVisit({state,visit}:{state:AppState;visit:Control}){
           <button type="button" aria-label="Cerrar preparación" onClick={()=>sheet.current?.close()}><X aria-hidden/></button>
         </div>
         <div className="beta-prep-content">
-          <p className="hint">{review?"Solo se muestran los títulos, fechas y preguntas que elegiste.":"Elegí qué tener a mano. Los estudios vinculados al turno ya están marcados."}</p>
+          <p className="hint">{review?"Solo se muestran los títulos, fechas y preguntas que elegiste.":"¿Con qué pregunta querés empezar? Elegí qué llevar. Ya marcamos los estudios de este turno."}</p>
           {(["Estudios","Preguntas"] as const).map(group=>{
             const rows=(review?selected:items).filter(x=>x.section===group);
             if(review&&!rows.length)return null;
             return <section key={group}>
               <h3>{group} · {rows.length}</h3>
-              {!rows.length&&<p className="hint">{group==="Estudios"?"Podés sumar estudios desde Mi salud → Estudios.":"Anotá preguntas desde la sección de controles."}</p>}
+              {!rows.length&&<p className="hint">{group==="Estudios"?"Podés sumar estudios desde Mi salud → Estudios.":"¿Te quedó una duda? En Hoy, tocá «Anotar mi pregunta»."}</p>}
               {rows.map(item=>{
                 const label=<span><strong>{item.title}</strong><span className="hint block">{item.detail}</span></span>;
                 return review?<div className="beta-pick" key={item.key}>{label}</div>:

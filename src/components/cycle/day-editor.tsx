@@ -301,13 +301,14 @@ export function DayEditor({
           )}
           {part !== "body" && (
             <>
+              <DiaryOpener text={entry.note ?? ""} change={(note) => setEntry({ ...entry, note })} />
               <label>
                 Nota privada
                 <textarea
                   rows={3}
                   value={entry.note ?? ""}
                   maxLength={2000}
-                  placeholder="¿Qué necesitás recordar?"
+                  placeholder="¿Qué te gustaría que se entendiera de este día?"
                   onChange={(e) => setEntry({ ...entry, note: e.target.value })}
                 />
               </label>
@@ -334,7 +335,7 @@ export function DayEditor({
                   maxLength={300}
                   value={moment}
                   onChange={(e) => setMoment(e.target.value)}
-                  placeholder="Por la tarde me sentí…"
+                  placeholder="Más tarde, cuando…"
                 />
               </label>
             </>
@@ -432,5 +433,37 @@ export function DayDialog({
         close={() => dialog.current?.close()}
       />
     </dialog>
+  );
+}
+
+function DiaryOpener({text, change}: {text: string; change: (value:string)=>void}) {
+  const prompts = [
+    ["Lo que cambió", "Hoy tenía pensado "],
+    ["La espera", "Mientras espero, me pasa que "],
+    ["Algo que ayudó", "Hoy me hizo bien "],
+    ["La consulta", "Cuando salí de la consulta, me quedé pensando en "],
+  ] as const;
+  return (
+    <details className="cala-starters">
+      <summary>¿Cómo empiezo a contarlo?</summary>
+      <p className="hint">Elegí un comienzo y seguí con tus palabras. Lo que ya escribiste queda arriba.</p>
+      {prompts.map(([label, start])=>{
+        const value = text + (text && !text.endsWith("\n") ? "\n" : "") + start;
+        return <button key={label} type="button" disabled={value.length>2000 || text.endsWith(start)}
+          onClick={event=>{
+            const details=event.currentTarget.closest("details");
+            const area=details?.nextElementSibling?.querySelector("textarea");
+            change(value);
+            if(details) details.open=false;
+            if(area) {
+              area.focus();
+              requestAnimationFrame(()=>area.setSelectionRange(area.value.length,area.value.length));
+            }
+          }}>
+          {start}…
+        </button>;
+      })}
+      {text.length>1940 && <p className="hint">Si la frase no entra en los 2000 caracteres, no se agrega.</p>}
+    </details>
   );
 }

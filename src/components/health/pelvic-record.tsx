@@ -31,6 +31,7 @@ export function PelvicRecord({
       </fieldset>
       <fieldset>
         <legend className="mb-2 font-medium">Impacto en mi rutina</legend>
+        <p className="hint mb-3">¿Pudiste seguir con tus planes? Si hiciste lo de siempre pero tardaste el doble, también podés contarlo.</p>
         <div className="flex flex-wrap gap-2">
           {impacts.map((v) => (
             <Chip
@@ -68,7 +69,7 @@ export function PelvicRecord({
         <textarea
           rows={3}
           maxLength={600}
-          placeholder="Por ejemplo, descansé y pude retomar mi actividad."
+          placeholder="¿Qué estabas haciendo? ¿Qué pasó después de probarlo?"
           value={entry.relief ?? ""}
           onChange={(e) => update({ relief: e.target.value })}
         />

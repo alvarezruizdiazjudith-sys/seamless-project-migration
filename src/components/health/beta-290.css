@@ -45,3 +45,65 @@
   .medical-directory .medical-top .beta-saved{margin-right:0;padding-inline:5px}
   .beta-study-hub{padding:12px}
 }
+
+/* Eclipse editorial details. The examples never use a person's records. */
+.garden .cala-story {
+  position:relative;
+  isolation:isolate;
+  min-width:0;
+  text-align:left;
+  padding:3px 0 6px;
+  overflow-wrap:anywhere;
+}
+.cala-story::before {
+  content:""; position:absolute; inset:0 -16px; pointer-events:none; z-index:-1;
+  background:radial-gradient(ellipse 85% 125% at 100% 0%,var(--lilac-tint),transparent 98%),
+    linear-gradient(125deg,var(--agenda-start),var(--agenda-end));
+  border-radius:20px 20px 0 0;
+}
+.garden .cala-top,.garden .cala-bottom,.garden .cala-buttons {
+  display:flex; align-items:center; flex-wrap:wrap; gap:0 8px; justify-content:space-between;
+}
+.garden .cala-label {
+  font:650 .68rem/1.5 var(--font-sans); text-transform:uppercase; letter-spacing:.12em;
+  color:var(--health-ink);
+}
+.garden .cala-label::before { content:"✦"; font-size:1rem; color:var(--gold); margin-right:6px; }
+.garden .cala-story button:not(.cta),.garden .cala-draft button:not(.cta),.garden .cala-starters button{
+  display:inline-flex; align-items:center; gap:6px; color:var(--primary);
+  text-align:left; font-weight:600; min-height:44px; font-size:.89rem;
+}
+.garden .cala-top button {font-size:.82rem;gap:1px;font-weight:500}
+.garden .cala-line {color:var(--foreground); font:600 clamp(1.35rem,5.95vw,1.72rem)/1.08 var(--font-serif); letter-spacing:-.015em; text-wrap:pretty; margin:0 0 5px}
+.garden .cala-line em {font-style:italic;color:var(--primary)}
+.garden .cala-ask svg {color:var(--health-ink)}
+.garden .cala-story .hint { margin-bottom:8px; }
+.garden .cala-draft {display:grid; grid-template-columns:minmax(0,1fr); gap:14px; padding:16px clamp(14px,5vw,24px); font-size:1rem}
+.garden .cala-draft .cala-line {margin:0; font-size:1.65rem}
+.garden .cala-draft textarea {min-height:98px;resize:vertical;font:400 1rem/1.48 var(--font-sans);padding:12px; width:100%}
+.garden .cala-draft .cala-example {
+  display:grid; gap:3px; background:var(--tile-start); border:1px solid var(--tile-line);
+  padding:12px; border-radius:16px; color:var(--foreground); font-size:.94rem; font-weight:400; line-height:1.42;
+}
+.garden .cala-example span {color:var(--primary); font-size:.82rem; font-weight:600;}
+.garden .cala-buttons {gap:12px}
+.garden .cala-buttons .cta {width:auto; flex:auto;padding-inline:13px}
+.garden .cala-starters {
+  background:linear-gradient(115deg,var(--tile-start),var(--tile-end));
+  border:1px solid var(--tile-line);padding:0 14px;border-radius:17px;
+}
+.garden .cala-starters summary {cursor:pointer;color:var(--primary);min-height:46px; padding:12px 0;font-size:.93rem;font-weight:600}
+.garden .cala-starters button {display:flex;width:100%;padding-block:10px;line-height:1.4;font-weight:500;border-top:1px solid var(--tile-line)}
+.garden .cala-starters button:disabled {opacity:.55}
+.garden .cala-starters .hint {margin-bottom:12px}
+html[data-extra-contrast] .garden .cala-story::before,
+html[data-extra-contrast] .garden .cala-starters {background:var(--surface)}
+
+.garden .cala-draft button.cala-example {display:grid; grid-template-columns:minmax(0,1fr);align-items:start;}
+.garden .cala-buttons .cta {color:var(--action-ink); justify-content:center; font-size:1rem; min-height:48px}
+.garden .cala-top button:focus-visible,.garden .cala-bottom button:focus-visible { outline:2px solid var(--primary); outline-offset:2px; border-radius:6px}
+.garden .cala-story .cala-draft label {display:grid;gap:6px}
+.garden .home-agenda .cala-story + .row-link {border-top:1px solid var(--agenda-line)}
+.garden .cala-top .cala-label {line-height:1.5}
+.garden .home-agenda .beta-prepare + .cala-story::before {border-radius:0;}
+.garden .home-agenda .beta-prepare + .cala-story {border-top:1px solid var(--agenda-line)}

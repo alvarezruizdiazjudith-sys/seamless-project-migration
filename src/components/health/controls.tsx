@@ -892,3 +892,97 @@ function ControlForm({
     </form>
   );
 }
+
+// Examples are not records. A draft becomes a regular agenda question only on submit.
+const scenes = [
+  {
+    first: "Salí del consultorio y ahí me acordé",
+    last: "de lo que quería preguntar.",
+    cue: "¿Qué te quedó dando vueltas cuando saliste?",
+    question: "¿Me explicás de nuevo qué sigue y por qué?",
+  },
+  {
+    first: "Dije «me duele». Me faltó contar",
+    last: "que me tuve que volver antes del trabajo.",
+    cue: "¿Qué cambió en tu día que te gustaría contar?",
+    question: "¿Cómo te puedo mostrar lo que cambia en mi rutina cuando me duele?",
+  },
+  {
+    first: "Abrí el informe. Lo leí tres veces.",
+    last: "Seguí con la misma duda.",
+    cue: "¿Qué parte del informe querés entender mejor?",
+    question: "¿Qué significa este resultado en mi caso y cuál es el próximo paso?",
+  },
+  {
+    first: "Me dijeron «te avisamos».",
+    last: "¿Y si no me llaman?",
+    cue: "¿Qué necesitás saber mientras esperás?",
+    question: "¿Cuándo voy a tener el resultado y a quién le escribo si no llega?",
+  },
+  {
+    first: "Me preguntaron desde cuándo.",
+    last: "Me acordé de un cumpleaños, no de una fecha.",
+    cue: "¿Qué te ayudó a ubicar ese momento?",
+    question: "No sé el día exacto en que empezó. ¿Qué otros datos te sirven?",
+  },
+];
+
+export function VisitStories({ today }: { today: string }) {
+  const [index, setIndex] = useState(0);
+  const [open, setOpen] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const [note, setNote] = useState("");
+  const [failed, setFailed] = useState(false);
+  const field = useRef<HTMLTextAreaElement>(null);
+  const story = scenes[index]!;
+  const dismiss = () => { setOpen(false); setNote(""); setFailed(false); };
+  return (
+    <div className="cala-story">
+      <div className="cala-top">
+        <span className="cala-label">Para mi consulta</span>
+        <button type="button" onClick={()=>{
+          setSaved(false);
+          setIndex((index + 1) % scenes.length);
+        }}>Otra escena <ChevronRight size={16} aria-hidden /></button>
+      </div>
+      <p className="cala-line" aria-live="polite" aria-atomic="true">
+        {story.first} <em>{story.last}</em>
+      </p>
+      <div className="cala-bottom">
+        <button type="button" className="cala-ask" aria-haspopup="dialog"
+          onClick={()=>{setSaved(false);setOpen(true);}}>
+          <Pencil size={16} aria-hidden />{saved?"Anotar otra pregunta":"Anotar mi pregunta"}
+        </button>
+      </div>
+      {saved && <p className="hint" role="status">Guardada en tu agenda. Cuando tengas turno, podés elegirla en «Organizar mi turno».</p>}
+      {open && <ControlSheet title="Para mi consulta" cancel={dismiss}>
+        <form className="cala-draft" onSubmit={event=>{
+          event.preventDefault();
+          if(!note.trim()) {field.current?.focus();return;}
+          if(!addControl({type:"Pregunta",date:today,status:"Anotado",note:note.trim()})){
+            setFailed(true);return;
+          }
+          dismiss();
+          setSaved(true);
+        }}>
+          <p className="cala-line">{story.cue}</p>
+          <label>Mi pregunta
+            <textarea value={note} ref={field} rows={4} maxLength={300} required
+              placeholder="Escribila como te salga…"
+              onChange={event=>{setFailed(false);setNote(event.target.value)}} />
+          </label>
+          {!note.trim() && <button type="button" className="cala-example"
+            onClick={()=>{setNote(story.question);field.current?.focus()}}>
+            <span>Usar este ejemplo</span>{story.question}
+          </button>}
+          <p className="hint">Se guarda en tu agenda con la fecha de hoy, sin crear un turno. No se envía a nadie.</p>
+          {failed&&<p role="alert">No se pudo guardar. Tu pregunta sigue acá. Volvé a intentar.</p>}
+          <div className="cala-buttons">
+            <button type="button" onClick={dismiss}>Cancelar</button>
+            <button type="submit" className="cta" disabled={!note.trim()}>Guardar pregunta</button>
+          </div>
+        </form>
+      </ControlSheet>}
+    </div>
+  );
+}

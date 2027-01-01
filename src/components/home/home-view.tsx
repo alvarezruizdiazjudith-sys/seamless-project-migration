@@ -17,7 +17,7 @@ import { PersonalHealth } from "../health/personal-health";
 import { PrepareVisit } from "../health/prepare-visit";
 import { MedicalDirectory } from "../health/medical-directory";
 import { PsychologistDirectory } from "../health/psychologists";
-import { AgendaControlDialog } from "../health/controls";
+import { AgendaControlDialog, VisitStories } from "../health/controls";
 import { typeLabel } from "@/lib/follow-up";
 import type { Control } from "@/lib/types";
 import { DayDialog } from "../cycle/day-editor";
@@ -91,12 +91,10 @@ export function HomeView() {
                   <ChevronRight aria-hidden />
                 </button>
               ) : (
-                <div className="home-agenda-empty">
-                  <strong>No hay próximos turnos</strong>
-                  <p className="hint">Podés agendar una consulta cuando quieras.</p>
-                </div>
+                <VisitStories today={today} />
               )}
-              {next&&<PrepareVisit key={next.id} state={state} visit={next}/>}
+              {next && <PrepareVisit key={next.id} state={state} visit={next}/>}
+              {next && <VisitStories today={today} />}
               <button
                 type="button"
                 className="row-link"

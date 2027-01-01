@@ -147,6 +147,45 @@ with sync_playwright() as pw:
         assert before["controls"] == state()["controls"]
         p.close()
 
+    # Narrative examples are opt-in. The agenda sees only an explicitly saved question.
+    p = new(320, 568)
+    put(json.dumps(old))
+    p.locator(".cala-ask").wait_for()
+    before_story = state()
+    first_line = p.locator(".cala-story .cala-line").inner_text()
+    btn("Otra escena")
+    assert first_line != p.locator(".cala-story .cala-line").inner_text()
+    p.locator(".cala-ask").click()
+    assert p.locator(".cala-draft button[type=submit]").is_disabled()
+    p.locator(".cala-example").click()
+    assert p.locator(".cala-draft textarea").input_value()
+    p.locator(".cala-draft textarea").fill("Borrador de prueba")
+    btn("Cancelar")
+    assert state() == before_story
+    p.locator(".cala-ask").click()
+    draft = p.locator(".cala-draft textarea")
+    assert not draft.input_value()
+    draft.fill("¿Cómo seguimos con este estudio?")
+    btn("Guardar pregunta")
+    p.locator(".cala-story [role=status]").wait_for()
+    p.reload()
+    p.locator(".cala-ask").wait_for()
+    assert len(state()["controls"]) == 1
+    question = state()["controls"][0]
+    assert (question["type"], question["status"], question["note"]) == ("Pregunta", "Anotado", "¿Cómo seguimos con este estudio?")
+    assert not p.locator(".home-visit").count()
+    btn("Registrar mi día")
+    note = p.locator("dialog[open] textarea").first
+    note.fill("Una nota de prueba")
+    p.locator(".cala-starters summary").click()
+    p.locator(".cala-starters button").first.click()
+    assert note.input_value().startswith("Una nota de prueba\n")
+    assert note.evaluate("n => document.activeElement === n")
+    btn("Cancelar")
+    assert not state()["entries"]
+    p.close()
+    print("Consultation scene, consent, persistence and diary prompts OK")
+
     # Rehearse the visit without mutating the encrypted controls or saving a selection.
     p = new(320, 568)
     put(json.dumps({
@@ -563,6 +602,7 @@ with sync_playwright() as pw:
     nav("Hoy")
     assert p.locator(".care-paths").count() == 0
     assert not p.locator(".support-short").count()
+    assert not p.locator(".cala-story").count()
     expected_discreet = ["Hoy", "Calendario", "Diario", "Salud"]
     def check_discreet_dock():
         assert p.locator(".dock a").evaluate_all("links => links.map(a => a.getAttribute('aria-label'))") == expected_discreet
@@ -1238,4 +1278,3 @@ with sync_playwright() as pw:
     p.close()
     print("Personal health: contacts, encrypted study, history and analytics OK", flush=True)
     b.close()
-
